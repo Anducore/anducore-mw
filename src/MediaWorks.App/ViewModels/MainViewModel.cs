@@ -19,6 +19,7 @@ public class MainViewModel : ObservableObject
     private readonly UpdateService _updates = new();
     private ReleaseInfo? _update;
     private FileCard? _selectedFile;
+    private Infrastructure.WatchFolderService? _watchers;
     private readonly List<NavNode> _back = new();
     private readonly List<NavNode> _forward = new();
     private NavNode? _currentNode;
@@ -295,6 +296,44 @@ public class MainViewModel : ObservableObject
         NavRoot.Add(new NavNode { Name = "Este PC", Icon = "🖥", Children = { new NavNode { Name = "(sem catálogo)" } } });
     }
 
+    /// <summary>Sincroniza os watchers de pasta com os volumes locais do catálogo.</summary>
+    private async Task SyncWatchersAsync()
+    {
+        if (!Infrastructure.AppSettings.Get("watchFolders", true))
+        {
+            _watchers?.Sync([]);
+            return;
+        }
+        _watchers ??= new Infrastructure.WatchFolderService(EnqueueRescan);
+        var volumes = await _catalog.GetVolumesAsync();
+        _watchers.Sync(volumes);
+    }
+
+    /// <summary>Re-digitaliza um volume em background (usado pelo watcher).</summary>
+    private Task EnqueueRescan(string rootPath)
+    {
+        if (!_catalog.IsOpen) return Task.CompletedTask;
+        var scan = new ScanService(_catalog.Options!);
+        var storage = _catalog.LocalStorage;
+        var scanTask = scan.EnqueueScan(_queue, storage, rootPath);
+        _queue.Enqueue("Gerar thumbnails", TaskKind.Thumbnails, 0, async (t, ct) =>
+        {
+            while (scanTask.Status is TaskStatus.Queued or TaskStatus.Running)
+                await Task.Delay(500, ct);
+            if (scanTask.Status == TaskStatus.Completed)
+            {
+                await scan.GenerateMissingAsync(storage, t, ct);
+                await Application.Current.Dispatcher.InvokeAsync(async () =>
+                {
+                    await LoadNavAsync();
+                    await RefreshActiveTab();
+                });
+            }
+        });
+        StatusLeft = $"Mudanças detectadas — re-digitalizando {rootPath}";
+        return Task.CompletedTask;
+    }
+
     /// <summary>Recarrega a árvore de navegação a partir do catálogo.</summary>
     public async Task LoadNavAsync()
     {
@@ -359,6 +398,7 @@ public class MainViewModel : ObservableObject
             new NavNode { Name = "Mapa", Icon = "🗺" },
         } };
         NavRoot.Add(org);
+        _ = SyncWatchersAsync();
     }
 
     private NavNode FolderNode(CatalogFolder f) => new()
@@ -659,6 +699,7 @@ public class MainViewModel : ObservableObject
     /// <summary>Fecha o catálogo atual e limpa a UI.</summary>
     private async Task CloseCatalog()
     {
+        _watchers?.Sync([]);
         _catalog.Close();
         Tabs.Clear();
         ActiveTab = null;

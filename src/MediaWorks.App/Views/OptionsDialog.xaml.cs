@@ -11,11 +11,14 @@ public partial class OptionsDialog
         InitializeComponent();
         ThemeBox.SelectedIndex = ThemeService.IsLight ? 0 : 1;
         CheckUpdatesBox.IsChecked = AppSettings.Get("checkUpdatesOnStart", true);
+        WatchBox.IsChecked = AppSettings.Get("watchFolders", true);
         XmpBox.IsChecked = AppSettings.Get("writeXmpSidecars", false);
         CatalogText.Text = catalogInfo;
         ThemeBox.SelectionChanged += OnThemeChanged;
         CheckUpdatesBox.Checked += (_, _) => AppSettings.Set("checkUpdatesOnStart", true);
         CheckUpdatesBox.Unchecked += (_, _) => AppSettings.Set("checkUpdatesOnStart", false);
+        WatchBox.Checked += (_, _) => AppSettings.Set("watchFolders", true);
+        WatchBox.Unchecked += (_, _) => AppSettings.Set("watchFolders", false);
         XmpBox.Checked += (_, _) => AppSettings.Set("writeXmpSidecars", true);
         XmpBox.Unchecked += (_, _) => AppSettings.Set("writeXmpSidecars", false);
     }

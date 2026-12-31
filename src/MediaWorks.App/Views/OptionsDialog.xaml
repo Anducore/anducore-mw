@@ -29,6 +29,9 @@
         <StackPanel Grid.Row="3" Margin="0,8,0,16">
             <CheckBox x:Name="CheckUpdatesBox" Content="Verificar atualizações ao iniciar"
                       IsChecked="True" Foreground="{DynamicResource TextBrush}"/>
+            <CheckBox x:Name="WatchBox" Margin="0,6,0,0"
+                      Content="Observar pastas catalogadas (re-digitalizar ao mudar)"
+                      IsChecked="True" Foreground="{DynamicResource TextBrush}"/>
             <CheckBox x:Name="XmpBox" Margin="0,6,0,0"
                       Content="Escrever sidecars .xmp ao editar rating/keywords"
                       Foreground="{DynamicResource TextBrush}"/>
