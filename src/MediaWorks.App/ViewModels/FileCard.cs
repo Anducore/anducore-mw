@@ -25,6 +25,32 @@ public class FileCard : ObservableObject
     public string VolumeName => Item.Folder?.Volume?.Label ?? "";
     public string Dimensions => Item.Width is not null ? $"{Item.Width} × {Item.Height}" : "";
 
+    private IReadOnlyDictionary<string, string>? _meta;
+    private IReadOnlyDictionary<string, string> Meta => _meta ??=
+        Item.MetadataJson is null ? new Dictionary<string, string>()
+        : System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(Item.MetadataJson)
+          ?? new Dictionary<string, string>();
+
+    private string? M(string key) => Meta.TryGetValue(key, out var v) && !string.IsNullOrWhiteSpace(v) ? v : null;
+
+    /// <summary>Resumo EXIF para o painel de detalhes.</summary>
+    public string ExifSummary
+    {
+        get
+        {
+            var cam = string.Join(" ", new[] {
+                M("Exif IFD0.Make"), M("Exif IFD0.Model") }.Where(x => x is not null));
+            var exp = string.Join(" · ", new[] {
+                M("Exif SubIFD.F-Number"), M("Exif SubIFD.Exposure Time"),
+                M("Exif SubIFD.ISO Speed Ratings") is { } iso ? $"ISO {iso}" : null,
+                M("Exif SubIFD.Focal Length") }.Where(x => x is not null));
+            var date = M("Exif SubIFD.Date/Time Original") ?? M("Exif IFD0.Date/Time");
+            var gps = M("GPS.GPS Latitude") is { } lat && M("GPS.GPS Longitude") is { } lon
+                ? $"GPS {lat}, {lon}" : null;
+            return string.Join("\n", new[] { cam, exp, date, gps }.Where(x => !string.IsNullOrEmpty(x)));
+        }
+    }
+
     public bool IsSelected
     {
         get => _isSelected;

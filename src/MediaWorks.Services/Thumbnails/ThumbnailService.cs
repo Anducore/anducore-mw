@@ -17,8 +17,14 @@ public class ThumbnailService
     {
         try
         {
-            using var bitmap = SKBitmap.Decode(source);
+            using var ms = new MemoryStream();
+            await source.CopyToAsync(ms, ct);
+            var bytes = ms.ToArray();
+
+            using var bitmap = SKBitmap.Decode(bytes);
             if (bitmap is null) return null;
+
+            ExtractMetadata(file, bytes);
 
             file.Width = bitmap.Width;
             file.Height = bitmap.Height;
@@ -49,6 +55,27 @@ public class ThumbnailService
         {
             return null; // formato não decodável por este gerador — fica sem thumb
         }
+    }
+
+    /// <summary>Extrai EXIF/IPTC/XMP via MetadataExtractor → FileItem.MetadataJson.</summary>
+    private static void ExtractMetadata(FileItem file, byte[] bytes)
+    {
+        try
+        {
+            var dirs = MetadataExtractor.ImageMetadataReader.ReadMetadata(
+                new MemoryStream(bytes));
+            var dict = new Dictionary<string, string>();
+            var count = 0;
+            foreach (var d in dirs)
+                foreach (var t in d.Tags)
+                {
+                    if (count >= 200) break;
+                    dict[$"{d.Name}.{t.Name}"] = t.Description ?? "";
+                    count++;
+                }
+            file.MetadataJson = System.Text.Json.JsonSerializer.Serialize(dict);
+        }
+        catch { /* sem metadados legíveis */ }
     }
 
     /// <summary>aHash 8×8: bit = 1 se pixel acima da média. Base para busca de duplicatas.</summary>

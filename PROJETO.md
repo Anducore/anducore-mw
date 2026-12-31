@@ -272,12 +272,12 @@ aceite ao iniciar cada fase.
 ### Fase 1 — Core do catálogo (MVP navegável)
 - [x] Scanner de pastas + fila de thumbnails em background (multi-thread).
 - [x] Decoders raster comuns via SkiaSharp (JPEG/PNG/GIF/BMP/WebP/AVIF*).
-- [ ] Grid virtualizado com ordenação.
-      _(zoom + seleção múltipla feitos; virtualização WrapPanel pendente)_
-- [ ] Árvore de pastas + drives; operações de arquivo.
-      _(árvore com linhas/[+]/[−] feita; renomear + excluir implementados
-      (disco+catálogo); copiar/mover pendentes)_
-- [x] Viewer de imagem (zoom por rodinha, navegação ←/→, Esc) — EXIF pendente.
+- [ ] Grid virtualizado.
+      _(zoom, seleção múltipla e ordenação (nome/data/tamanho/tipo) feitos;
+      virtualização WrapPanel pendente)_
+- [x] Árvore de pastas + drives; operações de arquivo
+      (renomear/excluir/copiar/mover — disco + catálogo via VFS).
+- [x] Viewer de imagem (zoom por rodinha, navegação ←/→, Esc) + resumo EXIF.
 - [x] Painel de detalhes (preview + metadados básicos).
 
 ### Fase 2 — Organização

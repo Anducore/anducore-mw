@@ -16,6 +16,7 @@
             <conv:FileSizeConverter x:Key="FileSize"/>
             <conv:ZeroToVisibilityConverter x:Key="ZeroVis"/>
             <conv:ThumbHeightConverter x:Key="ThumbH"/>
+            <conv:EmptyToCollapsedConverter x:Key="EmptyToCollapsed"/>
             <conv:EtaConverter x:Key="Eta"/>
 
             <!-- Paleta do mockup -->

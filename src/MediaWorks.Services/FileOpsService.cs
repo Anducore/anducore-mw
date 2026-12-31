@@ -36,6 +36,55 @@ public class FileOpsService
         await ctx.SaveChangesAsync(ct);
     }
 
+    /// <summary>
+    /// Move ou copia arquivos para um diretório de destino no mesmo storage.
+    /// No caso de move, atualiza o catálogo se o destino estiver catalogado;
+    /// senão remove as linhas (re-scan do destino recria quando aplicável).
+    /// </summary>
+    public async Task<int> TransferAsync(IStorageProvider storage, IEnumerable<long> fileIds,
+        string destDir, bool move, CancellationToken ct = default)
+    {
+        if (!storage.CanWrite)
+            throw new NotSupportedException("Provider não suporta escrita.");
+        await using var ctx = CatalogContextFactory.Create(_options);
+        var files = await ctx.Files
+            .Include(f => f.Folder).ThenInclude(f => f.Volume)
+            .Where(f => fileIds.Contains(f.Id))
+            .ToListAsync(ct);
+
+        // destino catalogado? (compara caminho absoluto do volume + pasta)
+        var folders = await ctx.Folders.Include(f => f.Volume).ToListAsync(ct);
+        var destFolder = folders.FirstOrDefault(f =>
+            string.Equals(
+                Path.Combine(f.Volume.RootPath,
+                    f.RelativePath.Replace('/', Path.DirectorySeparatorChar)),
+                destDir.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase));
+
+        var done = 0;
+        foreach (var f in files)
+        {
+            ct.ThrowIfCancellationRequested();
+            var dest = Path.Combine(destDir, f.Name);
+            try
+            {
+                if (move) await storage.MoveAsync(AbsolutePath(f), dest, ct);
+                else await storage.CopyAsync(AbsolutePath(f), dest, ct);
+                done++;
+                if (move)
+                {
+                    if (destFolder is not null)
+                        f.FolderId = destFolder.Id;
+                    else
+                        ctx.Files.Remove(f); // saiu do catálogo
+                }
+            }
+            catch (IOException) { /* em uso/existe — pula */ }
+            catch (UnauthorizedAccessException) { }
+        }
+        await ctx.SaveChangesAsync(ct);
+        return done;
+    }
+
     /// <summary>Exclui arquivos do disco e remove do catálogo.</summary>
     public async Task<int> DeleteAsync(IStorageProvider storage, IEnumerable<long> fileIds,
         CancellationToken ct = default)

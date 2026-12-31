@@ -60,6 +60,14 @@ public class ThumbHeightConverter : IValueConverter
     public object ConvertBack(object v, Type t, object p, CultureInfo c) => Binding.DoNothing;
 }
 
+/// <summary>string vazia/null → Collapsed.</summary>
+public class EmptyToCollapsedConverter : IValueConverter
+{
+    public object Convert(object value, Type t, object p, CultureInfo c)
+        => string.IsNullOrWhiteSpace(value as string) ? Visibility.Collapsed : Visibility.Visible;
+    public object ConvertBack(object v, Type t, object p, CultureInfo c) => Binding.DoNothing;
+}
+
 /// <summary>int == 0 → Visible, senão Collapsed (estado vazio).</summary>
 public class ZeroToVisibilityConverter : IValueConverter
 {

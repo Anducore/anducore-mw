@@ -50,6 +50,10 @@ public class MainViewModel : ObservableObject
             if (p is FileCard card)
                 OpenViewerRequested?.Invoke(this, card);
         });
+        CopyFilesCommand = new RelayCommand(async _ => await TransferSelectedAsync(move: false),
+            _ => SelectedCount > 0 && _catalog.IsOpen);
+        MoveFilesCommand = new RelayCommand(async _ => await TransferSelectedAsync(move: true),
+            _ => SelectedCount > 0 && _catalog.IsOpen);
 
         _queue.Changed += (_, _) => Application.Current.Dispatcher.Invoke(RefreshTasks);
         RefreshTasks();
@@ -77,6 +81,16 @@ public class MainViewModel : ObservableObject
     public RelayCommand RenameFileCommand { get; }
     public RelayCommand DeleteFilesCommand { get; }
     public RelayCommand OpenViewerCommand { get; }
+    public RelayCommand CopyFilesCommand { get; }
+    public RelayCommand MoveFilesCommand { get; }
+
+    /// <summary>Ordenação do grid.</summary>
+    public string SortMode
+    {
+        get => _sortMode;
+        set { if (Set(ref _sortMode, value)) ApplySort(); }
+    }
+    private string _sortMode = "Nome";
 
     /// <summary>Cards selecionados no grid (mantido pelo code-behind).</summary>
     public List<FileCard> SelectedFiles { get; set; } = new();
@@ -307,6 +321,43 @@ public class MainViewModel : ObservableObject
             foreach (var c in SelectedFiles.ToList())
                 ActiveTab.Files.Remove(c);
         UpdateStatus();
+    }
+
+    /// <summary>Copia ou move os arquivos selecionados para uma pasta de destino.</summary>
+    public async Task TransferSelectedAsync(bool move)
+    {
+        if (_catalog.Options is null || SelectedFiles.Count == 0) return;
+        var dlg = new Microsoft.Win32.OpenFolderDialog
+        {
+            Title = move ? "Mover para pasta…" : "Copiar para pasta…"
+        };
+        if (dlg.ShowDialog() != true) return;
+
+        var ops = new FileOpsService(_catalog.Options);
+        var ids = SelectedFiles.Select(c => c.Item.Id).ToList();
+        await ops.TransferAsync(_catalog.LocalStorage, ids, dlg.FolderName, move);
+        if (move && ActiveTab is not null)
+            foreach (var c in SelectedFiles.ToList())
+                ActiveTab.Files.Remove(c);
+        UpdateStatus();
+    }
+
+    /// <summary>Reordena os arquivos da aba ativa conforme SortMode.</summary>
+    private void ApplySort()
+    {
+        if (ActiveTab is null) return;
+        var sorted = _sortMode switch
+        {
+            "Data" => ActiveTab.Files.OrderByDescending(f => f.Item.ModifiedUtc).ToList(),
+            "Tamanho" => ActiveTab.Files.OrderByDescending(f => f.Item.Size).ToList(),
+            "Tipo" => ActiveTab.Files.OrderBy(f => f.Item.Kind).ThenBy(f => f.Name).ToList(),
+            _ => ActiveTab.Files.OrderBy(f => f.Name).ToList()
+        };
+        for (var i = 0; i < sorted.Count; i++)
+        {
+            var cur = ActiveTab.Files.IndexOf(sorted[i]);
+            if (cur != i) ActiveTab.Files.Move(cur, i);
+        }
     }
 
     private void UpdateStatus()
