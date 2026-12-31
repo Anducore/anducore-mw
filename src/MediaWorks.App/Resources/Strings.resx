@@ -455,4 +455,7 @@ Os arquivos no disco/servidor NÃO serão apagados.</value></data>
   <data name="K_FFMPEG_OPCIONAL" xml:space="preserve"><value>FFmpeg (opcional — thumbs de vídeo/áudio)</value></data>
   <data name="K_Caminho_do_ffmpeg_exe_vazio_detecta_na_PATH" xml:space="preserve"><value>Caminho do ffmpeg.exe (vazio = detecta na PATH)</value></data>
   <data name="K_Frame_do_video_em_segundo_s" xml:space="preserve"><value>Frame do vídeo no segundo:</value></data>
+  <data name="K_Companheiro_web_LAN" xml:space="preserve"><value>Companheiro web (LAN)…</value></data>
+  <data name="M_Web_parado" xml:space="preserve"><value>Companheiro web parado</value></data>
+  <data name="M_Web_rodando" xml:space="preserve"><value>Companheiro web em {0} — abra no navegador/celular da mesma rede</value></data>
 </root>

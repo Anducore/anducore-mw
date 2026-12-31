@@ -103,6 +103,7 @@ public class MainViewModel : ObservableObject
             _ => _catalog.IsOpen);
         SetColorLabelCommand = new RelayCommand(async p => await SetColorLabelAsync(p));
         SetFlagCommand = new RelayCommand(async p => await SetFlagAsync(p));
+        WebCompanionCommand = new RelayCommand(async _ => await ToggleWebAsync());
         DuplicatesCommand = new RelayCommand(async _ => await FindDuplicatesAsync(),
             _ => _catalog.IsOpen);
         SlideshowCommand = new RelayCommand(_ => SlideshowRequested?.Invoke(this, EventArgs.Empty),
@@ -272,6 +273,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand SetColorLabelCommand { get; }
     public RelayCommand SetFlagCommand { get; }
     public RelayCommand DuplicatesCommand { get; }
+    public RelayCommand WebCompanionCommand { get; }
     public RelayCommand SlideshowCommand { get; }
     public RelayCommand ExportGalleryCommand { get; }
     public RelayCommand CaptureScreenCommand { get; }
@@ -2058,6 +2060,37 @@ public class MainViewModel : ObservableObject
 
     private void RefreshCardsOnUi(Action<FileCard> mutate)
         => System.Windows.Application.Current?.Dispatcher.Invoke(() => RefreshCards(mutate));
+
+    private Web.WebCompanionService? _web;
+
+    /// <summary>Liga/desliga o companheiro web (consulta do catálogo pela LAN).</summary>
+    public async Task ToggleWebAsync()
+    {
+        if (_web?.Running == true)
+        {
+            await _web.StopAsync();
+            StatusLeft = Strings.Get("M_Web_parado");
+            return;
+        }
+        if (_catalog.Options is null)
+        {
+            StatusLeft = Strings.Get("M_Sem_catalogo_longo");
+            return;
+        }
+        try
+        {
+            _web ??= new Web.WebCompanionService();
+            var url = await _web.StartAsync(_catalog);
+            StatusLeft = string.Format(Strings.Get("M_Web_rodando"), url);
+        }
+        catch (Exception ex) { StatusLeft = ex.Message; }
+    }
+
+    /// <summary>Para o companheiro web (chamado no shutdown do app).</summary>
+    public async Task StopWebAsync()
+    {
+        if (_web is not null) await _web.StopAsync();
+    }
 
     /// <summary>Abre aba com arquivos duplicados (perceptual hash similar).</summary>
     public async Task FindDuplicatesAsync()

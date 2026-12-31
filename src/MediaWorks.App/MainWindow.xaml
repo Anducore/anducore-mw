@@ -169,6 +169,7 @@
                 <MenuItem Header="{loc:Loc K_Capturar_tela_para_pasta}" Command="{Binding CaptureScreenCommand}"/>
                 <MenuItem Header="{loc:Loc K_Adquirir_do_scanner_camera}" Command="{Binding AcquireScannerCommand}"/>
                 <Separator/>
+                <MenuItem Header="{loc:Loc K_Companheiro_web_LAN}" Command="{Binding WebCompanionCommand}"/>
                 <MenuItem Header="{loc:Loc K_Verificar_atualizacoes}" Command="{Binding CheckUpdatesCommand}"/>
                 <Separator/>
                 <MenuItem Header="{loc:Loc K_Opcoes}" Command="{Binding OptionsCommand}"/>

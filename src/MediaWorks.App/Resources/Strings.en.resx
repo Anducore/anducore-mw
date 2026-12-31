@@ -455,4 +455,7 @@ Files on disk/server will NOT be deleted.</value></data>
   <data name="K_FFMPEG_OPCIONAL" xml:space="preserve"><value>FFmpeg (optional — video/audio thumbs)</value></data>
   <data name="K_Caminho_do_ffmpeg_exe_vazio_detecta_na_PATH" xml:space="preserve"><value>Path to ffmpeg.exe (empty = detect in PATH)</value></data>
   <data name="K_Frame_do_video_em_segundo_s" xml:space="preserve"><value>Video frame at second:</value></data>
+  <data name="K_Companheiro_web_LAN" xml:space="preserve"><value>Web companion (LAN)…</value></data>
+  <data name="M_Web_parado" xml:space="preserve"><value>Web companion stopped</value></data>
+  <data name="M_Web_rodando" xml:space="preserve"><value>Web companion at {0} — open in a browser/phone on the same network</value></data>
 </root>

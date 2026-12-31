@@ -408,7 +408,7 @@ aceite ao iniciar cada fase.
 - [~] Telemetria opt-in de crash; documentação de usuário; site do produto.
       Feito: handler global (dispatcher/appdomain/task) grava logs/crash-*.log
       + toggle opt-in "crashReporting" em Opções (envio aguarda endpoint
-      público). Pendente: docs de usuário e site.
+      público) + guia do usuário docs/USO.md. Pendente: site do produto.
 
 ### Fase 10 — Extras (pós-1.0)
 - [x] **Provedores de IA (opt-in, desligados por padrão)**: `OnnxAiProvider`
@@ -426,7 +426,9 @@ aceite ao iniciar cada fase.
       "Detectar rostos (IA)" grava caixas + landmarks 5-pontos normalizados
       em `MetadataJson.faces`. Validado E2E em thumbs reais.
       (filtros visuais por IA: pendente)
-- [ ] Companheiro mobile/web leve para consulta do catálogo (avaliar).
+- [x] Companheiro web (LAN): Kestrel embutido, opt-in via Ferramentas,
+      somente-leitura — volumes→pastas→grid de thumbs+busca em
+      http://<ip>:8765 para celular/navegador da mesma rede.
 
 ---
 
