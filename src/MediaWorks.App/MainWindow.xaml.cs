@@ -60,6 +60,50 @@ public partial class MainWindow
     private void OnSelectAllClick(object sender, RoutedEventArgs e)
         => FilesGrid.SelectAll();
 
+    // ---- Drag interno: cards do grid → pasta da árvore = mover ----
+    private System.Windows.Point _dragStart;
+    private bool _dragArmed;
+    private const string DragFormat = "MW.FileIds";
+
+    private void OnGridMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        _dragStart = e.GetPosition(FilesGrid);
+        _dragArmed = true;
+    }
+
+    private void OnGridMouseMove(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (!_dragArmed || e.LeftButton != System.Windows.Input.MouseButtonState.Pressed)
+            return;
+        var pos = e.GetPosition(FilesGrid);
+        if (Math.Abs(pos.X - _dragStart.X) < 6 && Math.Abs(pos.Y - _dragStart.Y) < 6)
+            return;
+        _dragArmed = false;
+        var ids = FilesGrid.SelectedItems.Cast<FileCard>()
+            .Select(c => c.Item.Id).ToArray();
+        if (ids.Length == 0) return;
+        DragDrop.DoDragDrop(FilesGrid, new DataObject(DragFormat, ids),
+            DragDropEffects.Move);
+    }
+
+    private void OnNavDragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = e.Data.GetDataPresent(DragFormat) &&
+                    sender is TreeViewItem { DataContext: NavNode { FolderId: not null } }
+            ? DragDropEffects.Move : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private async void OnNavDrop(object sender, DragEventArgs e)
+    {
+        e.Handled = true;
+        if (Vm is null || e.Data.GetData(DragFormat) is not long[] ids || ids.Length == 0)
+            return;
+        if (sender is not TreeViewItem { DataContext: NavNode { FolderId: { } folderId } })
+            return;
+        await Vm.MoveSelectedToFolderAsync(folderId);
+    }
+
     private void OnFilesDragOver(object sender, DragEventArgs e)
     {
         e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop)

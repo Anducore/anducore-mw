@@ -241,6 +241,9 @@
                     <TreeView.ItemContainerStyle>
                         <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
                             <EventSetter Event="Expanded" Handler="OnNavExpanded"/>
+                            <Setter Property="AllowDrop" Value="True"/>
+                            <EventSetter Event="DragOver" Handler="OnNavDragOver"/>
+                            <EventSetter Event="Drop" Handler="OnNavDrop"/>
                         </Style>
                     </TreeView.ItemContainerStyle>
                 </TreeView>
@@ -346,6 +349,8 @@
                         <ListBox x:Name="FilesGrid" ItemsSource="{Binding ActiveTab.Files}"
                                  SelectedItem="{Binding SelectedFile}"
                                  SelectionMode="Extended" PreviewKeyDown="OnGridKeyDown"
+                                 PreviewMouseLeftButtonDown="OnGridMouseDown"
+                                 PreviewMouseMove="OnGridMouseMove"
                                  BorderThickness="0" Background="Transparent"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                  ScrollViewer.CanContentScroll="True"

@@ -885,6 +885,27 @@ public class MainViewModel : ObservableObject
         Raise(nameof(ActiveTab));
     }
 
+    /// <summary>Move os arquivos selecionados para a pasta catalogada dada (drag→árvore).</summary>
+    public async Task MoveSelectedToFolderAsync(long targetFolderId)
+    {
+        if (_catalog.Options is null || SelectedFiles.Count == 0) return;
+        if (SelectedFiles.All(c => c.Item.FolderId == targetFolderId)) return;
+        var folder = await _catalog.GetFolderAsync(targetFolderId);
+        if (folder?.Volume is null || folder.Volume.Kind != VolumeKind.Local)
+        {
+            StatusLeft = "Destino não é um volume local";
+            return;
+        }
+        var destDir = Path.Combine(
+            folder.Volume.RootPath,
+            folder.RelativePath.Replace('/', Path.DirectorySeparatorChar));
+        var ids = SelectedFiles.Select(c => c.Item.Id).ToList();
+        var ops = new FileOpsService(_catalog.Options);
+        var moved = await ops.TransferAsync(_catalog.LocalStorage, ids, destDir, true);
+        await RefreshActiveTab();
+        StatusLeft = $"{moved} arquivo(s) movidos para '{folder.Name}'";
+    }
+
     /// <summary>Fecha o catálogo atual e limpa a UI.</summary>
     /// <summary>Registra a sessão e inicia o heartbeat (60s) de multi-instância.</summary>
     private async Task StartSessionAsync()
