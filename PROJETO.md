@@ -1,0 +1,368 @@
+# MediaWorks — Especificação e Plano de Desenvolvimento
+
+> Gerenciador de mídia baseado em banco de dados de thumbnails.
+> Produto **Anducore** · Gratuito · Windows 11 · Sucessor do ThumbsPlus.
+
+---
+
+## 1. Análise do ThumbsPlus — capacidades a cobrir
+
+Levantamento de tudo que o ThumbsPlus (v10 e anteriores) fazia, organizado por domínio.
+Cada item vira requisito do MediaWorks.
+
+### 1.1 Banco de dados e catalogação
+
+- Banco de dados relacional central (ThumbsPlus usava Access JET `.tpdb8` e SQLite;
+  Pro/Network suportavam SQL Server, MySQL, MariaDB, PostgreSQL, Sybase ASA).
+- Thumbnails armazenados no banco ou em arquivos externos; suporte a milhões de itens.
+- Métricas de imagem armazenadas junto ao thumbnail → busca por **similaridade visual**
+  (cor/forma) e ordenação por semelhança.
+- Catalogação de **mídia offline** (CDs, DVDs, HDs externos desconectados): o catálogo
+  mantém thumbnails e metadados de volumes não montados; busca funciona offline e o
+  software pede para conectar o volume ao abrir o arquivo.
+- Tasks em background: geração/atualização de thumbnails, batch, impressão de catálogos
+  rodam em segundo plano com fila de tarefas.
+- Verificação/manutenção do banco: compactar, reparar, re-sincronizar com o disco,
+  detectar arquivos movidos/renomeados/orfãos.
+- Múltiplos bancos de dados (abrir/criar catálogos diferentes).
+
+### 1.2 Navegação e gerenciamento de arquivos
+
+- Árvore de pastas estilo Explorer: drives locais, rede, favoritos.
+- Exibição de **arquivos ZIP como pastas** (navegação transparente).
+- Operações de arquivo como o Explorer: copiar, mover, renomear (inclusive em lote),
+  excluir, criar pastas, drag & drop entre pastas e para fora do app.
+- "Found list": resultados de busca persistem como lista navegável.
+- Abrir arquivo com editor externo configurável (lista de "editores externos").
+- Ordenação flexível: nome, data, tamanho, dimensões, tipo, campos do banco.
+
+### 1.3 Formatos suportados (mais de 100)
+
+- Raster: JPEG, PNG, GIF (animado), BMP, TIFF (multi-página), PCX, TGA, PSD,
+  JPEG 2000, WMF/EMF (metafiles/vetores), ICO, etc.
+- RAW de câmera (edição Pro): CRW/CR2 (Canon), NEF (Nikon), ORF (Olympus),
+  MRW/MDC (Minolta), DCR/DCS (Kodak), etc.
+- Fontes: TTF/OTF renderizados como thumbnails; **instalar/remover fontes do Windows**
+  a partir do app; visualizar character set.
+- Vídeo e áudio: thumbnails e preview via DirectShow.
+- Formatos científicos (Pro): Olympus Confocal TIFF, Biorad PIC, IPL.
+- Plug-ins de formato: import filters do Photoshop (`.8bi`) e plug-ins OLE —
+  arquitetura extensível de decodificadores.
+
+### 1.4 Organização e metadados
+
+- **Keywords** (palavras-chave) atribuídas a arquivos, com painel de gerenciamento.
+- **Annotations** — texto longo associado a cada arquivo (legendas, notas).
+- **Galleries** — coleções nomeadas de arquivos vindos de qualquer pasta
+  (equivalente a "Collections" do Lightroom), com reordenação manual.
+- **Campos definidos pelo usuário** (user-defined fields) no banco.
+- Busca booleana combinando nome, keywords, anotações, campos, data, dimensões etc.
+
+### 1.5 Visualização e edição
+
+- Visualizador de imagem: zoom, pan, tela cheia, navegação sequencial, rotação de view.
+- Edição: crop, resize, rotate (incluindo **rotação JPEG lossless**), ajustes de cor
+  (brilho, contraste, gamma, HSL), níveis, filtros (sharpen, blur, emboss...).
+- Informações do arquivo e EXIF/IPTC exibidos.
+
+### 1.6 Batch processing ("sets")
+
+- Conjuntos de processamento nomeados e reutilizáveis: sequência de passos
+  (transformar → ajustar → carimbar texto/info do arquivo → converter formato → renomear).
+- Escopo flexível: seleção, pasta atual, árvore inteira, padrão de nome.
+- Batch set pode **chamar outro batch set** (composição).
+- Saída: formato, pasta destino, esquema de renomeação com sequência numérica.
+- Conversão simples `Image → Convert` para formatos comuns.
+
+### 1.7 Saída e compartilhamento
+
+- **Slideshow** com transições, looping, opções globais e por-show.
+- **Impressão**: uma ou várias imagens por página, com/sem molduras e legendas;
+  catálogos impressos de pasta/árvore com cabeçalho e rodapé.
+- **Contact sheets** (folhas de contato) configuráveis.
+- **Web pages**: wizard que gera galeria HTML com templates/temas, thumbs clicáveis
+  para imagem full ou página de detalhe; preview em diferentes resoluções.
+- Mudar **papel de parede** do Windows.
+
+### 1.8 Aquisição e utilitários
+
+- **Scanning TWAIN** (digitalizar direto para o catálogo).
+- **Screen capture** automático (tela/janela) com auto-save.
+- Utilitário de linha de comando (e DDE, legado).
+- Customização extensa (13 abas de opções no original).
+
+---
+
+## 2. Stack técnica recomendada
+
+| Camada | Escolha | Motivo |
+|---|---|---|
+| Linguagem/framework | C# · .NET 8+ | Ecossistema maduro de imagem/DB no Windows. |
+| UI | **WPF + WPF UI** (biblioteca Fluent) — decidido | Visual Fluent/Win11 (Mica, temas) com a maturidade e versatilidade do WPF. |
+| Banco | **Escolhido pelo usuário** por catálogo: SQL Server, PostgreSQL, Oracle, MySQL/MariaDB | Apenas engines client/server com concorrência real. Padrão local: SQL Server LocalDB (embutido, arquivo `.mdf`, zero configuração de servidor). |
+| Acesso a dados | EF Core (multi-provider) | Mesmo código de domínio sobre qualquer banco; migrações por provider. |
+| Concorrência | Multi-instância sobre o mesmo catálogo (mesmo PC ou rede) | Todos os providers suportados são multi-usuário/multi-instância por natureza; controle otimista via `rowversion`. |
+| Storage de arquivos | **Camada VFS plugável**: local + nuvem (OneDrive, Google Drive, SharePoint, FTP, SFTP, WebDAV, S3...) | Navegar, catalogar e fazer thumbnails de volumes remotos como se fossem locais. SDKs: MS Graph (OneDrive/SharePoint), Google Drive API, FluentFTP, SSH.NET, SDKs S3. |
+| Imagens raster | ImageSharp ou SkiaSharp + WIC | WIC herda codecs do Windows (inclui HEIC/AVIF se instalados). |
+| RAW | LibRaw (wrapper .NET) | Cobertura ampla e atualizada de câmeras. |
+| Vídeo | FFmpeg (via FFMpegCore) | Thumbnails e preview de praticamente qualquer container. |
+| Vetores | SkiaSharp (SVG), WPF/Win2D para WMF/EMF | EMF/WMF legados + SVG moderno. |
+| Metadados | MetadataExtractor / escrita XMP própria | EXIF, IPTC, XMP; sidecars `.xmp` para formatos sem embed. |
+| Testes | xUnit + Testcontainers (SQL Server/PostgreSQL reais) ou EF Core InMemory | Testar no dialect real evita falsos positivos. |
+| Distribuição/update | **Velopack** + GitHub Releases | Instalador, delta updates, canais stable/beta — presente desde as builds de teste. |
+
+**Decisão (dono do produto):** WPF + biblioteca Fluent (**WPF UI** / ModernWpf) —
+maior maturidade e versatilidade para as muitas interfaces do projeto; Mica e temas
+claro/escuro disponíveis na biblioteca. WinUI 3 descartado.
+
+**Decisão (dono do produto):** **SQLite removido** dos providers suportados — somente
+engines client/server com concorrência comprovada. Para não exigir servidor
+instalado no uso doméstico, o padrão de fábrica é **SQL Server LocalDB** (instância
+embutida por usuário, arquivo `.mdf`); em rede, o usuário aponta para um servidor
+(SQL Server completo, PostgreSQL, Oracle ou MySQL).
+
+---
+
+## 3. Layout recomendado para a interface
+
+Visual Fluent/Windows 11, distinto do MDI antigo do ThumbsPlus:
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│ CommandBar: voltar · breadcrumb da pasta · busca global · ⚙        │
+├────────────┬───────────────────────────────────────┬─────────────┤
+│ NAVIGATION │              THUMBNAIL GRID           │  DETAILS    │
+│            │  (virtualizado, scroll infinito,      │  PANE       │
+│ ▸ Pastas   │   slider de zoom 64→512px,            │             │
+│ ▸ Volumes  │   badges: tipo, rating, keywords)     │ ▸ Preview   │
+│   offline  │                                       │ ▸ Metadados │
+│ ▸ Keywords │  Tabs: [Pasta] [Busca] [Galeria X]    │ ▸ Keywords  │
+│ ▸ Galerias │                                       │ ▸ Histogram │
+│ ▸ Filtros  │  Barra inferior: n itens · tamanho ·  │             │
+│ ▸ Tarefas  │  status da fila de thumbnails         │             │
+└────────────┴───────────────────────────────────────┴─────────────┘
+```
+
+Princípios:
+
+- **3 painéis colapsáveis** (nav / grid / detalhes), grid como protagonista.
+- **Tabs** no grid: cada pasta, busca ou galeria abre em aba — substitui as janelas MDI.
+- **Modo Viewer** separado: fullscreen/imersivo para visualizar e slideshow;
+  retorna ao grid com `Esc`.
+- Painel de detalhes contextual: mostra metadados/keywords do item sob o cursor/seleção.
+- Temas **claro/escuro** seguindo o Windows; backdrop Mica.
+- Fila de tarefas visível (barra inferior): thumbnails pendentes, batch rodando, etc.
+
+---
+
+## 4. Recursos NOVOS (ausentes no ThumbsPlus)
+
+Paridade com o original é o piso; estes são os diferenciais modernos:
+
+1. **Formatos modernos:** AVIF, HEIC/HEIF, WebP (animado), JPEG XL, SVG, PDF (preview),
+   PSD atualizado, RAW moderno via LibRaw, vídeo via FFmpeg (MP4/MKV/WebM...).
+2. **Metadados padrão de mercado:** leitura/escrita de EXIF, IPTC e **XMP** (embed +
+   sidecar `.xmp`), ratings 1–5 estrelas, color labels e flags (pick/reject) —
+   interoperável com Lightroom/digiKam.
+3. **Busca por duplicatas** com perceptual hash (pHash/dHash) — mais confiável que
+   as "image metrics" do original.
+4. **Busca por similaridade** modernizada: embeddings de cor/layout e,
+   opcionalmente, modelo local (ONNX/CLIP) para similaridade semântica.
+5. **IA opcional e plugável** — estritamente **opt-in (desligada por padrão)**:
+   framework de provedores de IA (modelos locais via ONNX Runtime ou APIs externas,
+   configurados pelo usuário) para auto-tag, busca de imagem por conteúdo,
+   detecção de faces, filtragem por critérios visuais e **detecção de conteúdo
+   sensível/obsceno (NSFW)**. Nada executa sem o usuário habilitar e configurar
+   o provedor; tudo pode rodar 100% local, sem nuvem.
+6. **Visão de mapa**: plotar fotos com GPS (EXIF) em mapa (tiles OpenStreetMap).
+7. **Timeline**: agrupamento por data (ano/mês/dia) além da árvore de pastas.
+8. **Watch folders**: pastas monitoradas que indexam novos arquivos automaticamente.
+9. **Engine de batch visual**: pipeline em lista de passos com preview do resultado
+   em uma imagem de exemplo antes de aplicar (evolução dos "sets").
+10. **Galerias web modernas**: export como site estático responsivo (HTML5) ou álbum
+    compartilhável; templates atuais em vez de tabelas HTML dos anos 2000.
+11. **Integração Windows 11**: menu de contexto do Explorer, `Share` do Windows,
+    jump list, notificações toast para tasks em background.
+12. **Internacionalização**: pt-BR e en-US no lançamento, arquitetura para mais idiomas.
+13. **Modo portátil** + catálogo em qualquer drive (o original já permitia — manter).
+14. **Importador de catálogo ThumbsPlus** (`.tpdb8`/SQLite): migrar thumbnails,
+    keywords, anotações e galerias de usuários que migram — grande atrativo inicial.
+15. **API de plug-ins**: decodificadores de formato e passos de batch extensíveis
+    (equivalente moderno aos plug-ins 8bi/OLE).
+16. **Atualização automática via GitHub Releases** — implementada **desde o início
+    (Fase 0/1)**, para que beta testers recebam correções sem reinstalar: checagem
+    de versão na abertura e sob demanda, download do pacote, instalação
+    auto-atualizável (**Velopack** — sucessor do Squirrel, delta updates),
+    canais **stable/beta** selecionáveis pelo usuário, telemetria de crash opt-in.
+17. **Armazenamento remoto/nuvem como volume do catálogo**: OneDrive, Google Drive,
+    SharePoint, FTP, SFTP, WebDAV, S3 e outros, montados na árvore de navegação
+    como volumes normais. Thumbnails e metadados ficam no catálogo; o arquivo só é
+    baixado sob demanda (visualizar/editar), com cache local — combinável com o
+    suporte a volumes offline.
+18. **Banco de dados escolhido pelo usuário**: na criação do catálogo o usuário
+    seleciona o provider — SQL Server (incl. LocalDB embutido como padrão local),
+    PostgreSQL, Oracle, MySQL/MariaDB ou outro provider EF Core instalável.
+    SQLite **não** é suportado (concorrência insuficiente para o objetivo do produto).
+19. **Uso concorrente do catálogo**: várias instâncias do MediaWorks — no mesmo
+    computador ou em máquinas diferentes na rede — trabalham sobre o mesmo banco
+    simultaneamente, com controle de concorrência otimista (`rowversion`/
+    `xmin` conforme o provider) e resolução de conflitos. Todos os providers
+    suportados são client/server; LocalDB cobre o caso de multi-instância local.
+20. **Formatos 3D** (inéditos vs. original): OBJ, STL, FBX, glTF/GLB, 3MF, PLY
+    (avaliar STEP/IGES) — thumbnail renderizado em ângulo padrão e preview 3D
+    interativo (rotacionar/zoom). Vídeo cobre containers/codecs modernos via
+    FFmpeg, além do que o DirectShow alcançava.
+21. **Escopo evolutivo**: o projeto aceita incorporar melhorias detectadas ao
+    longo do desenvolvimento — registrar em "Backlog de ideias" (seção 8).
+
+---
+
+## 5. Modelo de dados (rascunho)
+
+Entidades principais do catálogo (schema comum a todos os providers):
+
+- `volumes` — discos/removíveis/offline **e remotos** (serial/endpoint, label, tipo:
+  local, removível, onedrive, gdrive, sharepoint, ftp, sftp, webdav, s3...,
+  credencial ref., status online/offline).
+- `folders` — árvore indexada por volume.
+- `files` — registro por arquivo (path, hash parcial, tamanho, datas, dims, formato).
+- `thumbnails` — blob ou ref. externa + tamanho + pHash + métricas de similaridade.
+- `keywords` / `file_keywords` — keywords hierárquicas.
+- `annotations` — texto longo por arquivo.
+- `galleries` / `gallery_items` — coleções com ordem manual.
+- `user_fields` / `file_fields` — campos customizados por catálogo.
+- `metadata` — EXIF/IPTC/XMP extraídos (colunas-chave + JSON bruto).
+- `batch_sets` — pipelines salvos (JSON de passos).
+- `tasks` — fila de trabalho em background.
+- `saved_searches` — buscas salvas / found lists.
+
+---
+
+## 6. Fases de desenvolvimento
+
+Marcos sequenciais; cada fase entrega algo utilizável. Detalhar critérios de
+aceite ao iniciar cada fase.
+
+### Fase 0 — Fundação
+- [ ] Criar solução .NET 8 **WPF + WPF UI** (decisão tomada: WPF, não WinUI 3).
+- [ ] CI (GitHub Actions), versionamento semântico, licença do projeto.
+- [ ] Pipeline de release: GitHub Actions publicando artefatos em GitHub Releases.
+- [ ] **Auto-update desde o início** (requisito do dono): verificação de novas
+      versões via GitHub Releases, download + instalação automática (Velopack),
+      canais stable/beta — funcional já nas builds de teste para beta testers.
+- [ ] Esqueleto: shell WPF Fluent com 3 painéis, temas, navegação por abas.
+- [ ] Schema inicial + camada de dados **multi-provider (EF Core)**: começar por
+      SQL Server LocalDB (padrão) e PostgreSQL; providers Oracle/MySQL depois.
+- [ ] **Abstração de storage (VFS)**: interface `IStorageProvider` — implementação
+      local primeiro; design já contempla volumes remotos/nuvem e concorrência.
+
+### Fase 1 — Core do catálogo (MVP navegável)
+- [ ] Scanner de pastas + fila de thumbnails em background (multi-thread).
+- [ ] Decoders raster comuns (JPEG/PNG/GIF/BMP/TIFF/WebP) via WIC/ImageSharp.
+- [ ] Grid virtualizado com zoom, seleção múltipla, ordenação.
+- [ ] Árvore de pastas + drives; operações de arquivo (copiar/mover/renomear/excluir).
+- [ ] Viewer de imagem (zoom/pan/navegação/tela cheia) + EXIF básico.
+- [ ] Painel de detalhes (preview + metadados).
+
+### Fase 2 — Organização
+- [ ] Keywords (hierárquicas) + atribuição em lote.
+- [ ] Annotations + campos definidos pelo usuário.
+- [ ] Ratings, color labels, flags; leitura/escrita XMP/IPTC.
+- [ ] Galleries (coleções) com reordenação.
+- [ ] Busca: nome, keywords, anotações, campos, datas — queries booleanas; found lists.
+
+### Fase 3 — Formatos avançados
+- [ ] RAW (LibRaw), PSD, JPEG2000, AVIF, HEIC, JXL, ICO, TIFF multipage.
+- [ ] Vetores: SVG, WMF/EMF; PDF preview.
+- [ ] Vídeo/áudio via FFmpeg (thumbnail em timestamp configurável + preview);
+      containers/codecs modernos além do alcance do DirectShow.
+- [ ] **Formatos 3D** (OBJ, STL, FBX, glTF/GLB, 3MF, PLY): thumbnail renderizado +
+      preview 3D interativo.
+- [ ] Fontes TTF/OTF: thumbnail renderizado, preview de charset, instalar/remover.
+- [ ] ZIP como pasta navegável.
+- [ ] Arquitetura de plug-ins de decodificação.
+
+### Fase 4 — Busca avançada e duplicatas
+- [ ] pHash/dHash + busca de duplicatas exatas e quase idênticas.
+- [ ] Similaridade visual por métricas (cor/layout), ordenar por semelhança.
+- [ ] Buscas salvas / smart galleries (galerias dinâmicas por critério).
+- [ ] Mídia offline: catalogar volumes removíveis, busca offline, prompt de montagem.
+
+### Fase 5 — Edição e batch
+- [ ] Ferramentas de edição: crop, resize, rotate (JPEG lossless), cor/níveis, filtros.
+- [ ] **Batch engine**: passos composáveis, sets nomeados, set chamando set,
+      renomeação com padrões/sequência, carimbo de texto/metadados (watermark),
+      preview em imagem de exemplo, log de resultado.
+- [ ] Conversão rápida de formato (equivalente ao Image → Convert).
+
+### Fase 6 — Saída
+- [ ] Slideshow (transições, loop, por-galeria).
+- [ ] Impressão: layouts N-upp, molduras, legendas, catálogo com header/footer.
+- [ ] Contact sheets.
+- [ ] Export de galeria web estática (templates HTML5 responsivos).
+- [ ] Papel de parede; menu de contexto e Share do Windows.
+
+### Fase 7 — Aquisição e utilitários
+- [ ] TWAIN scanning.
+- [ ] Screen/window capture com auto-save no catálogo.
+- [ ] Watch folders.
+- [ ] CLI (`mediaworks.exe scan|thumb|export ...`).
+- [ ] Timeline e visão de mapa (GPS).
+
+### Fase 8 — Nuvem, rede e ecossistema
+- [ ] **Storage providers de nuvem**: OneDrive, Google Drive, SharePoint, FTP, SFTP
+      (WebDAV/S3 a seguir) — autenticação OAuth, navegação, thumbnails sob demanda,
+      cache local, tratamento de offline.
+- [ ] **Providers de banco adicionais**: Oracle e MySQL/MariaDB (SQL Server/LocalDB
+      e PostgreSQL já na base) — seleção na criação do catálogo + migração entre providers.
+- [ ] **Concorrência multi-instância**: versionamento otimista, resolução de
+      conflitos, presença/bloqueios — mesmo PC e via rede.
+- [ ] Importador de catálogo ThumbsPlus (`.tpdb8` JET + SQLite): thumbs, keywords,
+      anotações, galerias, campos de usuário.
+- [ ] API de plug-ins pública (formatos + passos de batch + storage + provedores de IA).
+- [ ] Manutenção do catálogo: compactar, verificar, re-sincronizar, orphans.
+- [ ] i18n: pt-BR + en-US.
+
+### Fase 9 — Polish e release
+- [ ] Installer MSIX + modo portátil, auto-update.
+- [ ] Performance: alvo de 1M+ itens por catálogo; grid fluido em coleções grandes.
+- [ ] Telemetria opt-in de crash; documentação de usuário; site do produto.
+
+### Fase 10 — Extras (pós-1.0)
+- [ ] **Provedores de IA (opt-in)**: framework plugável — auto-tag, busca de imagem
+      por conteúdo, detecção de faces, filtros por critérios visuais, detecção de
+      conteúdo sensível/NSFW. Modelos locais (ONNX) e APIs externas configuráveis;
+      desligado por padrão.
+- [ ] Companheiro mobile/web leve para consulta do catálogo (avaliar).
+
+---
+
+## 7. Riscos e observações
+
+- **Não clonar UI/assets do ThumbsPlus** — paridade funcional apenas.
+- **Sem banco embutido**: remover SQLite significa que todo catálogo depende de um
+  engine client/server. Mitigação: SQL Server LocalDB embutido como padrão — mas
+  LocalDB não aceita conexões de rede; para multi-instância em rede o usuário
+  precisa de SQL Server completo/PostgreSQL/Oracle/MySQL. Deixar isso claro na UX
+  de criação de catálogo e avaliar também PostgreSQL embutido como alternativa.
+- **Concorrência**: multi-instância simultânea exige versionamento otimista em
+  todas as tabelas mutáveis, fila de tarefas com locking (`FOR UPDATE`/`UPDLOCK`)
+  e tratamento de deadlock/retry — projetar desde o schema inicial, não depois.
+- `.tpdb8` é Access JET — importador exigirá OLE DB/ACE ou leitura via mdbtools;
+  priorizar o formato SQLite do ThumbsPlus se JET for inviável.
+- HEIC/AVIF/JXL dependem de codecs (WIC extensions ou DLLs bundled) — resolver licenciamento.
+- **Providers de nuvem**: OAuth por serviço, rate limits, mudanças de API — manter
+  cada provider isolado atrás da VFS para falhas não derrubarem o catálogo.
+- **IA**: privacidade (envio de imagens a APIs externas exige consentimento claro),
+  tamanho de modelos locais e licenciamento dos modelos/provedores.
+- **Formatos 3D**: engine de renderização (HelixToolkit, Assimp ou similar) e
+  formatos complexos (STEP) podem exigir dependências extras — avaliar caso a caso.
+- Escopo é grande: manter MVP enxuto (Fases 1–2) para validar a base antes do resto.
+
+---
+
+## 8. Backlog de ideias
+
+Melhorias detectadas durante o desenvolvimento entram aqui antes de virar escopo.
+
+_(vazio por enquanto)_

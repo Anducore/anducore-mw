@@ -1,0 +1,29 @@
+# .NET / Visual Studio
+bin/
+obj/
+out/
+*.user
+*.suo
+.vs/
+*.nupkg
+TestResults/
+
+# Build/artifacts
+publish/
+*.zip
+*.nupkg
+releases/
+
+# OS
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# Env/secrets
+.env
+*.local.json
+secrets.*
+
+# IDE
+.idea/
+*.iml
