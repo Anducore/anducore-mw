@@ -22,7 +22,7 @@ public sealed record ReleaseInfo(
 /// </summary>
 public class UpdateService
 {
-    private const string Repo = "Superard/anducore-mw";
+    private const string Repo = "anducore/anducore-mw";
     private static readonly HttpClient Http = CreateClient();
 
     private static HttpClient CreateClient()

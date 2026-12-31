@@ -38,7 +38,7 @@ Ler `PROJETO.md` antes de qualquer tarefa de implementação para entender o esc
 - **IA:** estritamente **opcional (opt-in, desligada por padrão)** — provedores
   plugáveis (ONNX local ou APIs externas) para auto-tag, busca por conteúdo,
   faces, filtros visuais e detecção NSFW.
-- **Distribuição:** repositório no GitHub (conta `Superard`) + artefatos em
+- **Distribuição:** repositório no GitHub (conta `Anducore`) + artefatos em
   GitHub Releases. **Auto-update implementado desde o início** (Velopack +
   Releases, canais stable/beta) para beta testers receberem correções sem reinstalar.
 - **Idiomas da UI:** português (pt-BR) e inglês, via arquivos de recurso.

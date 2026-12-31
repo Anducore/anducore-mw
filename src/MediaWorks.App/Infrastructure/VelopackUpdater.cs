@@ -18,7 +18,7 @@ public static class VelopackUpdater
         try
         {
             var mgr = new UpdateManager(
-                new GithubSource("https://github.com/Superard/anducore-mw",
+                new GithubSource("https://github.com/anducore/anducore-mw",
                     accessToken: null, prerelease));
             if (!mgr.IsInstalled) return false;
             var update = await mgr.CheckForUpdatesAsync();
