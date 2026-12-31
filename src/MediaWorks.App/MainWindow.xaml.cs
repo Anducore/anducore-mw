@@ -77,4 +77,16 @@ public partial class MainWindow
         var visible = sender is MenuItem mi && mi.IsChecked;
         DetailsCol.Width = visible ? new GridLength(300) : new GridLength(0);
     }
+
+    private void OnThemeMenuOpened(object sender, RoutedEventArgs e)
+    {
+        ThemeLightItem.IsChecked = Infrastructure.ThemeService.IsLight;
+        ThemeDarkItem.IsChecked = !Infrastructure.ThemeService.IsLight;
+    }
+
+    private void OnThemeClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem mi)
+            Infrastructure.ThemeService.Apply(mi.Tag as string == "light");
+    }
 }

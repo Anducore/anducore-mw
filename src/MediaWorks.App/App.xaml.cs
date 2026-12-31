@@ -13,6 +13,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        Infrastructure.ThemeService.ApplySaved();
         _queue = new TaskQueue(workers: 2);
         var catalog = new CatalogService();
         var vm = new MainViewModel(catalog, _queue);

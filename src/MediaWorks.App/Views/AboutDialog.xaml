@@ -14,7 +14,7 @@
             <Border Width="48" Height="48" CornerRadius="12" HorizontalAlignment="Left">
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#FF4CC2FF" Offset="0"/>
+                        <GradientStop Color="{DynamicResource AccentColor}" Offset="0"/>
                         <GradientStop Color="#FF0067C0" Offset="1"/>
                     </LinearGradientBrush>
                 </Border.Background>
@@ -22,10 +22,10 @@
                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <TextBlock Text="MediaWorks" FontSize="22" FontWeight="SemiBold" Margin="0,14,0,0"/>
-            <TextBlock x:Name="VersionText" FontSize="12.5" Foreground="{StaticResource MutedBrush}"
+            <TextBlock x:Name="VersionText" FontSize="12.5" Foreground="{DynamicResource MutedBrush}"
                        Margin="0,2,0,0"/>
             <TextBlock TextWrapping="Wrap" Margin="0,12,0,0" FontSize="12.5"
-                       Foreground="{StaticResource MutedBrush}"
+                       Foreground="{DynamicResource MutedBrush}"
                        Text="Gerenciador de mídia gratuito com banco de dados de thumbnails — sucessor espiritual do ThumbsPlus."/>
             <TextBlock Text="© 2026 Anducore" FontSize="12" Margin="0,10,0,0"/>
         </StackPanel>

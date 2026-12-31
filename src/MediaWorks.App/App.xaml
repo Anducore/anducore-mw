@@ -36,13 +36,23 @@
             <SolidColorBrush x:Key="TextBrush" Color="#FFE8E8E8"/>
             <SolidColorBrush x:Key="MutedBrush" Color="#FF8F8F8F"/>
             <SolidColorBrush x:Key="GuideBrush" Color="#FF3F3F3F"/>
+            <SolidColorBrush x:Key="StatusBarBrush" Color="#FF1E1E1E"/>
+            <SolidColorBrush x:Key="ToolbarBrush" Color="#FF252525"/>
+            <SolidColorBrush x:Key="ChipBrush" Color="#FF2E2E2E"/>
+            <SolidColorBrush x:Key="CardBrush" Color="#FF2A2A2A"/>
+            <SolidColorBrush x:Key="CardBorderBrush" Color="#FF333333"/>
+            <SolidColorBrush x:Key="ThumbBgBrush" Color="#FF1B1B1B"/>
+            <SolidColorBrush x:Key="SepBrush" Color="#FF3A3A3A"/>
+            <SolidColorBrush x:Key="AccentDimBrush" Color="#FF0A3A5C"/>
+            <SolidColorBrush x:Key="StarBrush" Color="#FFFFD75E"/>
+            <SolidColorBrush x:Key="OkBrush" Color="#FF5FBF77"/>
 
             <!-- Botão de ícone da toolbar -->
             <Style x:Key="ToolbarIconButton" TargetType="Button">
                 <Setter Property="Width" Value="36"/>
                 <Setter Property="Height" Value="36"/>
                 <Setter Property="FontSize" Value="16"/>
-                <Setter Property="Foreground" Value="#FFC9C9C9"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="Cursor" Value="Hand"/>
@@ -56,7 +66,7 @@
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="bd" Property="Background" Value="{StaticResource HoverBrush}"/>
+                                    <Setter TargetName="bd" Property="Background" Value="{DynamicResource HoverBrush}"/>
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
                                     <Setter Property="Opacity" Value="0.4"/>
@@ -69,8 +79,8 @@
 
             <!-- Menu bar -->
             <Style TargetType="Menu">
-                <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
-                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                 <Setter Property="FontSize" Value="12.5"/>
             </Style>
 
@@ -78,7 +88,7 @@
             <Style TargetType="TreeViewItem">
                 <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
                 <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
-                <Setter Property="Foreground" Value="#FFCFCFCF"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                 <Setter Property="FontSize" Value="12.5"/>
                 <Setter Property="Template">
                     <Setter.Value>
@@ -95,12 +105,12 @@
 
                                 <!-- linha vertical do grupo de filhos -->
                                 <Border Grid.Row="1" Grid.ColumnSpan="2" Margin="9.5,0,0,0"
-                                        BorderBrush="{StaticResource GuideBrush}"
+                                        BorderBrush="{DynamicResource GuideBrush}"
                                         BorderThickness="1,0,0,0"/>
                                 <!-- stub horizontal: linha vertical do pai → toggle -->
                                 <Border Grid.Row="0" Grid.Column="0" Height="0"
                                         VerticalAlignment="Center" Margin="-9,0,16,0"
-                                        BorderBrush="{StaticResource GuideBrush}"
+                                        BorderBrush="{DynamicResource GuideBrush}"
                                         BorderThickness="0,0,0,1"/>
                                 <!-- toggle [+]/[−] -->
                                 <ToggleButton x:Name="Expander" Grid.Row="0" Grid.Column="0"
@@ -111,9 +121,9 @@
                                               ClickMode="Press">
                                     <ToggleButton.Template>
                                         <ControlTemplate TargetType="ToggleButton">
-                                            <Border BorderBrush="#FF5F5F5F" BorderThickness="1"
-                                                    Background="#FF262626" CornerRadius="3">
-                                                <TextBlock x:Name="tg" Text="+" Foreground="#FFA8A8A8"
+                                            <Border BorderBrush="{DynamicResource MutedBrush}" BorderThickness="1"
+                                                    Background="{DynamicResource CardBrush}" CornerRadius="3">
+                                                <TextBlock x:Name="tg" Text="+" Foreground="{DynamicResource MutedBrush}"
                                                            FontSize="10" HorizontalAlignment="Center"
                                                            VerticalAlignment="Center"/>
                                             </Border>
@@ -138,11 +148,11 @@
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsSelected" Value="True">
                                     <Setter TargetName="Bd" Property="Background"
-                                            Value="{StaticResource SelectedBrush}"/>
+                                            Value="{DynamicResource SelectedBrush}"/>
                                     <Setter Property="Foreground" Value="White"/>
                                 </Trigger>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Bd" Property="Background" Value="#FF2A2A2A"/>
+                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardBrush}"/>
                                 </Trigger>
                                 <MultiTrigger>
                                     <MultiTrigger.Conditions>
@@ -150,7 +160,7 @@
                                         <Condition Property="IsMouseOver" Value="True"/>
                                     </MultiTrigger.Conditions>
                                     <Setter TargetName="Bd" Property="Background"
-                                            Value="{StaticResource SelectedBrush}"/>
+                                            Value="{DynamicResource SelectedBrush}"/>
                                 </MultiTrigger>
                                 <Trigger Property="HasItems" Value="False">
                                     <Setter TargetName="Expander" Property="Visibility" Value="Hidden"/>

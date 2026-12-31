@@ -7,7 +7,7 @@
         xmlns:ctrl="clr-namespace:MediaWorks.App.Controls"
         Title="MediaWorks" Width="1500" Height="940" MinWidth="900" MinHeight="600"
         ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica"
-        Background="{StaticResource BgBrush}">
+        Background="{DynamicResource BgBrush}">
     <ui:FluentWindow.InputBindings>
         <KeyBinding Key="F11" Command="{Binding SlideshowCommand}"/>
         <KeyBinding Key="F2" Command="{Binding RenameFileCommand}"/>
@@ -66,6 +66,12 @@
             <MenuItem Header="_Exibir">
                 <MenuItem Header="Painel de detalhes" IsCheckable="True" IsChecked="True"
                           Checked="DetailsPanelChanged" Unchecked="DetailsPanelChanged"/>
+                <MenuItem Header="Tema" SubmenuOpened="OnThemeMenuOpened">
+                    <MenuItem x:Name="ThemeLightItem" Header="Claro" IsCheckable="True"
+                              Click="OnThemeClick" Tag="light"/>
+                    <MenuItem x:Name="ThemeDarkItem" Header="Escuro" IsCheckable="True"
+                              Click="OnThemeClick" Tag="dark"/>
+                </MenuItem>
                 <MenuItem Header="Slideshow" Command="{Binding SlideshowCommand}" InputGestureText="F11"/>
                 <Separator/>
                 <MenuItem Header="Atualizar pasta" InputGestureText="F5"/>
@@ -96,7 +102,7 @@
                     <MenuItem Header="● Vermelho" Command="{Binding SetColorLabelCommand}" CommandParameter="red" Foreground="#FFE74856"/>
                     <MenuItem Header="● Amarelo" Command="{Binding SetColorLabelCommand}" CommandParameter="yellow" Foreground="#FFFCC43B"/>
                     <MenuItem Header="● Verde" Command="{Binding SetColorLabelCommand}" CommandParameter="green" Foreground="#FF6CCB5F"/>
-                    <MenuItem Header="● Azul" Command="{Binding SetColorLabelCommand}" CommandParameter="blue" Foreground="#FF4CC2FF"/>
+                    <MenuItem Header="● Azul" Command="{Binding SetColorLabelCommand}" CommandParameter="blue" Foreground="{DynamicResource AccentBrush}"/>
                     <MenuItem Header="● Roxo" Command="{Binding SetColorLabelCommand}" CommandParameter="purple" Foreground="#FFB46CF0"/>
                     <Separator/>
                     <MenuItem Header="Nenhum" Command="{Binding SetColorLabelCommand}" CommandParameter="none"/>
@@ -130,53 +136,53 @@
         </Menu>
 
         <!-- ============ TOOLBAR ============ -->
-        <Border Grid.Row="1" Background="#FF252525" BorderBrush="{StaticResource BorderBrush}"
+        <Border Grid.Row="1" Background="{DynamicResource ToolbarBrush}" BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="0,0,0,1">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0">
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE72B;" FontFamily="Segoe MDL2 Assets" ToolTip="Voltar"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE72A;" FontFamily="Segoe MDL2 Assets" ToolTip="Avançar"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE74A;" FontFamily="Segoe MDL2 Assets" ToolTip="Subir um nível"/>
-                <Border Width="1" Height="26" Background="#FF3A3A3A" Margin="7,0"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8B7;" FontFamily="Segoe MDL2 Assets" ToolTip="Digitalizar pasta para o catálogo (Ctrl+D)" Command="{Binding ScanFolderCommand}" Foreground="#FF4CC2FF"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE72C;" FontFamily="Segoe MDL2 Assets" ToolTip="Regenerar thumbnails (F5)" Foreground="#FF4CC2FF"/>
-                <Border Width="1" Height="26" Background="#FF3A3A3A" Margin="7,0"/>
+                <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8B7;" FontFamily="Segoe MDL2 Assets" ToolTip="Digitalizar pasta para o catálogo (Ctrl+D)" Command="{Binding ScanFolderCommand}" Foreground="{DynamicResource AccentBrush}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE72C;" FontFamily="Segoe MDL2 Assets" ToolTip="Regenerar thumbnails (F5)" Foreground="{DynamicResource AccentBrush}"/>
+                <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8C8;" FontFamily="Segoe MDL2 Assets" ToolTip="Copiar para pasta…" Command="{Binding CopyFilesCommand}"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8DE;" FontFamily="Segoe MDL2 Assets" ToolTip="Mover para pasta…" Command="{Binding MoveFilesCommand}"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE70F;" FontFamily="Segoe MDL2 Assets" ToolTip="Renomear (F2)" Command="{Binding RenameFileCommand}"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE74D;" FontFamily="Segoe MDL2 Assets" ToolTip="Excluir (Del)" Command="{Binding DeleteFilesCommand}"/>
-                <Border Width="1" Height="26" Background="#FF3A3A3A" Margin="7,0"/>
+                <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE7B3;" FontFamily="Segoe MDL2 Assets" ToolTip="Visualizador"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE768;" FontFamily="Segoe MDL2 Assets" ToolTip="Slideshow" Command="{Binding SlideshowCommand}"/>
-                <Border Width="1" Height="26" Background="#FF3A3A3A" Margin="7,0"/>
+                <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE9F5;" FontFamily="Segoe MDL2 Assets" ToolTip="Batch (F12)"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8CB;" FontFamily="Segoe MDL2 Assets" ToolTip="Converter formato"/>
-                <Border Width="1" Height="26" Background="#FF3A3A3A" Margin="7,0"/>
+                <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8EC;" FontFamily="Segoe MDL2 Assets" ToolTip="Keywords" Command="{Binding KeywordsCommand}"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE734;" FontFamily="Segoe MDL2 Assets" ToolTip="Avaliação (rating)"/>
-                <Border Width="1" Height="26" Background="#FF3A3A3A" Margin="7,0"/>
+                <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE749;" FontFamily="Segoe MDL2 Assets" ToolTip="Imprimir (Ctrl+P)"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE80A;" FontFamily="Segoe MDL2 Assets" ToolTip="Folha de contato"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE774;" FontFamily="Segoe MDL2 Assets" ToolTip="Exportar galeria web" Command="{Binding ExportGalleryCommand}"/>
-                <Border Width="1" Height="26" Background="#FF3A3A3A" Margin="7,0"/>
+                <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE722;" FontFamily="Segoe MDL2 Assets" ToolTip="Captura de tela"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE713;" FontFamily="Segoe MDL2 Assets" ToolTip="Opções"/>
 
                 <Border Margin="14,0,0,0" VerticalAlignment="Center" CornerRadius="15"
-                        Background="#FF2E2E2E" BorderBrush="#FF3F3F3F" BorderThickness="1" Width="220">
+                        Background="{DynamicResource ChipBrush}" BorderBrush="{DynamicResource SepBrush}" BorderThickness="1" Width="220">
                     <Grid>
                         <TextBlock Text="🔍" VerticalAlignment="Center" Margin="10,0,0,0"
-                                   FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+                                   FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
                         <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                                  Background="Transparent" BorderThickness="0" Margin="30,0,8,0"
                                  VerticalContentAlignment="Center" Height="30"
-                                 Foreground="#FFDDDDDD" CaretBrush="#FFDDDDDD">
+                                 Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource TextBrush}">
                             <TextBox.InputBindings>
                                 <KeyBinding Key="Enter" Command="{Binding SearchCommand}"/>
                             </TextBox.InputBindings>
                         </TextBox>
                     </Grid>
                 </Border>
-                <TextBlock Margin="14,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}"
+                <TextBlock Margin="14,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"
                            FontSize="12.5" Text="{Binding ActiveTab.Title, StringFormat='Aberto: {0}', FallbackValue=''}"/>
             </StackPanel>
         </Border>
@@ -190,8 +196,8 @@
             </Grid.ColumnDefinitions>
 
             <!-- NAV TREE -->
-            <Border Grid.Column="0" Background="{StaticResource PanelBrush}"
-                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+            <Border Grid.Column="0" Background="{DynamicResource PanelBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
                 <TreeView x:Name="NavTree" ItemsSource="{Binding NavRoot}"
                           Background="Transparent" BorderThickness="0" Padding="6"
                           SelectedItemChanged="OnNavSelected" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -201,7 +207,7 @@
                                 <TextBlock Text="{Binding Icon}" Margin="0,0,7,0"/>
                                 <TextBlock Text="{Binding Name}"/>
                                 <TextBlock Text="{Binding Count, StringFormat=' {0}'}"
-                                           Foreground="#FF6F6F6F" FontSize="11"/>
+                                           Foreground="{DynamicResource MutedBrush}" FontSize="11"/>
                             </StackPanel>
                         </HierarchicalDataTemplate>
                     </TreeView.Resources>
@@ -222,7 +228,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- Tabs -->
-                <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+                <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
                     <ListBox ItemsSource="{Binding Tabs}" SelectedItem="{Binding ActiveTab}"
                              HorizontalContentAlignment="Stretch" BorderThickness="0"
                              Background="Transparent">
@@ -239,7 +245,7 @@
                                             <TextBlock Text="{Binding Title}" FontSize="12.5"/>
                                             <Button Content="✕" FontSize="9" Margin="8,0,0,0"
                                                     Background="Transparent" BorderThickness="0"
-                                                    Foreground="{StaticResource MutedBrush}"
+                                                    Foreground="{DynamicResource MutedBrush}"
                                                     Command="{Binding DataContext.CloseTabCommand,
                                                         RelativeSource={RelativeSource AncestorType=ListBox}}"
                                                     CommandParameter="{Binding}"/>
@@ -250,7 +256,7 @@
                                     <DataTrigger Binding="{Binding IsSelected,
                                         RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
                                                  Value="True">
-                                        <Setter TargetName="tb" Property="Background" Value="#FF2B2B2B"/>
+                                        <Setter TargetName="tb" Property="Background" Value="{DynamicResource ToolbarBrush}"/>
                                         <Setter TargetName="tb" Property="TextElement.Foreground" Value="White"/>
                                     </DataTrigger>
                                 </DataTemplate.Triggers>
@@ -271,7 +277,7 @@
                 </Border>
 
                 <!-- Filter pills + zoom -->
-                <Border Grid.Row="1" BorderBrush="{StaticResource BorderBrush}"
+                <Border Grid.Row="1" BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="0,0,0,1">
                     <DockPanel Margin="14,0" LastChildFill="True">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
@@ -280,27 +286,27 @@
                                     Value="{Binding ThumbSize, Mode=TwoWay}"
                                     ToolTip="Tamanho dos thumbnails"/>
                             <TextBlock Text="{Binding ThumbSize, StringFormat={}{0:0}px}"
-                                       FontSize="11.5" Foreground="{StaticResource MutedBrush}"
+                                       FontSize="11.5" Foreground="{DynamicResource MutedBrush}"
                                        VerticalAlignment="Center" Width="40"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Background="#FF0A3A5C" CornerRadius="12" Padding="11,4">
-                                <TextBlock Text="Todos" FontSize="11.5" Foreground="#FF7FD0FF"/>
+                            <Border Background="{DynamicResource AccentDimBrush}" CornerRadius="12" Padding="11,4">
+                                <TextBlock Text="Todos" FontSize="11.5" Foreground="{DynamicResource AccentBrush}"/>
                             </Border>
-                            <Border Background="#FF2E2E2E" CornerRadius="12" Padding="11,4" Margin="8,0,0,0">
-                                <TextBlock Text="Imagens" FontSize="11.5" Foreground="#FF8F8F8F"/>
+                            <Border Background="{DynamicResource ChipBrush}" CornerRadius="12" Padding="11,4" Margin="8,0,0,0">
+                                <TextBlock Text="Imagens" FontSize="11.5" Foreground="{DynamicResource MutedBrush}"/>
                             </Border>
-                            <Border Background="#FF2E2E2E" CornerRadius="12" Padding="11,4" Margin="8,0,0,0">
-                                <TextBlock Text="Vídeos" FontSize="11.5" Foreground="#FF8F8F8F"/>
+                            <Border Background="{DynamicResource ChipBrush}" CornerRadius="12" Padding="11,4" Margin="8,0,0,0">
+                                <TextBlock Text="Vídeos" FontSize="11.5" Foreground="{DynamicResource MutedBrush}"/>
                             </Border>
-                            <Border Background="#FF2E2E2E" CornerRadius="12" Padding="11,4" Margin="8,0,0,0">
-                                <TextBlock Text="3D" FontSize="11.5" Foreground="#FF8F8F8F"/>
+                            <Border Background="{DynamicResource ChipBrush}" CornerRadius="12" Padding="11,4" Margin="8,0,0,0">
+                                <TextBlock Text="3D" FontSize="11.5" Foreground="{DynamicResource MutedBrush}"/>
                             </Border>
-                            <Border Background="#FF2E2E2E" CornerRadius="12" Padding="11,4" Margin="8,0,0,0">
-                                <TextBlock Text="Fontes" FontSize="11.5" Foreground="#FF8F8F8F"/>
+                            <Border Background="{DynamicResource ChipBrush}" CornerRadius="12" Padding="11,4" Margin="8,0,0,0">
+                                <TextBlock Text="Fontes" FontSize="11.5" Foreground="{DynamicResource MutedBrush}"/>
                             </Border>
                             <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="Ordenar:" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+                                <TextBlock Text="Ordenar:" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
                                 <ComboBox SelectedValue="{Binding SortMode, Mode=TwoWay}"
                                           SelectedValuePath="Content"
                                           Margin="8,0,0,0" Padding="8,2" FontSize="12">
@@ -348,7 +354,7 @@
                                         <MenuItem Header="● Vermelho" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="red" Foreground="#FFE74856"/>
                                         <MenuItem Header="● Amarelo" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="yellow" Foreground="#FFFCC43B"/>
                                         <MenuItem Header="● Verde" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="green" Foreground="#FF6CCB5F"/>
-                                        <MenuItem Header="● Azul" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="blue" Foreground="#FF4CC2FF"/>
+                                        <MenuItem Header="● Azul" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="blue" Foreground="{DynamicResource AccentBrush}"/>
                                         <MenuItem Header="● Roxo" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="purple" Foreground="#FFB46CF0"/>
                                         <Separator/>
                                         <MenuItem Header="Nenhum" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="none"/>
@@ -378,7 +384,7 @@
                                     <Border Width="{Binding DataContext.ThumbSize,
                                                     RelativeSource={RelativeSource AncestorType=ListBox}}"
                                             Margin="6" CornerRadius="9"
-                                            Background="#FF2A2A2A" BorderBrush="#FF333333"
+                                            Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
                                             BorderThickness="1" x:Name="card">
                                         <Grid>
                                             <Grid.RowDefinitions>
@@ -387,7 +393,7 @@
                                                                         RelativeSource={RelativeSource AncestorType=ListBox}}"/>
                                                 <RowDefinition Height="Auto"/>
                                             </Grid.RowDefinitions>
-                                            <Border CornerRadius="9,9,0,0" Background="#FF1B1B1B">
+                                            <Border CornerRadius="9,9,0,0" Background="{DynamicResource ThumbBgBrush}">
                                                 <Grid>
                                                     <Image Source="{Binding ThumbnailData,
                                                            Converter={StaticResource BytesToImage}}"
@@ -402,7 +408,7 @@
                                                     </TextBlock>
                                                     <TextBlock Text="{Binding Rating}"
                                                                HorizontalAlignment="Left" VerticalAlignment="Bottom"
-                                                               Margin="7,0,0,5" FontSize="10" Foreground="#FFFFD75E"/>
+                                                               Margin="7,0,0,5" FontSize="10" Foreground="{DynamicResource StarBrush}"/>
                                                     <Ellipse Width="11" Height="11"
                                                              HorizontalAlignment="Right" VerticalAlignment="Bottom"
                                                              Margin="0,0,7,6"
@@ -416,8 +422,8 @@
                                             </Border>
                                             <StackPanel Grid.Row="1" Margin="9,6">
                                                 <TextBlock Text="{Binding Name}" FontSize="11"
-                                                           Foreground="#FFC9C9C9" TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock FontSize="10" Foreground="#FF6F6F6F" Margin="0,1,0,0">
+                                                           Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="0,1,0,0">
                                                     <Run Text="{Binding Dimensions}"/>
                                                     <Run Text="·"/>
                                                     <Run Text="{Binding VolumeName}"/>
@@ -429,10 +435,10 @@
                                         <DataTrigger Binding="{Binding IsSelected,
                                             RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
                                                      Value="True">
-                                            <Setter TargetName="card" Property="BorderBrush" Value="#FF4CC2FF"/>
+                                            <Setter TargetName="card" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                             <Setter TargetName="card" Property="Effect">
                                                 <Setter.Value>
-                                                    <DropShadowEffect Color="#FF4CC2FF" BlurRadius="8" ShadowDepth="0" Opacity="0.6"/>
+                                                    <DropShadowEffect Color="{DynamicResource AccentColor}" BlurRadius="8" ShadowDepth="0" Opacity="0.6"/>
                                                 </Setter.Value>
                                             </Setter>
                                         </DataTrigger>
@@ -457,10 +463,10 @@
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
                                     Visibility="{Binding Tabs.Count,
                                         Converter={StaticResource ZeroVis}}">
-                            <TextBlock Text="Nenhuma pasta aberta" Foreground="{StaticResource MutedBrush}"
+                            <TextBlock Text="Nenhuma pasta aberta" Foreground="{DynamicResource MutedBrush}"
                                        FontSize="15" HorizontalAlignment="Center"/>
                             <TextBlock Text="Selecione uma pasta na árvore ou digitalize uma pasta (Ctrl+D)."
-                                       Foreground="#FF5F5F5F" FontSize="12" Margin="0,6,0,0"
+                                       Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,6,0,0"
                                        HorizontalAlignment="Center"/>
                         </StackPanel>
                     </Grid>
@@ -468,13 +474,13 @@
             </Grid>
 
             <!-- DETAILS -->
-            <Border Grid.Column="2" Background="{StaticResource PanelBrush}"
-                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1,0,0,0">
+            <Border Grid.Column="2" Background="{DynamicResource PanelBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1,0,0,0">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="DETALHES" FontSize="11" Foreground="#FF767676"
+                        <TextBlock Text="DETALHES" FontSize="11" Foreground="{DynamicResource MutedBrush}"
                                    Margin="14,12,14,8"/>
-                        <Border Margin="14,0" Height="165" CornerRadius="9" Background="#FF1B1B1B">
+                        <Border Margin="14,0" Height="165" CornerRadius="9" Background="{DynamicResource ThumbBgBrush}">
                             <Grid>
                                 <Image Source="{Binding SelectedFile.ThumbnailData,
                                                Converter={StaticResource BytesToImage}}"
@@ -498,11 +504,11 @@
                                     <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="Dimensões" FontSize="11" Foreground="#FF7D7D7D"/>
-                                    <TextBlock Text="Tamanho" FontSize="11" Foreground="#FF7D7D7D" Margin="0,3"/>
-                                    <TextBlock Text="Modificado" FontSize="11" Foreground="#FF7D7D7D"/>
-                                    <TextBlock Text="Tipo" FontSize="11" Foreground="#FF7D7D7D" Margin="0,3"/>
-                                    <TextBlock Text="Volume" FontSize="11" Foreground="#FF7D7D7D"/>
+                                    <TextBlock Text="Dimensões" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
+                                    <TextBlock Text="Tamanho" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,3"/>
+                                    <TextBlock Text="Modificado" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
+                                    <TextBlock Text="Tipo" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,3"/>
+                                    <TextBlock Text="Volume" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1">
                                     <TextBlock Text="{Binding SelectedFile.Dimensions}" FontSize="11" HorizontalAlignment="Right"/>
@@ -515,17 +521,17 @@
                         </StackPanel>
                         <StackPanel Margin="14,0" Visibility="{Binding SelectedFile.ExifSummary,
                             Converter={StaticResource EmptyToCollapsed}}">
-                            <TextBlock Text="EXIF" FontSize="11" Foreground="#FF8F8F8F"
+                            <TextBlock Text="EXIF" FontSize="11" Foreground="{DynamicResource MutedBrush}"
                                        FontWeight="SemiBold" Margin="0,4,0,4"/>
                             <TextBlock Text="{Binding SelectedFile.ExifSummary}" FontSize="11"
-                                       Foreground="#FFC9C9C9" TextWrapping="Wrap"/>
+                                       Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
                         </StackPanel>
                         <StackPanel Margin="14,0" Visibility="{Binding SelectedFieldValues,
                             Converter={StaticResource EmptyToCollapsed}}">
-                            <TextBlock Text="CAMPOS" FontSize="11" Foreground="#FF8F8F8F"
+                            <TextBlock Text="CAMPOS" FontSize="11" Foreground="{DynamicResource MutedBrush}"
                                        FontWeight="SemiBold" Margin="0,4,0,4"/>
                             <TextBlock Text="{Binding SelectedFieldValues}" FontSize="11"
-                                       Foreground="#FFC9C9C9" TextWrapping="Wrap"/>
+                                       Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
@@ -533,7 +539,7 @@
         </Grid>
 
         <!-- ============ STATUS BAR ============ -->
-        <Border Grid.Row="3" Background="#FF1E1E1E" BorderBrush="{StaticResource BorderBrush}"
+        <Border Grid.Row="3" Background="{DynamicResource StatusBarBrush}" BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="0,1,0,0">
             <DockPanel VerticalAlignment="Center" Margin="14,0" LastChildFill="True">
                 <Button DockPanel.Dock="Right" Margin="18,0,0,0" Background="Transparent"
@@ -541,20 +547,20 @@
                         Visibility="{Binding HasUpdate, Converter={StaticResource InvBoolVis}}"
                         ToolTip="Clique para baixar a nova versão" Cursor="Hand">
                     <TextBlock Text="{Binding Update.Tag, StringFormat='● Atualização {0} disponível'}"
-                               FontSize="11.5" Foreground="#FF5FBF77"/>
+                               FontSize="11.5" Foreground="{DynamicResource OkBrush}"/>
                 </Button>
                 <TextBlock DockPanel.Dock="Right" Text="{Binding CatalogStatus}" FontSize="11.5"
-                           Foreground="{StaticResource MutedBrush}"/>
+                           Foreground="{DynamicResource MutedBrush}"/>
                 <TextBlock DockPanel.Dock="Left" Text="{Binding StatusLeft}" FontSize="11.5"
-                           Foreground="{StaticResource MutedBrush}"/>
+                           Foreground="{DynamicResource MutedBrush}"/>
                 <Button DockPanel.Dock="Left" Style="{StaticResource ToolbarIconButton}"
                         Width="Auto" Height="24" Padding="8,0" Margin="18,0,0,0"
                         Command="{Binding ShowTasksCommand}"
                         ToolTip="Tarefas em segundo plano — clique para ver detalhes">
                     <StackPanel Orientation="Horizontal">
                         <ui:SymbolIcon Symbol="ArrowSync24" FontSize="11" Filled="True"
-                                       Foreground="#FF7FD0FF" Margin="0,0,7,0"/>
-                        <TextBlock Text="{Binding TasksSummary}" FontSize="11.5" Foreground="#FF7FD0FF"/>
+                                       Foreground="{DynamicResource AccentBrush}" Margin="0,0,7,0"/>
+                        <TextBlock Text="{Binding TasksSummary}" FontSize="11.5" Foreground="{DynamicResource AccentBrush}"/>
                     </StackPanel>
                 </Button>
             </DockPanel>

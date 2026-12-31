@@ -16,19 +16,19 @@
                  ScrollViewer.VerticalScrollBarVisibility="Auto">
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <Border Background="#FF2A2A2A" CornerRadius="8" Padding="12,10"
-                            Margin="0,4" BorderBrush="#FF3A3A3A" BorderThickness="1">
+                    <Border Background="{DynamicResource CardBrush}" CornerRadius="8" Padding="12,10"
+                            Margin="0,4" BorderBrush="{DynamicResource SepBrush}" BorderThickness="1">
                         <StackPanel>
                             <Grid>
                                 <TextBlock Text="{Binding Name}" FontSize="12.5"
                                            TextTrimming="CharacterEllipsis"/>
                                 <TextBlock HorizontalAlignment="Right" FontSize="12"
-                                           Foreground="{StaticResource MutedBrush}"
+                                           Foreground="{DynamicResource MutedBrush}"
                                            Text="{Binding Progress, StringFormat={}{0:P0}}"/>
                             </Grid>
                             <ProgressBar Value="{Binding Progress, Mode=OneTime}" Maximum="1"
                                          Minimum="0" Height="5" Margin="0,7,0,0"/>
-                            <TextBlock FontSize="10.5" Foreground="#FF7D7D7D" Margin="0,5,0,0">
+                            <TextBlock FontSize="10.5" Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0">
                                 <Run Text="{Binding DoneItems}"/>
                                 <Run Text="de"/>
                                 <Run Text="{Binding TotalItems}"/>
@@ -38,7 +38,7 @@
                                 <Run Text="{Binding Status}"/>
                             </TextBlock>
                             <TextBlock Text="{Binding Detail}" FontSize="10.5"
-                                       Foreground="#FF5F5F5F" TextTrimming="CharacterEllipsis"/>
+                                       Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Border>
                 </DataTemplate>

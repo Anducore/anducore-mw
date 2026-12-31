@@ -15,15 +15,15 @@
         </Grid.RowDefinitions>
 
         <TextBlock Text="Criar novo catálogo" FontSize="18" FontWeight="SemiBold"/>
-        <TextBlock Grid.Row="1" Margin="0,10,0,4" Foreground="{StaticResource MutedBrush}"
+        <TextBlock Grid.Row="1" Margin="0,10,0,4" Foreground="{DynamicResource MutedBrush}"
                    Text="Escolha o banco de dados do catálogo. Engines client/server garantem uso por múltiplas instâncias."
                    TextWrapping="Wrap"/>
 
         <StackPanel Grid.Row="2" Margin="0,14,0,0">
-            <TextBlock Text="Provider" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+            <TextBlock Text="Provider" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
             <ComboBox x:Name="ProviderBox" Margin="0,6,0,0" Height="32"
                       DisplayMemberPath="Label" SelectionChanged="OnProviderChanged"/>
-            <TextBlock Text="Connection string" FontSize="12" Foreground="{StaticResource MutedBrush}"
+            <TextBlock Text="Connection string" FontSize="12" Foreground="{DynamicResource MutedBrush}"
                        Margin="0,12,0,0"/>
             <TextBox x:Name="ConnBox" Margin="0,6,0,0" Height="60" TextWrapping="Wrap"
                      AcceptsReturn="True" VerticalContentAlignment="Top" Padding="8"/>
