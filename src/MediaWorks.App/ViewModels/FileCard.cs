@@ -22,6 +22,14 @@ public class FileCard : ObservableObject
         ? new string('★', Item.Rating) + new string('☆', 5 - Item.Rating)
         : "";
     public byte[]? ThumbnailData => Item.Thumbnail?.Data;
+    public string? ColorLabel => Item.ColorLabel;
+    public string FlagMark => Item.Flag switch { 1 => "✓", -1 => "✗", _ => "" };
+    public System.Windows.Media.Brush? FlagColor => Item.Flag switch
+    {
+        1 => System.Windows.Media.Brushes.LimeGreen,
+        -1 => System.Windows.Media.Brushes.Tomato,
+        _ => null
+    };
     public string VolumeName => Item.Folder?.Volume?.Label ?? "";
     public string Dimensions => Item.Width is not null ? $"{Item.Width} × {Item.Height}" : "";
 

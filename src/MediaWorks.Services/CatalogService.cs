@@ -139,6 +139,81 @@ public class CatalogService
         await ctx.SaveChangesAsync(ct);
     }
 
+    public async Task SetColorLabelAsync(IEnumerable<long> fileIds, string? label,
+        CancellationToken ct = default)
+    {
+        if (Options is null) return;
+        await using var ctx = CreateContext();
+        var files = await ctx.Files.Where(f => fileIds.Contains(f.Id)).ToListAsync(ct);
+        foreach (var f in files) f.ColorLabel = label;
+        await ctx.SaveChangesAsync(ct);
+    }
+
+    public async Task SetFlagAsync(IEnumerable<long> fileIds, sbyte flag,
+        CancellationToken ct = default)
+    {
+        if (Options is null) return;
+        await using var ctx = CreateContext();
+        var files = await ctx.Files.Where(f => fileIds.Contains(f.Id)).ToListAsync(ct);
+        foreach (var f in files) f.Flag = flag;
+        await ctx.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Arquivos com rating ≥ mínimo (nó "Favoritas").</summary>
+    public async Task<List<FileItem>> GetFavoritesAsync(byte minRating = 4,
+        CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        await using var ctx = CreateContext();
+        return await ctx.Files
+            .Include(f => f.Folder).ThenInclude(f => f.Volume)
+            .Where(f => f.Rating >= minRating)
+            .OrderByDescending(f => f.Rating).ThenBy(f => f.Name)
+            .ToListAsync(ct);
+    }
+
+    /// <summary>
+    /// Agrupa arquivos por perceptual hash similar (distância de Hamming ≤ <paramref name="maxDistance"/>)
+    /// e retorna os que têm duplicatas.
+    /// </summary>
+    public async Task<List<FileItem>> FindDuplicatesAsync(int maxDistance = 8,
+        CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        await using var ctx = CreateContext();
+        var thumbs = await ctx.Thumbnails
+            .Where(t => t.PHash != null)
+            .Include(t => t.FileItem).ThenInclude(f => f.Folder).ThenInclude(f => f.Volume)
+            .ToListAsync(ct);
+
+        var visited = new HashSet<long>();
+        var result = new List<FileItem>();
+        for (var i = 0; i < thumbs.Count; i++)
+        {
+            if (!visited.Add(thumbs[i].FileItemId)) continue;
+            var group = new List<FileItem> { thumbs[i].FileItem };
+            for (var j = i + 1; j < thumbs.Count; j++)
+            {
+                if (visited.Contains(thumbs[j].FileItemId)) continue;
+                if (Hamming(thumbs[i].PHash!.Value, thumbs[j].PHash!.Value) <= maxDistance)
+                {
+                    visited.Add(thumbs[j].FileItemId);
+                    group.Add(thumbs[j].FileItem);
+                }
+            }
+            if (group.Count > 1) result.AddRange(group);
+        }
+        return result;
+
+        static int Hamming(ulong a, ulong b)
+        {
+            var x = a ^ b;
+            var n = 0;
+            while (x != 0) { n += (int)(x & 1); x >>= 1; }
+            return n;
+        }
+    }
+
     public async Task<string?> GetAnnotationAsync(long fileId, CancellationToken ct = default)
     {
         if (Options is null) return null;

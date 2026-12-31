@@ -18,6 +18,7 @@
             <conv:ThumbHeightConverter x:Key="ThumbH"/>
             <conv:EmptyToCollapsedConverter x:Key="EmptyToCollapsed"/>
             <conv:EtaConverter x:Key="Eta"/>
+            <conv:ColorLabelToBrushConverter x:Key="ColorLabel"/>
 
             <!-- Paleta do mockup -->
             <Color x:Key="BgColor">#FF232323</Color>

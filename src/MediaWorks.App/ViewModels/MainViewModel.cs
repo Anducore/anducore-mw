@@ -63,6 +63,10 @@ public class MainViewModel : ObservableObject
             _ => SelectedFile is not null && _catalog.IsOpen);
         GalleriesCommand = new RelayCommand(_ => GalleriesRequested?.Invoke(this, EventArgs.Empty),
             _ => _catalog.IsOpen);
+        SetColorLabelCommand = new RelayCommand(async p => await SetColorLabelAsync(p));
+        SetFlagCommand = new RelayCommand(async p => await SetFlagAsync(p));
+        DuplicatesCommand = new RelayCommand(async _ => await FindDuplicatesAsync(),
+            _ => _catalog.IsOpen);
 
         _queue.Changed += (_, _) => Application.Current.Dispatcher.Invoke(RefreshTasks);
         RefreshTasks();
@@ -100,6 +104,9 @@ public class MainViewModel : ObservableObject
     public RelayCommand KeywordsCommand { get; }
     public RelayCommand AnnotationCommand { get; }
     public RelayCommand GalleriesCommand { get; }
+    public RelayCommand SetColorLabelCommand { get; }
+    public RelayCommand SetFlagCommand { get; }
+    public RelayCommand DuplicatesCommand { get; }
 
     /// <summary>Ordenação do grid.</summary>
     public string SortMode
@@ -215,7 +222,7 @@ public class MainViewModel : ObservableObject
         var org = new NavNode { Name = "Organização", Icon = "🗂", Children =
         {
             new NavNode { Name = "Keywords", Icon = "🏷" },
-            new NavNode { Name = "Favoritas", Icon = "★" },
+            new NavNode { Name = "Favoritas", Icon = "★", Special = "favorites" },
             galNode,
             new NavNode { Name = "Timeline", Icon = "🗓" },
             new NavNode { Name = "Mapa", Icon = "🗺" },
@@ -255,6 +262,15 @@ public class MainViewModel : ObservableObject
     public async Task SelectNodeAsync(NavNode node)
     {
         if (!_catalog.IsOpen) return;
+        if (node.Special == "favorites")
+        {
+            var tab = new TabViewModel { Title = "★ Favoritas" };
+            Tabs.Add(tab);
+            var favs = await _catalog.GetFavoritesAsync();
+            foreach (var f in favs) tab.Files.Add(new FileCard { Item = f });
+            ActiveTab = tab;
+            return;
+        }
         if (node.GalleryId is long gid)
         {
             var tab = new TabViewModel { Title = $"🖼 {node.Name}" };
@@ -405,13 +421,7 @@ public class MainViewModel : ObservableObject
         if (!byte.TryParse(param?.ToString(), out var rating) || SelectedFiles.Count == 0)
             return;
         await _catalog.SetRatingAsync(SelectedFiles.Select(c => c.Item.Id), rating);
-        foreach (var c in SelectedFiles) c.Item.Rating = rating;
-        if (ActiveTab is not null)
-            foreach (var c in SelectedFiles)
-            {
-                var i = ActiveTab.Files.IndexOf(c);
-                if (i >= 0) ActiveTab.Files[i] = new FileCard { Item = c.Item };
-            }
+        RefreshCards(c => c.Item.Rating = rating);
     }
 
     /// <summary>Atribui keywords (separadas por vírgula) à seleção.</summary>
@@ -430,6 +440,48 @@ public class MainViewModel : ObservableObject
 
     public async Task<string> GetAnnotationAsync()
         => SelectedFile is null ? "" : (await _catalog.GetAnnotationAsync(SelectedFile.Item.Id)) ?? "";
+
+    /// <summary>Aplica color label (null/"none" limpa) à seleção.</summary>
+    public async Task SetColorLabelAsync(object? param)
+    {
+        var label = param?.ToString();
+        if (label is "none" or "") label = null;
+        if (SelectedFiles.Count == 0) return;
+        await _catalog.SetColorLabelAsync(SelectedFiles.Select(c => c.Item.Id), label);
+        RefreshCards(c => c.Item.ColorLabel = label);
+    }
+
+    /// <summary>Aplica flag pick(+1)/reject(−1)/none(0) à seleção.</summary>
+    public async Task SetFlagAsync(object? param)
+    {
+        if (!sbyte.TryParse(param?.ToString(), out var flag) || SelectedFiles.Count == 0)
+            return;
+        await _catalog.SetFlagAsync(SelectedFiles.Select(c => c.Item.Id), flag);
+        RefreshCards(c => c.Item.Flag = flag);
+    }
+
+    /// <summary>Abre aba com arquivos duplicados (perceptual hash similar).</summary>
+    public async Task FindDuplicatesAsync()
+    {
+        var dups = await _catalog.FindDuplicatesAsync();
+        var tab = new TabViewModel { Title = $"Duplicatas ({dups.Count})" };
+        Tabs.Add(tab);
+        foreach (var f in dups) tab.Files.Add(new FileCard { Item = f });
+        ActiveTab = tab;
+        if (dups.Count == 0)
+            StatusLeft = "Nenhuma duplicata encontrada — gere thumbnails primeiro";
+    }
+
+    private void RefreshCards(Action<FileCard> mutate)
+    {
+        if (ActiveTab is null) return;
+        foreach (var c in SelectedFiles)
+        {
+            mutate(c);
+            var i = ActiveTab.Files.IndexOf(c);
+            if (i >= 0) ActiveTab.Files[i] = new FileCard { Item = c.Item };
+        }
+    }
 
     /// <summary>Cria galeria e atualiza a árvore.</summary>
     public async Task CreateGalleryAsync(string name)

@@ -284,8 +284,9 @@ aceite ao iniciar cada fase.
 - [x] Keywords: atribuição em lote via diálogo (criação automática, sem duplicatas)
       — hierarquia e painel de gerenciamento pendentes.
 - [x] Annotations por arquivo (diálogo) — campos definidos pelo usuário pendentes.
-- [x] Ratings 0–5 (menu Organizar + contexto do card, persistidos no catálogo)
-      — color labels, flags e XMP/IPTC pendentes.
+- [x] Ratings 0–5, color labels (XMP) e flags pick/reject — indicadores no card;
+      leitura/escrita XMP/IPTC no arquivo pendente.
+- [x] Duplicatas por perceptual hash (Ferramentas ▸ Encontrar duplicatas).
 - [x] Galleries (coleções): criar, adicionar seleção, abrir como aba via diálogo
       ou nó na árvore — reordenação manual pendente.
 - [ ] Busca: nome, keywords, anotações (caixa global na toolbar abre aba de

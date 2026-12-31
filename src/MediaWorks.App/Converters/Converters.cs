@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Data;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace MediaWorks.App.Converters;
@@ -65,6 +66,22 @@ public class EmptyToCollapsedConverter : IValueConverter
 {
     public object Convert(object value, Type t, object p, CultureInfo c)
         => string.IsNullOrWhiteSpace(value as string) ? Visibility.Collapsed : Visibility.Visible;
+    public object ConvertBack(object v, Type t, object p, CultureInfo c) => Binding.DoNothing;
+}
+
+/// <summary>Color label XMP (red/yellow/green/blue/purple) → Brush (ou null).</summary>
+public class ColorLabelToBrushConverter : IValueConverter
+{
+    public object? Convert(object value, Type t, object p, CultureInfo c)
+        => (value as string)?.ToLowerInvariant() switch
+        {
+            "red" => new SolidColorBrush(Color.FromRgb(0xE7, 0x48, 0x56)),
+            "yellow" => new SolidColorBrush(Color.FromRgb(0xFC, 0xC4, 0x3B)),
+            "green" => new SolidColorBrush(Color.FromRgb(0x6C, 0xCB, 0x5F)),
+            "blue" => new SolidColorBrush(Color.FromRgb(0x4C, 0xC2, 0xFF)),
+            "purple" => new SolidColorBrush(Color.FromRgb(0xB4, 0x6C, 0xF0)),
+            _ => null
+        };
     public object ConvertBack(object v, Type t, object p, CultureInfo c) => Binding.DoNothing;
 }
 

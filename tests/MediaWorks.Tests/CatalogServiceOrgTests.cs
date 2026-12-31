@@ -116,6 +116,48 @@ public class CatalogServiceOrgTests
     }
 
     [Fact]
+    public async Task ColorLabelFlagEFavoritas()
+    {
+        var (svc, options) = NewService();
+        var id1 = await SeedFileAsync(options, "a.jpg");
+        var id2 = await SeedFileAsync(options, "b.jpg");
+
+        await svc.SetColorLabelAsync([id1], "red");
+        await svc.SetFlagAsync([id1, id2], -1);
+        await svc.SetRatingAsync([id1], 5);
+
+        await using var ctx = new CatalogContext(options);
+        var f1 = await ctx.Files.FindAsync(id1);
+        Assert.Equal("red", f1!.ColorLabel);
+        Assert.Equal((sbyte)-1, f1.Flag);
+
+        var favs = await svc.GetFavoritesAsync();
+        Assert.Single(favs);
+        Assert.Equal("a.jpg", favs[0].Name);
+    }
+
+    [Fact]
+    public async Task DuplicatasPorPHashProximo()
+    {
+        var (svc, options) = NewService();
+        var id1 = await SeedFileAsync(options, "a.jpg");
+        var id2 = await SeedFileAsync(options, "b.jpg");
+        var id3 = await SeedFileAsync(options, "c.jpg");
+
+        await using (var ctx = new CatalogContext(options))
+        {
+            ctx.Thumbnails.Add(new Thumbnail { FileItemId = id1, Width = 1, Height = 1, PHash = 0xFF00FF00FF00FF00 });
+            ctx.Thumbnails.Add(new Thumbnail { FileItemId = id2, Width = 1, Height = 1, PHash = 0xFF00FF00FF00FF01 }); // 1 bit
+            ctx.Thumbnails.Add(new Thumbnail { FileItemId = id3, Width = 1, Height = 1, PHash = 0x0000FFFF0000FFFF }); // distante
+            await ctx.SaveChangesAsync();
+        }
+
+        var dups = await svc.FindDuplicatesAsync();
+        Assert.Equal(2, dups.Count);
+        Assert.DoesNotContain(dups, f => f.Id == id3);
+    }
+
+    [Fact]
     public async Task OperacoesSemCatalogoNaoFalham()
     {
         var svc = new CatalogService(new DbContextOptionsBuilder<CatalogContext>()

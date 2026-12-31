@@ -66,10 +66,26 @@
                     <MenuItem Header="★★★★☆ (4)" Command="{Binding SetRatingCommand}" CommandParameter="4"/>
                     <MenuItem Header="★★★★★ (5)" Command="{Binding SetRatingCommand}" CommandParameter="5"/>
                 </MenuItem>
+                <MenuItem Header="Color label">
+                    <MenuItem Header="● Vermelho" Command="{Binding SetColorLabelCommand}" CommandParameter="red" Foreground="#FFE74856"/>
+                    <MenuItem Header="● Amarelo" Command="{Binding SetColorLabelCommand}" CommandParameter="yellow" Foreground="#FFFCC43B"/>
+                    <MenuItem Header="● Verde" Command="{Binding SetColorLabelCommand}" CommandParameter="green" Foreground="#FF6CCB5F"/>
+                    <MenuItem Header="● Azul" Command="{Binding SetColorLabelCommand}" CommandParameter="blue" Foreground="#FF4CC2FF"/>
+                    <MenuItem Header="● Roxo" Command="{Binding SetColorLabelCommand}" CommandParameter="purple" Foreground="#FFB46CF0"/>
+                    <Separator/>
+                    <MenuItem Header="Nenhum" Command="{Binding SetColorLabelCommand}" CommandParameter="none"/>
+                </MenuItem>
+                <MenuItem Header="Flag">
+                    <MenuItem Header="✓ Pick" Command="{Binding SetFlagCommand}" CommandParameter="1"/>
+                    <MenuItem Header="✗ Reject" Command="{Binding SetFlagCommand}" CommandParameter="-1"/>
+                    <MenuItem Header="Sem flag" Command="{Binding SetFlagCommand}" CommandParameter="0"/>
+                </MenuItem>
                 <Separator/>
                 <MenuItem Header="Galerias…" Command="{Binding GalleriesCommand}"/>
             </MenuItem>
             <MenuItem Header="_Ferramentas">
+                <MenuItem Header="Encontrar duplicatas" Command="{Binding DuplicatesCommand}"/>
+                <Separator/>
                 <MenuItem Header="Verificar atualizações" Command="{Binding CheckUpdatesCommand}"/>
                 <Separator/>
                 <MenuItem Header="Opções…" IsEnabled="False"/>
@@ -291,6 +307,20 @@
                                         <MenuItem Header="★★★★☆" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="4"/>
                                         <MenuItem Header="★★★★★" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="5"/>
                                     </MenuItem>
+                                    <MenuItem Header="Color label">
+                                        <MenuItem Header="● Vermelho" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="red" Foreground="#FFE74856"/>
+                                        <MenuItem Header="● Amarelo" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="yellow" Foreground="#FFFCC43B"/>
+                                        <MenuItem Header="● Verde" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="green" Foreground="#FF6CCB5F"/>
+                                        <MenuItem Header="● Azul" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="blue" Foreground="#FF4CC2FF"/>
+                                        <MenuItem Header="● Roxo" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="purple" Foreground="#FFB46CF0"/>
+                                        <Separator/>
+                                        <MenuItem Header="Nenhum" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="none"/>
+                                    </MenuItem>
+                                    <MenuItem Header="Flag">
+                                        <MenuItem Header="✓ Pick" Command="{Binding PlacementTarget.DataContext.SetFlagCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="1"/>
+                                        <MenuItem Header="✗ Reject" Command="{Binding PlacementTarget.DataContext.SetFlagCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="-1"/>
+                                        <MenuItem Header="Sem flag" Command="{Binding PlacementTarget.DataContext.SetFlagCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="0"/>
+                                    </MenuItem>
                                     <MenuItem Header="Keywords…" Command="{Binding PlacementTarget.DataContext.KeywordsCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <MenuItem Header="Anotação…" Command="{Binding PlacementTarget.DataContext.AnnotationCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <Separator/>
@@ -336,6 +366,15 @@
                                                     <TextBlock Text="{Binding Rating}"
                                                                HorizontalAlignment="Left" VerticalAlignment="Bottom"
                                                                Margin="7,0,0,5" FontSize="10" Foreground="#FFFFD75E"/>
+                                                    <Ellipse Width="11" Height="11"
+                                                             HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                             Margin="0,0,7,6"
+                                                             Fill="{Binding ColorLabel, Converter={StaticResource ColorLabel}}"
+                                                             Visibility="{Binding ColorLabel, Converter={StaticResource NullVis}}"/>
+                                                    <TextBlock Text="{Binding FlagMark}"
+                                                               Foreground="{Binding FlagColor}"
+                                                               HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                               Margin="7,5,0,0" FontSize="12" FontWeight="Bold"/>
                                                 </Grid>
                                             </Border>
                                             <StackPanel Grid.Row="1" Margin="9,6">
