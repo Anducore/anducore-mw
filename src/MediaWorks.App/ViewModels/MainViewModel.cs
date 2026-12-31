@@ -93,6 +93,14 @@ public class MainViewModel : ObservableObject
             _ => SelectedFile is not null && _catalog.IsOpen);
         SimilarColorCommand = new RelayCommand(async _ => await FindSimilarByColor(),
             _ => SelectedFile is not null && _catalog.IsOpen);
+        FilterCommand = new RelayCommand(p => EnqueueFilter(p as string),
+            _ => _catalog.IsOpen && SelectedCount > 0);
+        CopyPathCommand = new RelayCommand(_ =>
+        {
+            if (SelectedFile is null) return;
+            Clipboard.SetText(FileOpsService.AbsolutePath(SelectedFile.Item));
+            StatusLeft = "Caminho copiado";
+        }, _ => SelectedFile is not null);
         CleanupMissingCommand = new RelayCommand(_ => EnqueueCleanupMissing(),
             _ => _catalog.IsOpen);
         NavRescanCommand = new RelayCommand(async p => await RescanNodeAsync(p as NavNode));
@@ -240,6 +248,8 @@ public class MainViewModel : ObservableObject
     public RelayCommand AcquireScannerCommand { get; }
     public RelayCommand SimilarCommand { get; }
     public RelayCommand SimilarColorCommand { get; }
+    public RelayCommand FilterCommand { get; }
+    public RelayCommand CopyPathCommand { get; }
     public RelayCommand CleanupMissingCommand { get; }
     public RelayCommand NavRescanCommand { get; }
     public RelayCommand NavRemoveCommand { get; }
@@ -1644,6 +1654,31 @@ public class MainViewModel : ObservableObject
                         targetExt, quality, ct);
                     t.DoneItems++;
                 }
+            });
+    }
+
+    /// <summary>Aplica filtro (grayscale/sepia/invert) na seleção em tarefa de fundo.</summary>
+    public void EnqueueFilter(string? filter)
+    {
+        if (filter is null || _catalog.Options is null) return;
+        var cards = SelectedFiles.ToList();
+        _queue.Enqueue($"Filtro {filter} — {cards.Count} arquivo(s)", TaskKind.Batch,
+            cards.Count, async (t, ct) =>
+            {
+                await using var ctx = CatalogContextFactory.Create(_catalog.Options);
+                var svc = new Services.Editing.ImageEditService();
+                foreach (var c in cards)
+                {
+                    t.Detail = c.Name;
+                    var st = c.Item.Folder?.Volume is { } v
+                        ? await _catalog.StorageForAsync(v) ?? _catalog.LocalStorage
+                        : _catalog.LocalStorage;
+                    if (st.CanWrite)
+                        await svc.ApplyFilterAsync(ctx, st, c.Item, filter, ct);
+                    t.DoneItems++;
+                }
+                await Application.Current.Dispatcher.InvokeAsync(
+                    async () => await RefreshActiveTab());
             });
     }
 

@@ -137,4 +137,25 @@ public class ImageEditServiceTests : IDisposable
         Assert.Equal(10, reloaded.Width);
         Assert.Equal(10, reloaded.Height);
     }
+
+    [Fact]
+    public async Task Filter_GrayscaleNaoAlteraDimensoes()
+    {
+        var file = await SeedAsync(); // 40x20
+        await using var ctx = Ctx();
+
+        Assert.True(await _svc.ApplyFilterAsync(ctx, _storage, file, "grayscale"));
+        var reloaded = SKBitmap.Decode(Path.Combine(_dir, "foto.png"));
+        Assert.Equal(40, reloaded.Width);
+        Assert.Equal(20, reloaded.Height);
+        Assert.NotNull(file.Thumbnail);
+    }
+
+    [Fact]
+    public async Task Filter_DesconhecidoRetornaFalse()
+    {
+        var file = await SeedAsync();
+        await using var ctx = Ctx();
+        Assert.False(await _svc.ApplyFilterAsync(ctx, _storage, file, "neon"));
+    }
 }

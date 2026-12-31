@@ -95,7 +95,11 @@
                 <MenuItem Header="Rotacionar 180°" Command="{Binding RotateCommand}" CommandParameter="180"/>
                 <MenuItem Header="Redimensionar…" Command="{Binding ResizeCommand}"/>
                 <MenuItem Header="Marca d'água…" Command="{Binding WatermarkCommand}"/>
-                <Separator/>
+                <MenuItem Header="Filtros">
+                    <MenuItem Header="Escala de cinza" Command="{Binding FilterCommand}" CommandParameter="grayscale"/>
+                    <MenuItem Header="Sépia" Command="{Binding FilterCommand}" CommandParameter="sepia"/>
+                    <MenuItem Header="Inverter cores" Command="{Binding FilterCommand}" CommandParameter="invert"/>
+                </MenuItem>
                 <Separator/>
                 <MenuItem Header="Renomear em lote…" Command="{Binding BatchRenameCommand}"
                           InputGestureText="Ctrl+R"/>
@@ -432,6 +436,7 @@
                                     <MenuItem Header="Keywords…" Command="{Binding PlacementTarget.DataContext.KeywordsCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <MenuItem Header="Anotação…" Command="{Binding PlacementTarget.DataContext.AnnotationCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <Separator/>
+                                    <MenuItem Header="Copiar caminho" Command="{Binding PlacementTarget.DataContext.CopyPathCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <MenuItem Header="Copiar para pasta…" Command="{Binding PlacementTarget.DataContext.CopyFilesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <MenuItem Header="Mover para pasta…" Command="{Binding PlacementTarget.DataContext.MoveFilesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <Separator/>

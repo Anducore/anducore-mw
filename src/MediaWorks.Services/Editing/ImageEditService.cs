@@ -136,6 +136,53 @@ public class ImageEditService
         return true;
     }
 
+    /// <summary>Filtros simples aplicados no próprio arquivo (grayscale, sepia, invert).</summary>
+    public async Task<bool> ApplyFilterAsync(CatalogContext ctx, IStorageProvider storage,
+        FileItem file, string filter, CancellationToken ct = default)
+    {
+        file = await TrackAsync(ctx, file, ct) ?? file;
+        var bmp = await DecodeAsync(storage, file, ct);
+        if (bmp is null) return false;
+        using (bmp)
+        {
+            var cm = filter switch
+            {
+                "grayscale" => SKColorFilter.CreateColorMatrix(new float[]
+                {
+                    0.2126f,0.7152f,0.0722f,0,0,
+                    0.2126f,0.7152f,0.0722f,0,0,
+                    0.2126f,0.7152f,0.0722f,0,0,
+                    0,0,0,1,0,
+                }),
+                "sepia" => SKColorFilter.CreateColorMatrix(new float[]
+                {
+                    0.393f,0.769f,0.189f,0,0,
+                    0.349f,0.686f,0.168f,0,0,
+                    0.272f,0.534f,0.131f,0,0,
+                    0,0,0,1,0,
+                }),
+                "invert" => SKColorFilter.CreateColorMatrix(new float[]
+                {
+                    -1,0,0,0,255,
+                    0,-1,0,0,255,
+                    0,0,-1,0,255,
+                    0,0,0,1,0,
+                }),
+                _ => null,
+            };
+            if (cm is null) return false;
+            using (cm)
+            {
+                using var paint = new SKPaint { ColorFilter = cm };
+                using var canvas = new SKCanvas(bmp);
+                canvas.DrawPaint(paint);
+            }
+            await EncodeAndWriteAsync(storage, file, bmp, FormatFor(file.Extension), ct);
+        }
+        await RefreshCatalogAsync(ctx, storage, file, ct);
+        return true;
+    }
+
     // ---------- internos ----------
 
     /// <summary>
