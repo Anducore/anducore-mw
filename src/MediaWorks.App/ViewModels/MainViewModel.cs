@@ -93,6 +93,12 @@ public class MainViewModel : ObservableObject
         InvertSelectionCommand = new RelayCommand(
             _ => InvertSelectionRequested?.Invoke(this, EventArgs.Empty),
             _ => _catalog.IsOpen && ActiveTab is { Files.Count: > 0 });
+        KindFilterCommand = new RelayCommand(p =>
+        {
+            if (ActiveTab is null) return;
+            var tag = p?.ToString() ?? "";
+            ActiveTab.KindFilter = tag.Length == 0 ? null : Enum.Parse<FileKind>(tag);
+        });
         PasteImageCommand = new RelayCommand(async _ => await PasteClipboardImageAsync(),
             _ => _catalog.IsOpen && ActiveTab?.FolderId is not null);
         GoBackCommand = new RelayCommand(async _ => await GoAsync(_back, _forward),
@@ -188,6 +194,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand SaveAsGalleryCommand { get; }
     public RelayCommand InvertSelectionCommand { get; }
     public RelayCommand PrintCommand { get; }
+    public RelayCommand KindFilterCommand { get; }
     public RelayCommand PasteImageCommand { get; }
     public RelayCommand GoBackCommand { get; }
     public RelayCommand GoForwardCommand { get; }
@@ -507,7 +514,7 @@ public class MainViewModel : ObservableObject
             var tab = new TabViewModel { Title = $"🏷 {node.Special[3..]}" };
             Tabs.Add(tab);
             var kwFiles = await _catalog.GetFilesByKeywordAsync(node.Special[3..]);
-            foreach (var f in kwFiles) tab.Files.Add(new FileCard { Item = f });
+            foreach (var f in kwFiles) tab.AddFile(f);
             ActiveTab = tab;
             return;
         }
@@ -523,7 +530,7 @@ public class MainViewModel : ObservableObject
             var tab = new TabViewModel { Title = $"🗓 {year}" };
             Tabs.Add(tab);
             var yearFiles = await _catalog.GetFilesByYearAsync(year);
-            foreach (var f in yearFiles) tab.Files.Add(new FileCard { Item = f });
+            foreach (var f in yearFiles) tab.AddFile(f);
             ActiveTab = tab;
             return;
         }
@@ -532,7 +539,7 @@ public class MainViewModel : ObservableObject
             var tab = new TabViewModel { Title = "★ Favoritas" };
             Tabs.Add(tab);
             var favs = await _catalog.GetFavoritesAsync();
-            foreach (var f in favs) tab.Files.Add(new FileCard { Item = f });
+            foreach (var f in favs) tab.AddFile(f);
             ActiveTab = tab;
             return;
         }
@@ -541,7 +548,7 @@ public class MainViewModel : ObservableObject
             var tab = new TabViewModel { Title = $"🖼 {node.Name}", GalleryId = gid };
             Tabs.Add(tab);
             var gfiles = await _catalog.GetGalleryFilesAsync(gid);
-            foreach (var f in gfiles) tab.Files.Add(new FileCard { Item = f });
+            foreach (var f in gfiles) tab.AddFile(f);
             ActiveTab = tab;
             return;
         }
@@ -553,7 +560,7 @@ public class MainViewModel : ObservableObject
             Tabs.Add(tab2);
             var files = await _catalog.GetFilesAsync(fid);
             foreach (var f in files)
-                tab2.Files.Add(new FileCard { Item = f });
+                tab2.AddFile(f);
         }
         ActiveTab = tab2;
     }
@@ -648,7 +655,7 @@ public class MainViewModel : ObservableObject
         ActiveTab = tab;
         StatusLeft = "Lendo zip…";
         var items = await Task.Run(() => ZipBrowseService.ReadEntries(path));
-        foreach (var f in items) tab.Files.Add(new FileCard { Item = f });
+        foreach (var f in items) tab.AddFile(f);
         StatusLeft = $"{items.Count} imagem(ns) em {card.Name}";
     }
 
@@ -687,7 +694,7 @@ public class MainViewModel : ObservableObject
         var tab = new TabViewModel { Title = $"≈ Similares: {SelectedFile.Name}" };
         Tabs.Add(tab);
         var files = await _catalog.FindSimilarAsync(SelectedFile.Item.Id);
-        foreach (var f in files) tab.Files.Add(new FileCard { Item = f });
+        foreach (var f in files) tab.AddFile(f);
         ActiveTab = tab;
         StatusLeft = files.Count == 0
             ? "Nenhum similar encontrado (sem pHash?)"
@@ -782,9 +789,7 @@ public class MainViewModel : ObservableObject
             files = await _catalog.GetGalleryFilesAsync(gid);
         else
             return; // busca/timeline/etc.: re-executar exigiria guardar a query
-        tab.Files.Clear();
-        foreach (var f in files)
-            tab.Files.Add(new FileCard { Item = f });
+        tab.SetFiles(files);
         Raise(nameof(ActiveTab));
     }
 
@@ -815,7 +820,10 @@ public class MainViewModel : ObservableObject
         var ids = SelectedFiles.Select(c => c.Item.Id).ToList();
         await _catalog.RemoveFromGalleryAsync(gid, ids);
         foreach (var c in SelectedFiles.ToList())
+        {
             ActiveTab.Files.Remove(c);
+            ActiveTab.AllFiles.Remove(c);
+        }
         StatusLeft = $"{ids.Count} item(ns) removidos da galeria";
     }
 
@@ -926,7 +934,10 @@ public class MainViewModel : ObservableObject
         var removed = await ops.DeleteAsync(_catalog.LocalStorage, ids);
         if (ActiveTab is not null)
             foreach (var c in SelectedFiles.ToList())
+            {
                 ActiveTab.Files.Remove(c);
+                ActiveTab.AllFiles.Remove(c);
+            }
         UpdateStatus();
     }
 
@@ -945,7 +956,10 @@ public class MainViewModel : ObservableObject
         await ops.TransferAsync(_catalog.LocalStorage, ids, dlg.FolderName, move);
         if (move && ActiveTab is not null)
             foreach (var c in SelectedFiles.ToList())
+            {
                 ActiveTab.Files.Remove(c);
+                ActiveTab.AllFiles.Remove(c);
+            }
         UpdateStatus();
     }
 
@@ -968,7 +982,7 @@ public class MainViewModel : ObservableObject
         var results = await _catalog.SearchFilesAsync(term);
         var tab = new TabViewModel { Title = $"Busca: {term}" };
         Tabs.Add(tab);
-        foreach (var f in results) tab.Files.Add(new FileCard { Item = f });
+        foreach (var f in results) tab.AddFile(f);
         ActiveTab = tab;
     }
 
@@ -999,7 +1013,7 @@ public class MainViewModel : ObservableObject
         var results = await _catalog.SearchFilesAsync(term);
         var tab = new TabViewModel { Title = $"🔎 {saved.Name}" };
         Tabs.Add(tab);
-        foreach (var f in results) tab.Files.Add(new FileCard { Item = f });
+        foreach (var f in results) tab.AddFile(f);
         ActiveTab = tab;
     }
 
@@ -1184,7 +1198,7 @@ public class MainViewModel : ObservableObject
         var dups = await _catalog.FindDuplicatesAsync();
         var tab = new TabViewModel { Title = $"Duplicatas ({dups.Count})" };
         Tabs.Add(tab);
-        foreach (var f in dups) tab.Files.Add(new FileCard { Item = f });
+        foreach (var f in dups) tab.AddFile(f);
         ActiveTab = tab;
         if (dups.Count == 0)
             StatusLeft = "Nenhuma duplicata encontrada — gere thumbnails primeiro";

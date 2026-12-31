@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using MediaWorks.Core.Entities;
 
 namespace MediaWorks.App.Converters;
 
@@ -104,4 +105,28 @@ public class EtaConverter : IValueConverter
         return $"~{Math.Max(1, (int)eta.TotalSeconds)} s restantes";
     }
     public object ConvertBack(object v, Type t, object p, CultureInfo c) => Binding.DoNothing;
+}
+
+/// <summary>
+/// Chip de filtro: [0]=FileKind? ativo, [1]=Tag do chip ("", "Image", ...).
+/// For=Background → ChipBrush/AccentDimBrush; For=Foreground → Muted/Accent.
+/// </summary>
+public class ChipStateConverter : IMultiValueConverter
+{
+    public bool ForForeground { get; set; }
+
+    public object Convert(object[] values, Type t, object p, CultureInfo c)
+    {
+        var kind = values.Length > 0 ? values[0] as FileKind? : null;
+        var tag = values.Length > 1 ? values[1] as string : "";
+        var active = kind is null ? string.IsNullOrEmpty(tag)
+                                  : kind.Value.ToString() == tag;
+        var key = ForForeground
+            ? (active ? "AccentBrush" : "MutedBrush")
+            : (active ? "AccentDimBrush" : "ChipBrush");
+        return Application.Current.Resources[key];
+    }
+
+    public object[] ConvertBack(object v, Type[] t, object p, CultureInfo c)
+        => [Binding.DoNothing, Binding.DoNothing];
 }

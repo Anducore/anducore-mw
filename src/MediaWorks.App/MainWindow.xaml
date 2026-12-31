@@ -308,21 +308,14 @@
                                        VerticalAlignment="Center" Width="40"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Background="{DynamicResource AccentDimBrush}" CornerRadius="12" Padding="11,4">
-                                <TextBlock Text="Todos" FontSize="11.5" Foreground="{DynamicResource AccentBrush}"/>
-                            </Border>
-                            <Border Background="{DynamicResource ChipBrush}" CornerRadius="12" Padding="11,4" Margin="8,0,0,0">
-                                <TextBlock Text="Imagens" FontSize="11.5" Foreground="{DynamicResource MutedBrush}"/>
-                            </Border>
-                            <Border Background="{DynamicResource ChipBrush}" CornerRadius="12" Padding="11,4" Margin="8,0,0,0">
-                                <TextBlock Text="Vídeos" FontSize="11.5" Foreground="{DynamicResource MutedBrush}"/>
-                            </Border>
-                            <Border Background="{DynamicResource ChipBrush}" CornerRadius="12" Padding="11,4" Margin="8,0,0,0">
-                                <TextBlock Text="3D" FontSize="11.5" Foreground="{DynamicResource MutedBrush}"/>
-                            </Border>
-                            <Border Background="{DynamicResource ChipBrush}" CornerRadius="12" Padding="11,4" Margin="8,0,0,0">
-                                <TextBlock Text="Fontes" FontSize="11.5" Foreground="{DynamicResource MutedBrush}"/>
-                            </Border>
+                            <Button Style="{StaticResource ChipButton}" Tag="" Content="Todos" Margin="0"/>
+                            <Button Style="{StaticResource ChipButton}" Tag="Image" Content="Imagens"/>
+                            <Button Style="{StaticResource ChipButton}" Tag="Raw" Content="RAW"/>
+                            <Button Style="{StaticResource ChipButton}" Tag="Video" Content="Vídeos"/>
+                            <Button Style="{StaticResource ChipButton}" Tag="Model3D" Content="3D"/>
+                            <Button Style="{StaticResource ChipButton}" Tag="Font" Content="Fontes"/>
+                            <Button Style="{StaticResource ChipButton}" Tag="Document" Content="Docs"/>
+                            <Button Style="{StaticResource ChipButton}" Tag="Archive" Content="Zips"/>
                             <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="Ordenar:" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
                                 <ComboBox SelectedValue="{Binding SortMode, Mode=TwoWay}"
