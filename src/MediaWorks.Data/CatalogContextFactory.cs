@@ -44,10 +44,12 @@ public static class CatalogContextFactory
             CatalogProvider.SqlServer =>
             [
                 """IF COL_LENGTH('Thumbnails','AvgColor') IS NULL ALTER TABLE [Thumbnails] ADD [AvgColor] int NULL""",
+                """IF COL_LENGTH('Galleries','RuleJson') IS NULL ALTER TABLE [Galleries] ADD [RuleJson] nvarchar(max) NULL""",
             ],
             CatalogProvider.PostgreSql =>
             [
                 """ALTER TABLE "Thumbnails" ADD COLUMN IF NOT EXISTS "AvgColor" integer""",
+                """ALTER TABLE "Galleries" ADD COLUMN IF NOT EXISTS "RuleJson" text""",
             ],
             _ => Array.Empty<string>(),
         };

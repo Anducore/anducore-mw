@@ -468,7 +468,7 @@ public class CatalogService
         if (Options is null) return [];
         await using var ctx = CreateContext();
         return await ctx.Galleries
-            .Select(g => new Gallery { Id = g.Id, Name = g.Name })
+            .Select(g => new Gallery { Id = g.Id, Name = g.Name, RuleJson = g.RuleJson })
             .OrderBy(g => g.Name).ToListAsync(ct);
     }
 
@@ -482,7 +482,39 @@ public class CatalogService
         return g;
     }
 
-    /// <summary>Adiciona arquivos à galeria (ignora duplicatas).</summary>
+    /// <summary>Cria uma galeria inteligente (membros calculados pela regra).</summary>
+    public async Task<Gallery?> CreateSmartGalleryAsync(string name,
+        SmartGalleryRule rule, string? description = null, CancellationToken ct = default)
+    {
+        if (Options is null || string.IsNullOrWhiteSpace(name)) return null;
+        await using var ctx = CreateContext();
+        var g = new Gallery
+        {
+            Name = name.Trim(),
+            Description = description,
+            RuleJson = System.Text.Json.JsonSerializer.Serialize(rule)
+        };
+        ctx.Galleries.Add(g);
+        await ctx.SaveChangesAsync(ct);
+        return g;
+    }
+
+    /// <summary>Aplica a regra de galeria inteligente sobre os arquivos.</summary>
+    private static IQueryable<FileItem> ApplySmartRule(
+        IQueryable<FileItem> q, SmartGalleryRule r)
+    {
+        if (r.Kind.HasValue) q = q.Where(f => f.Kind == r.Kind.Value);
+        if (r.MinRating.HasValue) q = q.Where(f => f.Rating >= r.MinRating.Value);
+        if (!string.IsNullOrWhiteSpace(r.ColorLabel))
+            q = q.Where(f => f.ColorLabel == r.ColorLabel);
+        if (!string.IsNullOrWhiteSpace(r.NameLike))
+            q = q.Where(f => f.Name.Contains(r.NameLike!));
+        if (!string.IsNullOrWhiteSpace(r.Keyword))
+            q = q.Where(f => f.FileKeywords.Any(fk => fk.Keyword.Name == r.Keyword));
+        return q;
+    }
+
+    /// <summary>Adiciona arquivos à galeria (ignora duplicatas; no-op em inteligentes).</summary>
     public async Task AddToGalleryAsync(long galleryId, IEnumerable<long> fileIds,
         CancellationToken ct = default)
     {
@@ -490,6 +522,8 @@ public class CatalogService
         var ids = fileIds.ToList();
         if (ids.Count == 0) return;
         await using var ctx = CreateContext();
+        if (await ctx.Galleries.AnyAsync(g => g.Id == galleryId && g.RuleJson != null, ct))
+            return;
         var existing = await ctx.GalleryItems
             .Where(gi => gi.GalleryId == galleryId && ids.Contains(gi.FileItemId))
             .Select(gi => gi.FileItemId).ToListAsync(ct);
@@ -507,6 +541,17 @@ public class CatalogService
     {
         if (Options is null) return [];
         await using var ctx = CreateContext();
+        var gallery = await ctx.Galleries.FindAsync([galleryId], ct);
+        if (gallery?.RuleJson is { Length: > 0 } json)
+        {
+            var rule = System.Text.Json.JsonSerializer.Deserialize<SmartGalleryRule>(json);
+            if (rule is not null)
+                return await ApplySmartRule(ctx.Files
+                        .Include(f => f.Folder).ThenInclude(f => f.Volume)
+                        .Include(f => f.Thumbnail)
+                        .Include(f => f.FileKeywords).ThenInclude(fk => fk.Keyword), rule)
+                    .OrderBy(f => f.Name).ToListAsync(ct);
+        }
         var items = await ctx.GalleryItems
             .Where(gi => gi.GalleryId == galleryId)
             .Include(gi => gi.FileItem).ThenInclude(f => f.Folder).ThenInclude(f => f.Volume)

@@ -318,3 +318,49 @@ public class SimilarColorTests
         Assert.Equal("near.jpg", res[0].Name);
     }
 }
+
+public class SmartGalleryTests
+{
+    [Fact]
+    public async Task SmartGalleryAplicaRegraEIgnoraAddManual()
+    {
+        var options = new DbContextOptionsBuilder<CatalogContext>()
+            .UseInMemoryDatabase($"smart_{Guid.NewGuid():N}").Options;
+        var svc = new CatalogService(options);
+
+        long id1, id2, id3;
+        await using (var ctx = new CatalogContext(options))
+        {
+            var vol = new CatalogVolume { Kind = VolumeKind.Local, Label = "v", RootPath = "/x", SerialOrEndpoint = "s" };
+            var folder = new CatalogFolder { Volume = vol, Name = "f", RelativePath = "f" };
+            var f1 = new FileItem { Folder = folder, Name = "a.jpg", Extension = "jpg", Kind = FileKind.Image, Rating = 5 };
+            var f2 = new FileItem { Folder = folder, Name = "b.jpg", Extension = "jpg", Kind = FileKind.Image, Rating = 1 };
+            var f3 = new FileItem { Folder = folder, Name = "c.mp4", Extension = "mp4", Kind = FileKind.Video, Rating = 5 };
+            ctx.Files.AddRange(f1, f2, f3);
+            var kw = new Keyword { Name = "viagem" };
+            f1.FileKeywords.Add(new FileKeyword { Keyword = kw });
+            await ctx.SaveChangesAsync();
+            (id1, id2, id3) = (f1.Id, f2.Id, f3.Id);
+        }
+
+        var g = await svc.CreateSmartGalleryAsync("Top imagens",
+            new SmartGalleryRule { Kind = FileKind.Image, MinRating = 4 });
+        Assert.NotNull(g);
+
+        var files = await svc.GetGalleryFilesAsync(g!.Id);
+        Assert.Single(files);
+        Assert.Equal("a.jpg", files[0].Name);
+
+        // galeria inteligente ignora Add/Remove manuais
+        await svc.AddToGalleryAsync(g.Id, [id2]);
+        files = await svc.GetGalleryFilesAsync(g.Id);
+        Assert.Single(files);
+
+        // regra por keyword
+        var g2 = await svc.CreateSmartGalleryAsync("Viagem",
+            new SmartGalleryRule { Keyword = "viagem" });
+        var kwFiles = await svc.GetGalleryFilesAsync(g2!.Id);
+        Assert.Single(kwFiles);
+        Assert.Equal(id1, kwFiles[0].Id);
+    }
+}

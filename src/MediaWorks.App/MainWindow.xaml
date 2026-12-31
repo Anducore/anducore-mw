@@ -119,6 +119,7 @@
                 <Separator/>
                 <MenuItem Header="Galerias…" Command="{Binding GalleriesCommand}"/>
                 <MenuItem Header="Salvar resultados como galeria…" Command="{Binding SaveAsGalleryCommand}"/>
+                <MenuItem Header="Nova galeria inteligente…" Command="{Binding NewSmartGalleryCommand}"/>
                 <MenuItem Header="Remover da galeria" Command="{Binding RemoveFromGalleryCommand}"/>
                 <Separator/>
                 <MenuItem Header="Guardar búsqueda" Command="{Binding SaveSearchCommand}"/>
@@ -130,6 +131,7 @@
                 <MenuItem Header="Encontrar cores similares" Command="{Binding SimilarColorCommand}"/>
                 <Separator/>
                 <MenuItem Header="Capturar tela para pasta" Command="{Binding CaptureScreenCommand}"/>
+                <MenuItem Header="Adquirir do scanner/câmera…" Command="{Binding AcquireScannerCommand}"/>
                 <Separator/>
                 <MenuItem Header="Verificar atualizações" Command="{Binding CheckUpdatesCommand}"/>
                 <Separator/>

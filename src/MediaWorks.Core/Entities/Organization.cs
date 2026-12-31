@@ -36,8 +36,25 @@ public class Gallery
     public long Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
+    /// <summary>Regra JSON (SmartGalleryRule) — se definida, membros são calculados.</summary>
+    public string? RuleJson { get; set; }
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
     public ICollection<GalleryItem> Items { get; set; } = new List<GalleryItem>();
+}
+
+/// <summary>Regra de galeria inteligente (membros calculados dinamicamente).</summary>
+public class SmartGalleryRule
+{
+    /// <summary>Tipo de arquivo (Image, Video…) ou null para todos.</summary>
+    public FileKind? Kind { get; set; }
+    /// <summary>Rating mínimo (0–5) ou null para qualquer.</summary>
+    public byte? MinRating { get; set; }
+    /// <summary>Color label exigido (red/green/…) ou null.</summary>
+    public string? ColorLabel { get; set; }
+    /// <summary>Keyword que o arquivo deve ter ou null.</summary>
+    public string? Keyword { get; set; }
+    /// <summary>Trecho que o nome deve conter ou null.</summary>
+    public string? NameLike { get; set; }
 }
 
 /// <summary>Item de galeria com ordem manual.</summary>

@@ -88,8 +88,11 @@ public class MainViewModel : ObservableObject
             _ => SelectedFile is not null && _catalog.IsOpen);
         CaptureScreenCommand = new RelayCommand(async _ => await CaptureScreenAsync(),
             _ => _catalog.IsOpen && ActiveTab?.FolderId is not null);
+        AcquireScannerCommand = new RelayCommand(async _ => await AcquireScannerAsync(),
+            _ => _catalog.IsOpen && ActiveTab?.FolderId is not null);
         RemoveFromGalleryCommand = new RelayCommand(async _ => await RemoveFromGallery(),
             _ => _catalog.IsOpen && ActiveTab?.GalleryId is not null && SelectedCount > 0);
+        NewSmartGalleryCommand = new RelayCommand(async _ => await NewSmartGalleryAsync());
         SaveAsGalleryCommand = new RelayCommand(async _ => await SaveAsGallery(),
             _ => _catalog.IsOpen && ActiveTab is { Files.Count: > 0 });
         InvertSelectionCommand = new RelayCommand(
@@ -191,9 +194,11 @@ public class MainViewModel : ObservableObject
     public RelayCommand SlideshowCommand { get; }
     public RelayCommand ExportGalleryCommand { get; }
     public RelayCommand CaptureScreenCommand { get; }
+    public RelayCommand AcquireScannerCommand { get; }
     public RelayCommand SimilarCommand { get; }
     public RelayCommand SimilarColorCommand { get; }
     public RelayCommand RemoveFromGalleryCommand { get; }
+    public RelayCommand NewSmartGalleryCommand { get; }
     public RelayCommand SaveAsGalleryCommand { get; }
     public RelayCommand InvertSelectionCommand { get; }
     public RelayCommand PrintCommand { get; }
@@ -387,7 +392,10 @@ public class MainViewModel : ObservableObject
         var galleries = await _catalog.GetGalleriesAsync();
         var galNode = new NavNode { Name = "Galerias", Icon = "🖼" };
         foreach (var g in galleries)
-            galNode.Children.Add(new NavNode { Name = g.Name, Icon = "🖼", GalleryId = g.Id });
+            galNode.Children.Add(new NavNode
+            {
+                Name = g.Name, Icon = g.RuleJson is null ? "🖼" : "⚡", GalleryId = g.Id
+            });
         if (galNode.Children.Count == 0)
             galNode.Children.Add(new NavNode { Name = "(nenhuma — Organizar ▸ Galerias…)" });
 
@@ -649,6 +657,25 @@ public class MainViewModel : ObservableObject
         catch (Exception ex) { StatusLeft = $"Falha ao capturar: {ex.Message}"; }
     }
 
+    /// <summary>Adquire imagem de scanner/câmera (WIA) na pasta da aba.</summary>
+    private async Task AcquireScannerAsync()
+    {
+        if (ActiveTab?.FolderId is not long folderId) return;
+        var folder = await _catalog.GetFolderAsync(folderId);
+        if (folder is null) return;
+        var dir = Path.Combine(
+            folder.Volume.RootPath,
+            folder.RelativePath.Replace('/', Path.DirectorySeparatorChar));
+        try
+        {
+            var path = await Services.Acquisition.ScannerService.AcquireAsync(dir);
+            if (path is null) { StatusLeft = "Aquisição cancelada"; return; }
+            StatusLeft = $"Adquirido: {Path.GetFileName(path)}";
+            await EnqueueRescan(folder.Volume.RootPath);
+        }
+        catch (Exception ex) { StatusLeft = $"Falha na aquisição: {ex.Message}"; }
+    }
+
     /// <summary>Abre um .zip como aba navegável (thumbs on-the-fly).</summary>
     public async Task OpenZipTabAsync(FileCard card)
     {
@@ -857,6 +884,17 @@ public class MainViewModel : ObservableObject
         await _catalog.AddToGalleryAsync(g.Id, ActiveTab.Files.Select(c => c.Item.Id));
         await LoadNavAsync();
         StatusLeft = $"Galeria \"{g.Name}\" criada com {ActiveTab.Files.Count} itens";
+    }
+
+    /// <summary>Cria uma galeria inteligente por regra (dialog → catálogo → nav).</summary>
+    private async Task NewSmartGalleryAsync()
+    {
+        var dlg = new Views.SmartGalleryDialog { Owner = Application.Current.MainWindow };
+        if (dlg.ShowDialog() != true) return;
+        var g = await _catalog.CreateSmartGalleryAsync(dlg.GalleryName, dlg.BuildRule());
+        if (g is null) return;
+        StatusLeft = $"Galeria inteligente '{g.Name}' criada";
+        await LoadNavAsync();
     }
 
     private void ExportWebGallery()
