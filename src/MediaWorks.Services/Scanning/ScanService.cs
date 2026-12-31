@@ -20,35 +20,38 @@ public class ScanService
     public ScanService(CatalogOptions options) => _options = options;
 
     /// <summary>
-    /// Enfileira na task queue a digitalização recursiva de <paramref name="rootPath"/>
-    /// como volume local.
+    /// Enfileira na task queue a digitalização recursiva de <paramref name="rootPath"/>.
     /// </summary>
     public TaskItem EnqueueScan(ITaskQueue queue, IStorageProvider storage,
-        string rootPath, string? volumeLabel = null)
+        string rootPath, string? volumeLabel = null,
+        VolumeKind kind = VolumeKind.Local, string? endpoint = null)
     {
         return queue.Enqueue($"Digitalizar pasta — {rootPath}", TaskKind.Scan, 0,
-            async (task, ct) => await ScanAsync(storage, rootPath, volumeLabel, task, ct));
+            async (task, ct) => await ScanAsync(storage, rootPath, volumeLabel,
+                task, ct, kind, endpoint));
     }
 
     public async Task<CatalogVolume> ScanAsync(
         IStorageProvider storage, string rootPath, string? volumeLabel,
-        TaskItem task, CancellationToken ct)
+        TaskItem task, CancellationToken ct,
+        VolumeKind kind = VolumeKind.Local, string? endpoint = null)
     {
         await using var ctx = CatalogContextFactory.Create(_options);
 
         var volume = await ctx.Volumes
             .Include(v => v.Folders)
-            .FirstOrDefaultAsync(v => v.RootPath == rootPath && v.Kind == VolumeKind.Local, ct);
+            .FirstOrDefaultAsync(v => v.RootPath == rootPath && v.Kind == kind, ct);
         if (volume is null)
         {
             volume = new CatalogVolume
             {
-                Kind = VolumeKind.Local,
+                Kind = kind,
                 Label = volumeLabel
                     ?? (Path.GetFileName(rootPath.TrimEnd('\\', '/')) is { Length: > 0 } n
                         ? n : rootPath),
-                SerialOrEndpoint = rootPath,
-                RootPath = rootPath
+                SerialOrEndpoint = endpoint ?? rootPath,
+                RootPath = rootPath,
+                CredentialRef = endpoint is not null ? rootPath : null
             };
             ctx.Volumes.Add(volume);
         }

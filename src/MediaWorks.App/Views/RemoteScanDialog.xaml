@@ -1,0 +1,48 @@
+<ui:FluentWindow x:Class="MediaWorks.App.Views.RemoteScanDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        ExtendsContentIntoTitleBar="True"
+        Width="420" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Title="Digitalizar pasta remota">
+    <Grid Margin="20">
+        <StackPanel>
+            <DockPanel Margin="0,0,0,8">
+                <TextBlock Text="Protocolo" Width="90" VerticalAlignment="Center"/>
+                <ComboBox x:Name="ProtoBox" SelectedIndex="0"
+                          SelectionChanged="OnProtoChanged">
+                    <ComboBoxItem Tag="ftp">FTP</ComboBoxItem>
+                    <ComboBoxItem Tag="ftps">FTP+SSL</ComboBoxItem>
+                    <ComboBoxItem Tag="sftp">SFTP</ComboBoxItem>
+                </ComboBox>
+            </DockPanel>
+            <DockPanel Margin="0,0,0,8">
+                <TextBlock Text="Host" Width="90" VerticalAlignment="Center"/>
+                <TextBox x:Name="HostBox" DockPanel.Dock="Left" Width="220" Margin="0,0,6,0"/>
+                <TextBlock Text="Porta" DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <TextBox x:Name="PortBox" Text="21" Width="60"/>
+            </DockPanel>
+            <DockPanel Margin="0,0,0,8">
+                <TextBlock Text="Usuário" Width="90" VerticalAlignment="Center"/>
+                <TextBox x:Name="UserBox"/>
+            </DockPanel>
+            <DockPanel Margin="0,0,0,8">
+                <TextBlock Text="Senha" Width="90" VerticalAlignment="Center"/>
+                <PasswordBox x:Name="PassBox"/>
+            </DockPanel>
+            <DockPanel Margin="0,0,0,8">
+                <TextBlock Text="Caminho" Width="90" VerticalAlignment="Center"/>
+                <TextBox x:Name="PathBox" Text="/"/>
+            </DockPanel>
+            <DockPanel Margin="0,0,0,4">
+                <TextBlock Text="Rótulo" Width="90" VerticalAlignment="Center"/>
+                <TextBox x:Name="LabelBox" ToolTip="Nome do volume na árvore (opcional)"/>
+            </DockPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                <Button Content="Cancelar" Width="90" Margin="0,0,8,0" Click="OnCancelClick"/>
+                <Button Content="Conectar e digitalizar" Width="150" Click="OnOkClick" IsDefault="True"/>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</ui:FluentWindow>

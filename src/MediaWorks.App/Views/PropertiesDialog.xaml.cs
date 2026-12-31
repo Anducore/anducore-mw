@@ -14,7 +14,7 @@ public partial class PropertiesDialog
         var f = card.Item;
         FileName.Text = f.Name;
         FilePath.Text = FileOpsService.AbsolutePath(f);
-        var facts = new List<string>
+        var facts = new List<string?>
         {
             $"{f.Extension.ToUpperInvariant()} · {f.Size / 1024.0:0} KB",
             card.Dimensions.Length > 0 ? card.Dimensions : null,
@@ -22,7 +22,7 @@ public partial class PropertiesDialog
             card.Rating.Length > 0 ? card.Rating : null,
             card.ColorLabel is not null ? $"label {card.ColorLabel}" : null,
             $"Volume: {card.VolumeName}",
-        }.Where(x => x is not null)!;
+        }.Where(x => x is not null);
         FileFacts.Text = string.Join("   ·   ", facts);
 
         if (card.ThumbnailData is { Length: > 0 } data)

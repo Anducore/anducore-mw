@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using MediaWorks.App.Infrastructure;
 using MediaWorks.Core.Entities;
+using MediaWorks.Core.Storage;
 using MediaWorks.Core.Tasks;
 using MediaWorks.Data;
 using MediaWorks.Services;
@@ -115,6 +116,8 @@ public class MainViewModel : ObservableObject
             _ => _catalog.IsOpen && ActiveTab?.FolderId is not null);
         RemoveFromGalleryCommand = new RelayCommand(async _ => await RemoveFromGallery(),
             _ => _catalog.IsOpen && ActiveTab?.GalleryId is not null && SelectedCount > 0);
+        RemoteScanCommand = new RelayCommand(async _ => await RemoteScanAsync(),
+            _ => _catalog.IsOpen);
         RegenThumbsCommand = new RelayCommand(_ => RegenThumbs(),
             _ => _catalog.IsOpen && SelectedFiles.Count > 0);
         AdvancedSearchCommand = new RelayCommand(async _ => await AdvancedSearchAsync(),
@@ -232,6 +235,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand OpenInMapCommand { get; }
     public RelayCommand PropertiesCommand { get; }
     public RelayCommand RemoveFromGalleryCommand { get; }
+    public RelayCommand RemoteScanCommand { get; }
     public RelayCommand RegenThumbsCommand { get; }
     public RelayCommand AdvancedSearchCommand { get; }
     public RelayCommand ExportCatalogCommand { get; }
@@ -1234,6 +1238,46 @@ public class MainViewModel : ObservableObject
         Tabs.Add(tab);
         foreach (var f in results) tab.AddFile(f);
         ActiveTab = tab;
+    }
+
+    /// <summary>Conecta a um servidor FTP/SFTP e digitaliza a pasta remota.</summary>
+    private async Task RemoteScanAsync()
+    {
+        if (_catalog.Options is null) return;
+        var dlg = new Views.RemoteScanDialog { Owner = Application.Current.MainWindow };
+        if (dlg.ShowDialog() != true) return;
+        StatusLeft = $"Conectando a {dlg.Host}…";
+        IStorageProvider? storage = dlg.Proto == "sftp"
+            ? await Storage.Remote.SftpStorageProvider.ConnectAsync(
+                dlg.Host, dlg.Port, dlg.User, dlg.Password)
+            : await Storage.Remote.FtpStorageProvider.ConnectAsync(
+                dlg.Host, dlg.Port, dlg.User, dlg.Password, dlg.UseSsl);
+        if (storage is null)
+        {
+            StatusLeft = $"Falha ao conectar em {dlg.Host}:{dlg.Port}";
+            return;
+        }
+        var kind = dlg.Proto == "sftp" ? VolumeKind.Sftp : VolumeKind.Ftp;
+        var endpoint = $"{dlg.Proto}://{dlg.Host}:{dlg.Port}";
+        var scan = new ScanService(_catalog.Options);
+        var basePath = dlg.BasePath;
+        var scanTask = scan.EnqueueScan(_queue, storage, basePath,
+            dlg.Label ?? $"{dlg.Host}:{basePath}", kind, endpoint);
+        _queue.Enqueue("Gerar thumbnails", TaskKind.Thumbnails, 0, async (t, ct) =>
+        {
+            while (scanTask.Status is TaskStatus.Queued or TaskStatus.Running)
+                await Task.Delay(500, ct);
+            if (scanTask.Status == TaskStatus.Completed)
+            {
+                await scan.GenerateMissingAsync(storage, t, ct);
+                await Application.Current.Dispatcher.InvokeAsync(async () =>
+                {
+                    await LoadNavAsync();
+                    await RefreshActiveTab();
+                });
+            }
+        });
+        StatusLeft = $"Digitalização enfileirada: {endpoint}{basePath}";
     }
 
     /// <summary>Enfileira regeneração de thumbnails da seleção.</summary>

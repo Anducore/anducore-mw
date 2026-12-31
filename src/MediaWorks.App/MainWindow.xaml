@@ -49,6 +49,8 @@
                 <Separator/>
                 <MenuItem Header="Digitalizar pasta…" Command="{Binding ScanFolderCommand}"
                           InputGestureText="Ctrl+D"/>
+                <MenuItem Header="Digitalizar pasta remota (FTP/SFTP)…"
+                          Command="{Binding RemoteScanCommand}"/>
                 <MenuItem Header="Importar catálogo ThumbsPlus…" IsEnabled="False"/>
                 <Separator/>
                 <MenuItem Header="Exportar galeria web…" Command="{Binding ExportGalleryCommand}"/>
