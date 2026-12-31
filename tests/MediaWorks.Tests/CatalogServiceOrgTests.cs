@@ -364,3 +364,32 @@ public class SmartGalleryTests
         Assert.Equal(id1, kwFiles[0].Id);
     }
 }
+
+public class AdvancedSearchTests
+{
+    [Fact]
+    public async Task SearchFilesCriteriaCombinaCampos()
+    {
+        var options = new DbContextOptionsBuilder<CatalogContext>()
+            .UseInMemoryDatabase($"adv_{Guid.NewGuid():N}").Options;
+        var svc = new CatalogService(options);
+        await using (var ctx = new CatalogContext(options))
+        {
+            var vol = new CatalogVolume { Kind = VolumeKind.Local, Label = "v", RootPath = "/x", SerialOrEndpoint = "s" };
+            var folder = new CatalogFolder { Volume = vol, Name = "f", RelativePath = "f" };
+            var f1 = new FileItem { Folder = folder, Name = "praia_01.jpg", Extension = "jpg", Kind = FileKind.Image, Rating = 5, Size = 500 };
+            var f2 = new FileItem { Folder = folder, Name = "praia_02.jpg", Extension = "jpg", Kind = FileKind.Image, Rating = 1, Size = 500 };
+            var f3 = new FileItem { Folder = folder, Name = "praia_vid.mp4", Extension = "mp4", Kind = FileKind.Video, Rating = 5, Size = 500 };
+            ctx.Files.AddRange(f1, f2, f3);
+            await ctx.SaveChangesAsync();
+        }
+
+        var res = await svc.SearchFilesAsync(new SearchCriteria
+        { NameLike = "praia", Kind = FileKind.Image, MinRating = 4 });
+        Assert.Single(res);
+        Assert.Equal("praia_01.jpg", res[0].Name);
+
+        var todos = await svc.SearchFilesAsync(new SearchCriteria { NameLike = "praia" });
+        Assert.Equal(3, todos.Count);
+    }
+}

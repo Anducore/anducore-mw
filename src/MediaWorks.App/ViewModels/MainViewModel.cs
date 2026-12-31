@@ -98,6 +98,8 @@ public class MainViewModel : ObservableObject
             _ => _catalog.IsOpen && ActiveTab?.FolderId is not null);
         RemoveFromGalleryCommand = new RelayCommand(async _ => await RemoveFromGallery(),
             _ => _catalog.IsOpen && ActiveTab?.GalleryId is not null && SelectedCount > 0);
+        AdvancedSearchCommand = new RelayCommand(async _ => await AdvancedSearchAsync(),
+            _ => _catalog.IsOpen);
         ExportCatalogCommand = new RelayCommand(async _ => await ExportCatalogAsync(),
             _ => _catalog.IsOpen);
         NewSmartGalleryCommand = new RelayCommand(async _ => await NewSmartGalleryAsync());
@@ -207,6 +209,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand SimilarColorCommand { get; }
     public RelayCommand PropertiesCommand { get; }
     public RelayCommand RemoveFromGalleryCommand { get; }
+    public RelayCommand AdvancedSearchCommand { get; }
     public RelayCommand ExportCatalogCommand { get; }
     public RelayCommand NewSmartGalleryCommand { get; }
     public RelayCommand SaveAsGalleryCommand { get; }
@@ -1106,20 +1109,48 @@ public class MainViewModel : ObservableObject
     {
         var saved = (await _catalog.GetSavedSearchesAsync()).FirstOrDefault(s => s.Id == id);
         if (saved is null) return;
-        string? term = null;
+        SearchCriteria? crit = null;
         try
         {
-            var crit = System.Text.Json.JsonSerializer.Deserialize<
+            var dict = System.Text.Json.JsonSerializer.Deserialize<
                 Dictionary<string, System.Text.Json.JsonElement>>(saved.CriteriaJson);
-            if (crit?.TryGetValue("term", out var t) == true) term = t.GetString();
+            if (dict?.Count == 1 && dict.TryGetValue("term", out var t))
+                crit = new SearchCriteria { Term = t.GetString() };
+            else
+                crit = System.Text.Json.JsonSerializer.Deserialize<SearchCriteria>(
+                    saved.CriteriaJson,
+                    new System.Text.Json.JsonSerializerOptions
+                    { PropertyNameCaseInsensitive = true });
         }
         catch { }
-        if (string.IsNullOrEmpty(term)) return;
-        var results = await _catalog.SearchFilesAsync(term);
+        if (crit is null) return;
+        var results = await _catalog.SearchFilesAsync(crit);
         var tab = new TabViewModel { Title = $"🔎 {saved.Name}" };
         Tabs.Add(tab);
         foreach (var f in results) tab.AddFile(f);
         ActiveTab = tab;
+    }
+
+    /// <summary>Abre o diálogo de busca avançada e executa (ou salva) a busca.</summary>
+    private async Task AdvancedSearchAsync()
+    {
+        var fields = await _catalog.GetUserFieldsAsync();
+        var dlg = new Views.SearchDialog(fields.Select(f => f.Name))
+        { Owner = Application.Current.MainWindow };
+        if (dlg.ShowDialog() != true) return;
+        var criteria = dlg.BuildCriteria();
+        if (dlg.SavedName is { } savedName)
+        {
+            await _catalog.SaveSearchAsync(savedName,
+                System.Text.Json.JsonSerializer.Serialize(criteria));
+            await LoadNavAsync();
+        }
+        var results = await _catalog.SearchFilesAsync(criteria);
+        var tab = new TabViewModel { Title = $"🔎 {dlg.SavedName ?? "Busca avançada"}" };
+        Tabs.Add(tab);
+        foreach (var f in results) tab.AddFile(f);
+        ActiveTab = tab;
+        StatusLeft = $"{results.Count} resultado(s)";
     }
 
     // ---------- Campos de usuario (passthrough al diálogo) ----------

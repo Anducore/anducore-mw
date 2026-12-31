@@ -89,11 +89,33 @@ public class FileFieldValue
 }
 
 /// <summary>Busca salva / found list persistida.</summary>
+/// <summary>Critérios da busca avançada (serializado em SavedSearch.CriteriaJson).</summary>
+public class SearchCriteria
+{
+    /// <summary>Termo livre: nome, keyword ou anotação contendo o texto.</summary>
+    public string? Term { get; set; }
+    /// <summary>Trecho que o nome do arquivo deve conter.</summary>
+    public string? NameLike { get; set; }
+    public FileKind? Kind { get; set; }
+    public byte? MinRating { get; set; }
+    public string? ColorLabel { get; set; }
+    public sbyte? Flag { get; set; }
+    /// <summary>Keyword exata que o arquivo deve ter.</summary>
+    public string? Keyword { get; set; }
+    public long? MinSize { get; set; }
+    public long? MaxSize { get; set; }
+    public DateTime? ModifiedFrom { get; set; }
+    public DateTime? ModifiedTo { get; set; }
+    /// <summary>Campo de usuário que deve conter o valor (par nome+valor).</summary>
+    public string? FieldName { get; set; }
+    public string? FieldValue { get; set; }
+}
+
 public class SavedSearch
 {
     public long Id { get; set; }
     public string Name { get; set; } = string.Empty;
-    /// <summary>Critérios da busca em JSON.</summary>
+    /// <summary>Critérios da busca em JSON (SearchCriteria).</summary>
     public string CriteriaJson { get; set; } = string.Empty;
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
 }

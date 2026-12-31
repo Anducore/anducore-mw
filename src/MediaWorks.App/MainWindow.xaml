@@ -17,6 +17,7 @@
         <KeyBinding Key="F5" Command="{Binding RefreshTabCommand}"/>
         <KeyBinding Key="V" Modifiers="Control" Command="{Binding PasteImageCommand}"/>
         <KeyBinding Key="Enter" Modifiers="Alt" Command="{Binding PropertiesCommand}"/>
+        <KeyBinding Key="F" Modifiers="Control" Command="{Binding AdvancedSearchCommand}"/>
     </ui:FluentWindow.InputBindings>
     <Grid>
         <Grid.RowDefinitions>
@@ -68,6 +69,9 @@
                 <MenuItem Header="Inverter seleção" Command="{Binding InvertSelectionCommand}"/>
                 <Separator/>
                 <MenuItem Header="Colar imagem" Command="{Binding PasteImageCommand}" InputGestureText="Ctrl+V"/>
+                <Separator/>
+                <MenuItem Header="Busca avançada…" Command="{Binding AdvancedSearchCommand}" InputGestureText="Ctrl+F"/>
+                <MenuItem Header="Propriedades…" Command="{Binding PropertiesCommand}" InputGestureText="Alt+Enter"/>
             </MenuItem>
             <MenuItem Header="_Exibir">
                 <MenuItem Header="Painel de detalhes" IsCheckable="True" IsChecked="True"

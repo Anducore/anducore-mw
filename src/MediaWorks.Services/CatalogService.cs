@@ -719,6 +719,48 @@ public class CatalogService
         return files;
     }
 
+    /// <summary>Busca avançada por critérios estruturados (AND entre os campos).</summary>
+    public async Task<List<FileItem>> SearchFilesAsync(SearchCriteria c,
+        CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        await using var ctx = CreateContext();
+        var q = ctx.Files
+            .Include(f => f.Folder).ThenInclude(f => f.Volume)
+            .Include(f => f.Thumbnail)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(c.Term))
+        {
+            var term = c.Term.Trim();
+            q = q.Where(f => f.Name.Contains(term)
+                || f.FileKeywords.Any(fk => fk.Keyword.Name.Contains(term))
+                || ctx.Annotations.Any(a => a.FileItemId == f.Id && a.Text.Contains(term)));
+        }
+        if (!string.IsNullOrWhiteSpace(c.NameLike))
+            q = q.Where(f => f.Name.Contains(c.NameLike!));
+        if (c.Kind.HasValue)
+            q = q.Where(f => f.Kind == c.Kind.Value);
+        if (c.MinRating.HasValue)
+            q = q.Where(f => f.Rating >= c.MinRating.Value);
+        if (!string.IsNullOrWhiteSpace(c.ColorLabel))
+            q = q.Where(f => f.ColorLabel == c.ColorLabel);
+        if (c.Flag.HasValue)
+            q = q.Where(f => f.Flag == c.Flag.Value);
+        if (!string.IsNullOrWhiteSpace(c.Keyword))
+            q = q.Where(f => f.FileKeywords.Any(fk => fk.Keyword.Name == c.Keyword));
+        if (c.MinSize.HasValue) q = q.Where(f => f.Size >= c.MinSize.Value);
+        if (c.MaxSize.HasValue) q = q.Where(f => f.Size <= c.MaxSize.Value);
+        if (c.ModifiedFrom.HasValue) q = q.Where(f => f.ModifiedUtc >= c.ModifiedFrom.Value);
+        if (c.ModifiedTo.HasValue) q = q.Where(f => f.ModifiedUtc <= c.ModifiedTo.Value);
+        if (!string.IsNullOrWhiteSpace(c.FieldName))
+            q = q.Where(f => f.FieldValues.Any(v =>
+                v.UserField.Name == c.FieldName &&
+                (c.FieldValue == null || v.Value!.Contains(c.FieldValue))));
+
+        return await q.OrderBy(f => f.Name).Take(2000).ToListAsync(ct);
+    }
+
     public async Task<List<FileItem>> GetFilesAsync(long folderId, CancellationToken ct = default)
     {
         if (Options is null) return [];
