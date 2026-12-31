@@ -383,11 +383,13 @@ public class MainViewModel : ObservableObject
     }
 
     /// <summary>Re-digitaliza um volume em background (usado pelo watcher).</summary>
-    private Task EnqueueRescan(string rootPath)
+    private async Task EnqueueRescan(string rootPath)
     {
-        if (!_catalog.IsOpen) return Task.CompletedTask;
+        if (!_catalog.IsOpen) return;
         var scan = new ScanService(_catalog.Options!);
-        var storage = _catalog.LocalStorage;
+        var vol = await _catalog.GetVolumeByRootAsync(rootPath);
+        var storage = vol is null ? _catalog.LocalStorage
+            : await _catalog.StorageForAsync(vol) ?? _catalog.LocalStorage;
         var scanTask = scan.EnqueueScan(_queue, storage, rootPath);
         _queue.Enqueue("Gerar thumbnails", TaskKind.Thumbnails, 0, async (t, ct) =>
         {
@@ -395,7 +397,7 @@ public class MainViewModel : ObservableObject
                 await Task.Delay(500, ct);
             if (scanTask.Status == TaskStatus.Completed)
             {
-                await scan.GenerateMissingAsync(storage, t, ct);
+                await scan.GenerateMissingAsync(storage, t, ct, _catalog.StorageForAsync);
                 await Application.Current.Dispatcher.InvokeAsync(async () =>
                 {
                     await LoadNavAsync();
@@ -404,7 +406,6 @@ public class MainViewModel : ObservableObject
             }
         });
         StatusLeft = $"Mudanças detectadas — re-digitalizando {rootPath}";
-        return Task.CompletedTask;
     }
 
     /// <summary>Recarrega a árvore de navegação a partir do catálogo.</summary>
@@ -416,6 +417,7 @@ public class MainViewModel : ObservableObject
         var volumes = await _catalog.GetVolumesAsync();
         _folderCounts = await _catalog.GetFolderCountsAsync();
         var estePc = new NavNode { Name = "Este PC", Icon = "🖥" };
+        var nuvem = new NavNode { Name = "Nuvem / rede", Icon = "☁" };
         foreach (var v in volumes)
         {
             var online = v.Kind != VolumeKind.Local || Directory.Exists(v.RootPath);
@@ -430,13 +432,15 @@ public class MainViewModel : ObservableObject
                 node.Children.Add(FolderNode(f));
             if (node.Children.Count == 0 && v.Folders.Count == 0)
                 node.Children.Add(new NavNode { Name = "(vazio)" });
-            estePc.Children.Add(node);
+            (v.Kind is VolumeKind.Local or VolumeKind.Removable or VolumeKind.Offline
+                ? estePc : nuvem).Children.Add(node);
         }
         if (estePc.Children.Count == 0)
             estePc.Children.Add(new NavNode { Name = "(nenhum volume — digitalize uma pasta)" });
         NavRoot.Add(estePc);
 
-        var nuvem = new NavNode { Name = "Nuvem", Icon = "☁", Children = { new NavNode { Name = "(providers na Fase 8)" } } };
+        if (nuvem.Children.Count == 0)
+            nuvem.Children.Add(new NavNode { Name = "(FTP/SFTP — Arquivo ▸ Digitalizar pasta remota)" });
         NavRoot.Add(nuvem);
 
         var galleries = await _catalog.GetGalleriesAsync();
@@ -690,7 +694,7 @@ public class MainViewModel : ObservableObject
                 await Task.Delay(500, ct);
             if (scanTask.Status == TaskStatus.Completed)
             {
-                await scan.GenerateMissingAsync(storage, t, ct);
+                await scan.GenerateMissingAsync(storage, t, ct, _catalog.StorageForAsync);
                 await Application.Current.Dispatcher.InvokeAsync(async () =>
                 {
                     await LoadNavAsync();
@@ -712,7 +716,7 @@ public class MainViewModel : ObservableObject
             ids.Count, async (t, ct) =>
             {
                 await _catalog.DeleteThumbnailsAsync(ids, ct);
-                await scan.GenerateMissingAsync(storage, t, ct);
+                await scan.GenerateMissingAsync(storage, t, ct, _catalog.StorageForAsync);
                 await Application.Current.Dispatcher.InvokeAsync(
                     async () => await RefreshActiveTab());
             });
@@ -874,7 +878,7 @@ public class MainViewModel : ObservableObject
             while (scanTask.Status is TaskStatus.Queued or TaskStatus.Running)
                 await Task.Delay(500, ct);
             if (scanTask.Status == TaskStatus.Completed)
-                await scan.GenerateMissingAsync(storage, t, ct);
+                await scan.GenerateMissingAsync(storage, t, ct, _catalog.StorageForAsync);
         });
     }
 
@@ -1080,12 +1084,12 @@ public class MainViewModel : ObservableObject
         if (dlg.ShowDialog() != true) return;
 
         var cards = SelectedFiles.Count > 0 ? SelectedFiles.ToList() : ActiveTab.Files.ToList();
-        var storage = _catalog.LocalStorage;
         var files = cards.Select(c => (
             c.Item,
             (byte[]?)c.Item.Thumbnail?.Data,
-            (Func<CancellationToken, Task<Stream>>)(ct =>
-                storage.OpenReadAsync(FileOpsService.AbsolutePath(c.Item), ct)))).ToList();
+            (Func<CancellationToken, Task<Stream>>)(async ct =>
+                await OpenFileStreamAsync(c.Item)
+                    ?? throw new FileNotFoundException(c.Item.Name)))).ToList();
         var title = ActiveTab.Title ?? "Galeria MediaWorks";
         var outDir = dlg.FolderName;
 
@@ -1286,7 +1290,7 @@ public class MainViewModel : ObservableObject
                 await Task.Delay(500, ct);
             if (scanTask.Status == TaskStatus.Completed)
             {
-                await scan.GenerateMissingAsync(storage, t, ct);
+                await scan.GenerateMissingAsync(storage, t, ct, _catalog.StorageForAsync);
                 await Application.Current.Dispatcher.InvokeAsync(async () =>
                 {
                     await LoadNavAsync();
@@ -1326,7 +1330,7 @@ public class MainViewModel : ObservableObject
         var storage = _catalog.LocalStorage;
         _queue.Enqueue($"Regerar thumbnails ({ids.Count})",
             TaskKind.Thumbnails, ids.Count,
-            async (t, ct) => await scan.GenerateForAsync(ids, storage, t, ct));
+            async (t, ct) => await scan.GenerateForAsync(ids, storage, t, ct, _catalog.StorageForAsync));
         StatusLeft = $"Regeração enfileirada ({ids.Count} arquivos)";
     }
 

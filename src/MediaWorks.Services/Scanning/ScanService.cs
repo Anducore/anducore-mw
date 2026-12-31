@@ -160,7 +160,8 @@ public class ScanService
     }
 
     public async Task GenerateMissingAsync(
-        IStorageProvider storage, TaskItem task, CancellationToken ct)
+        IStorageProvider storage, TaskItem task, CancellationToken ct,
+        Func<CatalogVolume, Task<IStorageProvider?>>? resolveStorage = null)
     {
         await using var ctx = CatalogContextFactory.Create(_options);
 
@@ -187,7 +188,9 @@ public class ScanService
                 file.Name);
             try
             {
-                await using var s = await storage.OpenReadAsync(abs, ct);
+                var st = await StorageForAsync(file.Folder.Volume, storage, resolveStorage);
+                if (st is null) { task.DoneItems++; continue; }
+                await using var s = await st.OpenReadAsync(abs, ct);
                 var thumb = await _thumbs.GenerateAsync(ctx, file, s, ct);
                 // Fallback: shell do Windows cobre vídeo/PDF/vetores etc.
                 // (o novo Thumbnail vira entidade Added pelo fixup de navegação)
@@ -207,9 +210,23 @@ public class ScanService
         await ctx.SaveChangesAsync(ct);
     }
 
+    private readonly Dictionary<long, IStorageProvider?> _volStorage = new();
+
+    /// <summary>Provider por volume: padrão local ou resolver (volumes remotos).</summary>
+    private async Task<IStorageProvider?> StorageForAsync(
+        CatalogVolume vol, IStorageProvider fallback,
+        Func<CatalogVolume, Task<IStorageProvider?>>? resolve)
+    {
+        if (vol.Kind == VolumeKind.Local || resolve is null) return fallback;
+        if (!_volStorage.TryGetValue(vol.Id, out var s))
+            _volStorage[vol.Id] = s = await resolve(vol);
+        return s;
+    }
+
     /// <summary>Regera thumbnails dos arquivos dados (substitui os existentes).</summary>
     public async Task GenerateForAsync(IEnumerable<long> fileIds,
-        IStorageProvider storage, TaskItem task, CancellationToken ct)
+        IStorageProvider storage, TaskItem task, CancellationToken ct,
+        Func<CatalogVolume, Task<IStorageProvider?>>? resolveStorage = null)
     {
         var ids = fileIds.ToList();
         await using var ctx = CatalogContextFactory.Create(_options);
@@ -236,7 +253,9 @@ public class ScanService
                     file.Thumbnail = null;
                     await ctx.SaveChangesAsync(ct);
                 }
-                await using var s = await storage.OpenReadAsync(abs, ct);
+                var st = await StorageForAsync(file.Folder.Volume, storage, resolveStorage);
+                if (st is null) { task.DoneItems++; continue; }
+                await using var s = await st.OpenReadAsync(abs, ct);
                 var thumb = await _thumbs.GenerateAsync(ctx, file, s, ct);
                 if (thumb is null && file.Folder.Volume.Kind == VolumeKind.Local &&
                     OperatingSystem.IsWindows())

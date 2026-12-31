@@ -778,6 +778,15 @@ public class CatalogService
     }
 
     /// <summary>Pasta catalogada por id (com Volume carregado).</summary>
+    /// <summary>Volume pelo caminho-raiz (usado para resolver provider no re-scan).</summary>
+    public async Task<CatalogVolume?> GetVolumeByRootAsync(string rootPath,
+        CancellationToken ct = default)
+    {
+        if (Options is null) return null;
+        await using var ctx = CatalogContextFactory.Create(Options);
+        return await ctx.Volumes.FirstOrDefaultAsync(v => v.RootPath == rootPath, ct);
+    }
+
     public async Task<CatalogFolder?> GetFolderAsync(long folderId, CancellationToken ct = default)
     {
         if (Options is null) return null;
