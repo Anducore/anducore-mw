@@ -21,6 +21,7 @@
     <UseWPF>true</UseWPF>
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
     <AssemblyName>MediaWorks</AssemblyName>
+    <ApplicationIcon>mediaworks.ico</ApplicationIcon>
     <Version>0.1.0-beta</Version>
     <AssemblyTitle>MediaWorks</AssemblyTitle>
     <Company>Anducore</Company>

@@ -34,7 +34,8 @@ jobs:
           $channel = $(if ($prere) { 'beta' } else { 'win' })
           vpk pack -u MediaWorks -v $ver -p artifacts/app -o artifacts/releases `
             --packTitle "MediaWorks" --packAuthors "Anducore" `
-            --mainExe "MediaWorks.exe" --runtime win-x64 --channel $channel
+            --mainExe "MediaWorks.exe" --runtime win-x64
+            --icon "src/MediaWorks.App/mediaworks.ico" --channel $channel
 
       - name: Zip artifacts (portable, sem instalador)
         run: |
