@@ -29,8 +29,8 @@ jobs:
       - name: Pack (Velopack)
         run: |
           dotnet tool update -g vpk
-          $ver = "${GITHUB_REF_NAME}".TrimStart('v')
-          $prere = "${GITHUB_REF_NAME}" -match '-beta|-alpha|-rc'
+          $ver = "$env:GITHUB_REF_NAME".TrimStart('v')
+          $prere = "$env:GITHUB_REF_NAME" -match '-beta|-alpha|-rc'
           $channel = $(if ($prere) { 'beta' } else { 'win' })
           vpk pack -u MediaWorks -v $ver -p artifacts/app -o artifacts/releases `
             --packTitle "MediaWorks" --packAuthors "Anducore" `
@@ -39,7 +39,7 @@ jobs:
 
       - name: Zip artifacts (portable, sem instalador)
         run: |
-          $tag = "${GITHUB_REF_NAME}"
+          $tag = "$env:GITHUB_REF_NAME"
           Compress-Archive -Path artifacts/app/* `
             -DestinationPath "artifacts/MediaWorks-$tag-win-x64.zip"
 
