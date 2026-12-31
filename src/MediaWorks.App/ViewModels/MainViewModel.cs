@@ -57,6 +57,10 @@ public class MainViewModel : ObservableObject
         SetRatingCommand = new RelayCommand(async p => await SetRatingAsync(p));
         SearchCommand = new RelayCommand(async _ => await SearchAsync(),
             _ => _catalog.IsOpen && !string.IsNullOrWhiteSpace(SearchText));
+        SaveSearchCommand = new RelayCommand(_ => SaveSearchRequested?.Invoke(this, EventArgs.Empty),
+            _ => _catalog.IsOpen && !string.IsNullOrWhiteSpace(SearchText));
+        FieldsCommand = new RelayCommand(_ => FieldsRequested?.Invoke(this, EventArgs.Empty),
+            _ => _catalog.IsOpen);
         KeywordsCommand = new RelayCommand(_ => KeywordsRequested?.Invoke(this, EventArgs.Empty),
             _ => SelectedCount > 0 && _catalog.IsOpen);
         AnnotationCommand = new RelayCommand(_ => AnnotationRequested?.Invoke(this, EventArgs.Empty),
@@ -95,6 +99,8 @@ public class MainViewModel : ObservableObject
     public event EventHandler? ConvertRequested;
     public event EventHandler? ResizeRequested;
     public event EventHandler? BatchRenameRequested;
+    public event EventHandler? SaveSearchRequested;
+    public event EventHandler? FieldsRequested;
 
     public ObservableCollection<NavNode> NavRoot { get; } = new();
     public ObservableCollection<TabViewModel> Tabs { get; } = new();
@@ -115,6 +121,8 @@ public class MainViewModel : ObservableObject
     public RelayCommand MoveFilesCommand { get; }
     public RelayCommand SetRatingCommand { get; }
     public RelayCommand SearchCommand { get; }
+    public RelayCommand SaveSearchCommand { get; }
+    public RelayCommand FieldsCommand { get; }
     public RelayCommand KeywordsCommand { get; }
     public RelayCommand AnnotationCommand { get; }
     public RelayCommand GalleriesCommand { get; }
@@ -145,7 +153,29 @@ public class MainViewModel : ObservableObject
     public FileCard? SelectedFile
     {
         get => _selectedFile;
-        set => Set(ref _selectedFile, value);
+        set
+        {
+            if (Set(ref _selectedFile, value))
+                _ = LoadSelectedFieldValuesAsync();
+        }
+    }
+
+    /// <summary>Campos de usuario del archivo seleccionado ("campo: valor" por línea).</summary>
+    public string SelectedFieldValues
+    {
+        get => _selectedFieldValues;
+        private set => Set(ref _selectedFieldValues, value);
+    }
+    private string _selectedFieldValues = "";
+
+    private async Task LoadSelectedFieldValuesAsync()
+    {
+        var f = _selectedFile;
+        if (f is null || !_catalog.IsOpen) { SelectedFieldValues = ""; return; }
+        var vals = await _catalog.GetFileFieldValuesAsync(f.Item.Id);
+        if (f != _selectedFile) return; // selección cambió mientras cargaba
+        SelectedFieldValues = string.Join("\n",
+            vals.Select(v => $"{v.Field}: {v.Value ?? "—"}"));
     }
 
     public TabViewModel? ActiveTab
@@ -238,11 +268,20 @@ public class MainViewModel : ObservableObject
         if (galNode.Children.Count == 0)
             galNode.Children.Add(new NavNode { Name = "(nenhuma — Organizar ▸ Galerias…)" });
 
+                var searches = await _catalog.GetSavedSearchesAsync();
+        var searchNode = new NavNode { Name = "Búsquedas", Icon = "🔎" };
+        foreach (var s in searches)
+            searchNode.Children.Add(new NavNode
+            { Name = s.Name, Icon = "🔎", Special = $"search:{s.Id}" });
+        if (searchNode.Children.Count == 0)
+            searchNode.Children.Add(new NavNode { Name = "(guarda una búsqueda)" });
+
         var org = new NavNode { Name = "Organização", Icon = "🗂", Children =
         {
             new NavNode { Name = "Keywords", Icon = "🏷" },
             new NavNode { Name = "Favoritas", Icon = "★", Special = "favorites" },
             galNode,
+            searchNode,
             new NavNode { Name = "Timeline", Icon = "🗓", IsLazy = true, Special = "timeline",
                 Children = { new NavNode { Name = "…" } } },
             new NavNode { Name = "Mapa", Icon = "🗺" },
@@ -291,6 +330,12 @@ public class MainViewModel : ObservableObject
     public async Task SelectNodeAsync(NavNode node)
     {
         if (!_catalog.IsOpen) return;
+        if (node.Special?.StartsWith("search:") == true &&
+            long.TryParse(node.Special[7..], out var searchId))
+        {
+            await RunSavedSearchAsync(searchId);
+            return;
+        }
         if (node.Special?.StartsWith("year:") == true &&
             int.TryParse(node.Special[5..], out var year))
         {
@@ -452,6 +497,53 @@ public class MainViewModel : ObservableObject
         Tabs.Add(tab);
         foreach (var f in results) tab.Files.Add(new FileCard { Item = f });
         ActiveTab = tab;
+    }
+
+    /// <summary>Guarda la búsqueda actual con nombre y refresca el árbol.</summary>
+    public async Task SaveSearchAsync(string name)
+    {
+        var term = SearchText?.Trim();
+        if (string.IsNullOrEmpty(term)) return;
+        await _catalog.SaveSearchAsync(name,
+            System.Text.Json.JsonSerializer.Serialize(new { term }));
+        await LoadNavAsync();
+    }
+
+    /// <summary>Ejecuta una búsqueda guardada por id.</summary>
+    private async Task RunSavedSearchAsync(long id)
+    {
+        var saved = (await _catalog.GetSavedSearchesAsync()).FirstOrDefault(s => s.Id == id);
+        if (saved is null) return;
+        string? term = null;
+        try
+        {
+            var crit = System.Text.Json.JsonSerializer.Deserialize<
+                Dictionary<string, System.Text.Json.JsonElement>>(saved.CriteriaJson);
+            if (crit?.TryGetValue("term", out var t) == true) term = t.GetString();
+        }
+        catch { }
+        if (string.IsNullOrEmpty(term)) return;
+        var results = await _catalog.SearchFilesAsync(term);
+        var tab = new TabViewModel { Title = $"🔎 {saved.Name}" };
+        Tabs.Add(tab);
+        foreach (var f in results) tab.Files.Add(new FileCard { Item = f });
+        ActiveTab = tab;
+    }
+
+    // ---------- Campos de usuario (passthrough al diálogo) ----------
+
+    public Task<List<MediaWorks.Core.Entities.UserField>> GetUserFieldsAsync()
+        => _catalog.GetUserFieldsAsync();
+
+    public async Task CreateUserFieldAsync(string name)
+        => await _catalog.CreateUserFieldAsync(name);
+
+    public async Task SetFieldValueAsync(long fieldId, string? value)
+    {
+        if (SelectedFiles.Count == 0) return;
+        foreach (var c in SelectedFiles)
+            await _catalog.SetFieldValueAsync(c.Item.Id, fieldId, value);
+        await LoadSelectedFieldValuesAsync();
     }
 
     /// <summary>Define rating (0–5) nos arquivos selecionados.</summary>

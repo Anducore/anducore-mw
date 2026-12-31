@@ -158,6 +158,45 @@ public class CatalogServiceOrgTests
     }
 
     [Fact]
+    public async Task BusquedasGuardadasUpsertYBorrado()
+    {
+        var (svc, options) = NewService();
+
+        var s1 = await svc.SaveSearchAsync("viagem", "{\"term\":\"viagem\"}");
+        Assert.NotNull(s1);
+        // mismo nombre → actualiza, no duplica
+        var s2 = await svc.SaveSearchAsync("viagem", "{\"term\":\"playa\"}");
+        Assert.Equal(s1!.Id, s2!.Id);
+
+        var list = await svc.GetSavedSearchesAsync();
+        Assert.Single(list);
+        Assert.Contains("playa", list[0].CriteriaJson);
+
+        await svc.DeleteSavedSearchAsync(s1.Id);
+        Assert.Empty(await svc.GetSavedSearchesAsync());
+    }
+
+    [Fact]
+    public async Task CamposDeUsuarioUpsertYLectura()
+    {
+        var (svc, options) = NewService();
+        var id = await SeedFileAsync(options, "a.jpg");
+
+        var campo = await svc.CreateUserFieldAsync("localización", "texto");
+        Assert.NotNull(campo);
+
+        await svc.SetFieldValueAsync(id, campo!.Id, "Kioto");
+        await svc.SetFieldValueAsync(id, campo.Id, "Osaka"); // upsert
+
+        var vals = await svc.GetFileFieldValuesAsync(id);
+        Assert.Single(vals);
+        Assert.Equal(("localización", "Osaka"), (vals[0].Field, vals[0].Value));
+
+        var campos = await svc.GetUserFieldsAsync();
+        Assert.Single(campos);
+    }
+
+    [Fact]
     public async Task OperacoesSemCatalogoNaoFalham()
     {
         var svc = new CatalogService(new DbContextOptionsBuilder<CatalogContext>()

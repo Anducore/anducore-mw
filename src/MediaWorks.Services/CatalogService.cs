@@ -301,6 +301,89 @@ public class CatalogService
         await ctx.SaveChangesAsync(ct);
     }
 
+    // ---------- Búsquedas guardadas ----------
+
+    public async Task<List<SavedSearch>> GetSavedSearchesAsync(CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        await using var ctx = CreateContext();
+        return await ctx.SavedSearches.OrderBy(s => s.Name).ToListAsync(ct);
+    }
+
+    public async Task<SavedSearch?> SaveSearchAsync(string name, string criteriaJson,
+        CancellationToken ct = default)
+    {
+        if (Options is null || string.IsNullOrWhiteSpace(name)) return null;
+        await using var ctx = CreateContext();
+        var s = await ctx.SavedSearches.FirstOrDefaultAsync(x => x.Name == name.Trim(), ct);
+        if (s is null)
+        {
+            s = new SavedSearch { Name = name.Trim(), CriteriaJson = criteriaJson };
+            ctx.SavedSearches.Add(s);
+        }
+        else s.CriteriaJson = criteriaJson;
+        await ctx.SaveChangesAsync(ct);
+        return s;
+    }
+
+    public async Task DeleteSavedSearchAsync(long id, CancellationToken ct = default)
+    {
+        if (Options is null) return;
+        await using var ctx = CreateContext();
+        var s = await ctx.SavedSearches.FindAsync(new object[] { id }, ct);
+        if (s is not null) { ctx.SavedSearches.Remove(s); await ctx.SaveChangesAsync(ct); }
+    }
+
+    // ---------- Campos definidos por el usuario ----------
+
+    public async Task<List<UserField>> GetUserFieldsAsync(CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        await using var ctx = CreateContext();
+        return await ctx.UserFields.OrderBy(f => f.Name).ToListAsync(ct);
+    }
+
+    public async Task<UserField?> CreateUserFieldAsync(string name, string? dataType = null,
+        CancellationToken ct = default)
+    {
+        if (Options is null || string.IsNullOrWhiteSpace(name)) return null;
+        await using var ctx = CreateContext();
+        var f = new UserField { Name = name.Trim(), DataType = dataType };
+        ctx.UserFields.Add(f);
+        await ctx.SaveChangesAsync(ct);
+        return f;
+    }
+
+    /// <summary>Asigna el valor de un campo a un archivo (upsert).</summary>
+    public async Task SetFieldValueAsync(long fileId, long fieldId, string? value,
+        CancellationToken ct = default)
+    {
+        if (Options is null) return;
+        await using var ctx = CreateContext();
+        var v = await ctx.FileFieldValues
+            .FirstOrDefaultAsync(x => x.FileItemId == fileId && x.UserFieldId == fieldId, ct);
+        if (v is null)
+        {
+            v = new FileFieldValue { FileItemId = fileId, UserFieldId = fieldId, Value = value };
+            ctx.FileFieldValues.Add(v);
+        }
+        else v.Value = value;
+        await ctx.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Campos+valores de un archivo (para el panel de detalles).</summary>
+    public async Task<List<(string Field, string? Value)>> GetFileFieldValuesAsync(long fileId,
+        CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        await using var ctx = CreateContext();
+        return await ctx.FileFieldValues
+            .Where(v => v.FileItemId == fileId)
+            .Join(ctx.UserFields, v => v.UserFieldId, f => f.Id, (v, f) =>
+                new ValueTuple<string, string?>(f.Name, v.Value))
+            .ToListAsync(ct);
+    }
+
     // ---------- Galerias ----------
 
     public async Task<List<Gallery>> GetGalleriesAsync(CancellationToken ct = default)

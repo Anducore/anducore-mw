@@ -27,3 +27,4 @@ secrets.*
 # IDE
 .idea/
 *.iml
+_setup/

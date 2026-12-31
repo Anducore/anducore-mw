@@ -283,14 +283,16 @@ aceite ao iniciar cada fase.
 ### Fase 2 — Organização
 - [x] Keywords: atribuição em lote via diálogo (criação automática, sem duplicatas)
       — hierarquia e painel de gerenciamento pendentes.
-- [x] Annotations por arquivo (diálogo) — campos definidos pelo usuário pendentes.
+- [x] Annotations por arquivo (diálogo) + campos definidos pelo usuário
+      (crear/listar, asignar a selección, visibles en el panel de detalhes).
 - [x] Ratings 0–5, color labels (XMP) e flags pick/reject — indicadores no card;
       leitura/escrita XMP/IPTC no arquivo pendente.
 - [x] Duplicatas por perceptual hash (Ferramentas ▸ Encontrar duplicatas).
 - [x] Galleries (coleções): criar, adicionar seleção, abrir como aba via diálogo
       ou nó na árvore — reordenação manual pendente.
-- [ ] Busca: nome, keywords, anotações (caixa global na toolbar abre aba de
-      resultados) — campos, datas e queries booleanas/found lists pendentes.
+- [ ] Busca: nome, keywords, anotações (caixa global en toolbar → aba de
+      resultados) + **búsquedas guardadas** (nombrar, re-ejecutar desde el
+      árbol, borrar) — campos, datas y queries booleanas pendentes.
 
 ### Fase 3 — Formatos avançados
 - [ ] RAW (LibRaw), PSD, JPEG2000, AVIF, HEIC, JXL, ICO, TIFF multipage.

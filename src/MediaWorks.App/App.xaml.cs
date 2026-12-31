@@ -70,6 +70,22 @@ public partial class App : Application
             if (dlg.ShowDialog() == true)
                 vm.EnqueueBatchRename(dlg.Pattern, dlg.StartAt);
         };
+        vm.SaveSearchRequested += async (_, _) =>
+        {
+            var dlg = new RenameDialog("", "Guardar búsqueda", "Nombre:", "Guardar") { Owner = window };
+            if (dlg.ShowDialog() == true && dlg.NewName.Length > 0)
+                await vm.SaveSearchAsync(dlg.NewName);
+        };
+        vm.FieldsRequested += async (_, _) =>
+        {
+            var fields = await vm.GetUserFieldsAsync();
+            var dlg = new FieldsDialog(fields, vm.SelectedCount > 0) { Owner = window };
+            if (dlg.ShowDialog() != true) return;
+            if (dlg.NewFieldName is { } fname)
+                await vm.CreateUserFieldAsync(fname);
+            else if (dlg.ApplyRequested && dlg.SelectedField is { } uf)
+                await vm.SetFieldValueAsync(uf.Id, dlg.Value);
+        };
         vm.SlideshowRequested += (_, _) =>
         {
             if (vm.ActiveTab is not { } tab || tab.Files.Count == 0) return;
