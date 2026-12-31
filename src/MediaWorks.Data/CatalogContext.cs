@@ -25,11 +25,17 @@ public class CatalogContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder mb)
     {
+        // MySQL/MariaDB: chave utf8mb4 em índice é limitada a 3072 bytes —
+        // colunas indexadas não podem exceder ~760 caracteres.
+        var isMySql = Database.ProviderName?.Contains("MySql") == true;
+        var pathLen = isMySql ? 700 : 2048;
+        var rootLen = isMySql ? 700 : 1024;
+
         mb.Entity<CatalogVolume>(e =>
         {
             e.Property(v => v.Label).HasMaxLength(256);
             e.Property(v => v.SerialOrEndpoint).HasMaxLength(512);
-            e.Property(v => v.RootPath).HasMaxLength(1024);
+            e.Property(v => v.RootPath).HasMaxLength(rootLen);
             e.Property(v => v.CredentialRef).HasMaxLength(256);
             e.HasIndex(v => new { v.Kind, v.RootPath });
         });
@@ -37,7 +43,7 @@ public class CatalogContext : DbContext
         mb.Entity<CatalogFolder>(e =>
         {
             e.Property(f => f.Name).HasMaxLength(512);
-            e.Property(f => f.RelativePath).HasMaxLength(2048);
+            e.Property(f => f.RelativePath).HasMaxLength(pathLen);
             e.HasOne(f => f.Parent).WithMany(f => f.Children)
                 .HasForeignKey(f => f.ParentFolderId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(f => new { f.VolumeId, f.ParentFolderId, f.Name }).IsUnique();
