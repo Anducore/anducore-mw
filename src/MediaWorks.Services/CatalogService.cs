@@ -71,6 +71,10 @@ public class CatalogService
             @"Server=meu-servidor;Database=MediaWorks;User Id=usuario;Password=senha;Encrypt=true"),
         new(CatalogProvider.PostgreSql, "PostgreSQL",
             @"Host=localhost;Database=mediaworks;Username=usuario;Password=senha"),
+        new(CatalogProvider.MySql, "MySQL / MariaDB",
+            @"Server=localhost;Database=mediaworks;Uid=usuario;Pwd=senha"),
+        new(CatalogProvider.Oracle, "Oracle Database",
+            @"User Id=usuario;Password=senha;Data Source=localhost:1521/XEPDB1"),
     ];
 
     private readonly DbContextOptions<CatalogContext>? _dbOptions;

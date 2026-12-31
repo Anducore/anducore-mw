@@ -16,11 +16,16 @@ public static class CatalogContextFactory
             case CatalogProvider.PostgreSql:
                 b.UseNpgsql(options.ConnectionString);
                 break;
-            // Oracle/MySQL: providers EF Core adicionados na Fase 8
-            // (Oracle.EntityFrameworkCore / Pomelo.EntityFrameworkCore.MySql)
+            case CatalogProvider.MySql:
+                b.UseMySql(options.ConnectionString, ServerVersion.AutoDetect(
+                    options.ConnectionString));
+                break;
+            case CatalogProvider.Oracle:
+                b.UseOracle(options.ConnectionString);
+                break;
             default:
                 throw new NotSupportedException(
-                    $"Provider {options.Provider} ainda não suportado nesta versão.");
+                    $"Provider {options.Provider} não suportado.");
         }
         return b.Options;
     }
@@ -53,6 +58,8 @@ public static class CatalogContextFactory
                 """ALTER TABLE "Galleries" ADD COLUMN IF NOT EXISTS "RuleJson" text""",
                 """CREATE TABLE IF NOT EXISTS "CatalogSessions" ("Id" varchar(64) PRIMARY KEY, "MachineName" varchar(256) NOT NULL DEFAULT '', "UserName" varchar(256) NOT NULL DEFAULT '', "AppVersion" varchar(64) NULL, "StartedUtc" timestamp NOT NULL, "HeartbeatUtc" timestamp NOT NULL)""",
             ],
+            CatalogProvider.MySql => [], // EnsureCreated cria o schema completo
+            CatalogProvider.Oracle => [],
             _ => Array.Empty<string>(),
         };
         foreach (var sql in patches)
