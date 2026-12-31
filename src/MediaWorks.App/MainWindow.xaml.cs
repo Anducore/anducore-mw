@@ -102,4 +102,24 @@ public partial class MainWindow
         if (sender is MenuItem mi)
             Infrastructure.ThemeService.Apply(mi.Tag as string == "light");
     }
+
+    /// <summary>Rating rápido 0–5 pelas teclas numéricas com o grid em foco.</summary>
+    private void OnGridKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (Vm is null || e.KeyboardDevice.Modifiers != System.Windows.Input.ModifierKeys.None)
+            return;
+        var rating = e.Key switch
+        {
+            System.Windows.Input.Key.D0 => 0, System.Windows.Input.Key.D1 => 1,
+            System.Windows.Input.Key.D2 => 2, System.Windows.Input.Key.D3 => 3,
+            System.Windows.Input.Key.D4 => 4, System.Windows.Input.Key.D5 => 5,
+            System.Windows.Input.Key.NumPad0 => 0, System.Windows.Input.Key.NumPad1 => 1,
+            System.Windows.Input.Key.NumPad2 => 2, System.Windows.Input.Key.NumPad3 => 3,
+            System.Windows.Input.Key.NumPad4 => 4, System.Windows.Input.Key.NumPad5 => 5,
+            _ => -1,
+        };
+        if (rating < 0 || FilesGrid.SelectedItems.Count == 0) return;
+        Vm.SetRatingCommand.Execute(rating);
+        e.Handled = true;
+    }
 }

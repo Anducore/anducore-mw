@@ -86,6 +86,12 @@ public class MainViewModel : ObservableObject
             _ => SelectedFile is not null && _catalog.IsOpen);
         SimilarColorCommand = new RelayCommand(async _ => await FindSimilarByColor(),
             _ => SelectedFile is not null && _catalog.IsOpen);
+        PropertiesCommand = new RelayCommand(_ =>
+        {
+            if (SelectedFile is null) return;
+            new Views.PropertiesDialog(SelectedFile)
+            { Owner = Application.Current.MainWindow }.ShowDialog();
+        }, _ => SelectedFile is not null);
         CaptureScreenCommand = new RelayCommand(async _ => await CaptureScreenAsync(),
             _ => _catalog.IsOpen && ActiveTab?.FolderId is not null);
         AcquireScannerCommand = new RelayCommand(async _ => await AcquireScannerAsync(),
@@ -197,6 +203,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand AcquireScannerCommand { get; }
     public RelayCommand SimilarCommand { get; }
     public RelayCommand SimilarColorCommand { get; }
+    public RelayCommand PropertiesCommand { get; }
     public RelayCommand RemoveFromGalleryCommand { get; }
     public RelayCommand NewSmartGalleryCommand { get; }
     public RelayCommand SaveAsGalleryCommand { get; }

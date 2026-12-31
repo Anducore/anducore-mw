@@ -1,0 +1,51 @@
+<ui:FluentWindow x:Class="MediaWorks.App.Views.PropertiesDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        ExtendsContentIntoTitleBar="True"
+        Width="560" Height="620"
+        WindowStartupLocation="CenterOwner"
+        Title="Propriedades">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <DockPanel>
+            <Image x:Name="PreviewImg" Width="72" Height="72" Stretch="Uniform"
+                   Margin="0,0,14,0"/>
+            <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                <TextBlock x:Name="FileName" FontSize="15" FontWeight="SemiBold"
+                           TextWrapping="Wrap"/>
+                <TextBlock x:Name="FilePath" Foreground="{DynamicResource MutedBrush}"
+                           FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                <TextBlock x:Name="FileFacts" Foreground="{DynamicResource MutedBrush}"
+                           FontSize="11.5" Margin="0,6,0,0"/>
+            </StackPanel>
+        </DockPanel>
+        <Separator Grid.Row="1" Margin="0,14"/>
+        <TextBlock Grid.Row="2" Text="Metadados" FontWeight="SemiBold" Margin="0,0,0,8"/>
+        <ListView Grid.Row="3" x:Name="MetaList" BorderThickness="1"
+                  BorderBrush="{DynamicResource BorderBrush}"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Campo" Width="220">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Key}" TextWrapping="Wrap"/>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="Valor" Width="300">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Value}" TextWrapping="Wrap"/>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </Grid>
+</ui:FluentWindow>

@@ -16,6 +16,7 @@
         <KeyBinding Key="R" Modifiers="Control" Command="{Binding BatchRenameCommand}"/>
         <KeyBinding Key="F5" Command="{Binding RefreshTabCommand}"/>
         <KeyBinding Key="V" Modifiers="Control" Command="{Binding PasteImageCommand}"/>
+        <KeyBinding Key="Enter" Modifiers="Alt" Command="{Binding PropertiesCommand}"/>
     </ui:FluentWindow.InputBindings>
     <Grid>
         <Grid.RowDefinitions>
@@ -339,7 +340,7 @@
                     <Grid>
                         <ListBox x:Name="FilesGrid" ItemsSource="{Binding ActiveTab.Files}"
                                  SelectedItem="{Binding SelectedFile}"
-                                 SelectionMode="Extended"
+                                 SelectionMode="Extended" PreviewKeyDown="OnGridKeyDown"
                                  BorderThickness="0" Background="Transparent"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                  ScrollViewer.CanContentScroll="True"
@@ -395,6 +396,8 @@
                                     <Separator/>
                                     <MenuItem Header="Renomear" Command="{Binding PlacementTarget.DataContext.RenameFileCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" InputGestureText="F2"/>
                                     <MenuItem Header="Excluir" Command="{Binding PlacementTarget.DataContext.DeleteFilesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" InputGestureText="Del"/>
+                                    <Separator/>
+                                    <MenuItem Header="Propriedades…" Command="{Binding PlacementTarget.DataContext.PropertiesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" InputGestureText="Alt+Enter"/>
                                 </ContextMenu>
                             </ListBox.ContextMenu>
                             <ListBox.ItemsPanel>

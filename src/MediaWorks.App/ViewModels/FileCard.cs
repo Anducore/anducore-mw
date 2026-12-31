@@ -34,6 +34,8 @@ public class FileCard : ObservableObject
     public string Dimensions => Item.Width is not null ? $"{Item.Width} × {Item.Height}" : "";
 
     private IReadOnlyDictionary<string, string>? _meta;
+    /// <summary>Todos os pares de metadados extraídos (EXIF/IPTC/XMP…).</summary>
+    public IReadOnlyDictionary<string, string> Metadata => Meta;
     private IReadOnlyDictionary<string, string> Meta => _meta ??=
         Item.MetadataJson is null ? new Dictionary<string, string>()
         : System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(Item.MetadataJson)
