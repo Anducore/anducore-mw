@@ -106,6 +106,8 @@ public class MainViewModel : ObservableObject
                 UseShellExecute = true
             });
         }, _ => SelectedFile?.Gps is not null);
+        SetWallpaperCommand = new RelayCommand(async _ => await SetWallpaperAsync(),
+            _ => SelectedFile is not null);
         PropertiesCommand = new RelayCommand(_ =>
         {
             if (SelectedFile is null) return;
@@ -236,6 +238,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand SimilarColorCommand { get; }
     public RelayCommand MapCommand { get; }
     public RelayCommand OpenInMapCommand { get; }
+    public RelayCommand SetWallpaperCommand { get; }
     public RelayCommand PropertiesCommand { get; }
     public RelayCommand RemoveFromGalleryCommand { get; }
     public RelayCommand RemoteScanCommand { get; }
@@ -1327,6 +1330,26 @@ public class MainViewModel : ObservableObject
         if (s is null) return null;
         try { return await s.OpenReadAsync(FileOpsService.AbsolutePath(item)); }
         catch { return null; }
+    }
+
+    /// <summary>Define o arquivo selecionado como papel de parede (baixa para temp se remoto).</summary>
+    private async Task SetWallpaperAsync()
+    {
+        if (SelectedFile is null) return;
+        var path = FileOpsService.AbsolutePath(SelectedFile.Item);
+        if (!File.Exists(path))
+        {
+            var s = await OpenFileStreamAsync(SelectedFile.Item);
+            if (s is null) { StatusLeft = "Arquivo indisponível"; return; }
+            path = Path.Combine(Path.GetTempPath(),
+                $"mw_wallpaper{SelectedFile.Item.Extension}");
+            await using (s)
+            await using (var w = File.Create(path))
+                await s.CopyToAsync(w);
+        }
+        StatusLeft = Infrastructure.WallpaperService.Set(path)
+            ? $"Papel de parede definido: {SelectedFile.Name}"
+            : "Não foi possível definir o papel de parede";
     }
 
     /// <summary>Abre o mapa interativo (WebView2+Leaflet) com todos os arquivos com GPS.</summary>

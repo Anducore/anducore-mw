@@ -191,12 +191,12 @@
                     </Button.ContextMenu>
                 </Button>
                 <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE749;" FontFamily="Segoe MDL2 Assets" ToolTip="Imprimir (Ctrl+P)"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE80A;" FontFamily="Segoe MDL2 Assets" ToolTip="Folha de contato"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE749;" FontFamily="Segoe MDL2 Assets" ToolTip="Imprimir / folha de contato (Ctrl+P)" Command="{Binding PrintCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE80A;" FontFamily="Segoe MDL2 Assets" ToolTip="Slideshow (F11)" Command="{Binding SlideshowCommand}"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE774;" FontFamily="Segoe MDL2 Assets" ToolTip="Exportar galeria web" Command="{Binding ExportGalleryCommand}"/>
                 <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE722;" FontFamily="Segoe MDL2 Assets" ToolTip="Captura de tela"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE713;" FontFamily="Segoe MDL2 Assets" ToolTip="Opções"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE722;" FontFamily="Segoe MDL2 Assets" ToolTip="Capturar tela para pasta" Command="{Binding CaptureScreenCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE713;" FontFamily="Segoe MDL2 Assets" ToolTip="Opções" Command="{Binding OptionsCommand}"/>
 
                 <Border Margin="14,0,0,0" VerticalAlignment="Center" CornerRadius="15"
                         Background="{DynamicResource ChipBrush}" BorderBrush="{DynamicResource SepBrush}" BorderThickness="1" Width="220">
@@ -417,6 +417,7 @@
                                     <MenuItem Header="Renomear" Command="{Binding PlacementTarget.DataContext.RenameFileCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" InputGestureText="F2"/>
                                     <MenuItem Header="Excluir" Command="{Binding PlacementTarget.DataContext.DeleteFilesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" InputGestureText="Del"/>
                                     <Separator/>
+                                    <MenuItem Header="Definir como papel de parede" Command="{Binding PlacementTarget.DataContext.SetWallpaperCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <MenuItem Header="Propriedades…" Command="{Binding PlacementTarget.DataContext.PropertiesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" InputGestureText="Alt+Enter"/>
                                 </ContextMenu>
                             </ListBox.ContextMenu>
