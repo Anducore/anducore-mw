@@ -956,6 +956,19 @@ public class CatalogService
             .ToListAsync(ct);
     }
 
+    /// <summary>Arquivos com rostos detectados por IA (MetadataJson.faces).</summary>
+    public async Task<List<FileItem>> GetFilesWithFacesAsync(CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        await using var ctx = CreateContext();
+        return await ctx.Files
+            .Include(f => f.Thumbnail)
+            .Include(f => f.Folder).ThenInclude(f => f.Volume)
+            .Where(f => f.MetadataJson != null && f.MetadataJson.Contains("\"faces\":"))
+            .OrderBy(f => f.Name).Take(5000)
+            .ToListAsync(ct);
+    }
+
     public async Task<List<FileItem>> GetFilesAsync(long folderId, CancellationToken ct = default)
     {
         if (Options is null) return [];

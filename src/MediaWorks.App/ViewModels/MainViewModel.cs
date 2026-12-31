@@ -544,6 +544,7 @@ public class MainViewModel : ObservableObject
             new NavNode { Name = "Timeline", Icon = "🗓", IsLazy = true, Special = "timeline",
                 Children = { new NavNode { Name = "…" } } },
             new NavNode { Name = "Mapa", Icon = "🗺", Special = "map" },
+            new NavNode { Name = "Rostos", Icon = "☺", Special = "faces" },
         } };
         NavRoot.Add(org);
         _ = SyncWatchersAsync();
@@ -677,6 +678,15 @@ public class MainViewModel : ObservableObject
             Tabs.Add(tab);
             var favs = await _catalog.GetFavoritesAsync();
             foreach (var f in favs) tab.AddFile(f);
+            ActiveTab = tab;
+            return;
+        }
+        if (node.Special == "faces")
+        {
+            var tab = new TabViewModel { Title = "☺ Rostos" };
+            Tabs.Add(tab);
+            var ff = await _catalog.GetFilesWithFacesAsync();
+            foreach (var f in ff) tab.AddFile(f);
             ActiveTab = tab;
             return;
         }

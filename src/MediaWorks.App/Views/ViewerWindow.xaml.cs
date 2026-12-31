@@ -85,7 +85,67 @@ public partial class ViewerWindow
             ? $"{card.Name} · {_index + 1}/{_items.Count} · sem prévia"
             : $"{card.Name} · {_index + 1}/{_items.Count}";
         Title = $"MediaWorks — {card.Name}";
-        _ = Dispatcher.InvokeAsync(ApplyFit, System.Windows.Threading.DispatcherPriority.Loaded);
+        _faces = ParseFaces(card.Item.MetadataJson);
+        FaceBtn.Visibility = _faces.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (_faces.Count > 0) FaceLayer.Visibility = Visibility.Visible;
+        else FaceLayer.Visibility = Visibility.Collapsed;
+        _ = Dispatcher.InvokeAsync(() => { ApplyFit(); DrawFaces(); },
+            System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    // ---------- rostos detectados (IA) ----------
+    private IReadOnlyList<MediaWorks.Core.AI.FaceBox> _faces = [];
+
+    private static IReadOnlyList<MediaWorks.Core.AI.FaceBox> ParseFaces(string? metadataJson)
+    {
+        if (string.IsNullOrEmpty(metadataJson)) return [];
+        try
+        {
+            var meta = System.Text.Json.JsonSerializer
+                .Deserialize<Dictionary<string, string>>(metadataJson);
+            if (meta is null || !meta.TryGetValue("faces", out var j) || j is null) return [];
+            return System.Text.Json.JsonSerializer
+                .Deserialize<List<MediaWorks.Core.AI.FaceBox>>(j) ?? [];
+        }
+        catch { return []; }
+    }
+
+    private void DrawFaces()
+    {
+        FaceLayer.Children.Clear();
+        if (FaceLayer.Visibility != Visibility.Visible || _faces.Count == 0) return;
+        var w = Img.ActualWidth; var h = Img.ActualHeight;
+        if (w <= 0 || h <= 0) return;
+        FaceLayer.Width = w; FaceLayer.Height = h;
+        foreach (var f in _faces)
+        {
+            var rect = new System.Windows.Shapes.Rectangle
+            {
+                Width = Math.Max(4, f.W * w), Height = Math.Max(4, f.H * h),
+                Stroke = System.Windows.Media.Brushes.LimeGreen, StrokeThickness = 2,
+            };
+            Canvas.SetLeft(rect, f.X * w);
+            Canvas.SetTop(rect, f.Y * h);
+            FaceLayer.Children.Add(rect);
+            if (f.Landmarks is not { } lm) continue;
+            for (var k = 0; k + 1 < lm.Length; k += 2)
+            {
+                var dot = new System.Windows.Shapes.Ellipse
+                {
+                    Width = 4, Height = 4, Fill = System.Windows.Media.Brushes.OrangeRed
+                };
+                Canvas.SetLeft(dot, lm[k] * w - 2);
+                Canvas.SetTop(dot, lm[k + 1] * h - 2);
+                FaceLayer.Children.Add(dot);
+            }
+        }
+    }
+
+    private void OnFaceToggle(object s, RoutedEventArgs e)
+    {
+        FaceLayer.Visibility = FaceLayer.Visibility == Visibility.Visible
+            ? Visibility.Collapsed : Visibility.Visible;
+        DrawFaces();
     }
 
     private static BitmapSource? ThumbAsImage(FileCard card)

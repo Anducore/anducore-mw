@@ -19,6 +19,7 @@
                     <ScaleTransform x:Name="Zoom" ScaleX="1" ScaleY="1"/>
                 </Grid.LayoutTransform>
                 <Image x:Name="Img" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <Canvas x:Name="FaceLayer" IsHitTestVisible="False" Visibility="Collapsed"/>
                 <Canvas x:Name="CropLayer" Background="Transparent" IsHitTestVisible="False"
                         MouseLeftButtonDown="OnCropDown" MouseMove="OnCropMove"
                         MouseLeftButtonUp="OnCropUp">
@@ -43,6 +44,9 @@
                             Padding="10,0" Click="OnCropApply" Visibility="Collapsed"/>
                     <Button x:Name="CropCancelBtn" Content="✕" Width="34" Height="28" Margin="6,0,0,0"
                             Click="OnCropToggle" Visibility="Collapsed" ToolTip="Cancelar corte"/>
+                    <Button x:Name="FaceBtn" Content="☺" Width="40" Height="28" Margin="14,0,0,0"
+                            Click="OnFaceToggle" Visibility="Collapsed"
+                            ToolTip="Mostrar/ocultar rostos detectados"/>
                 </StackPanel>
                 <TextBlock x:Name="InfoText" DockPanel.Dock="Right" FontSize="12"
                            Foreground="#FF9A9A9A" VerticalAlignment="Center"/>
