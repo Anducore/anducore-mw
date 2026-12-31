@@ -24,17 +24,19 @@ public class ScanService
     /// </summary>
     public TaskItem EnqueueScan(ITaskQueue queue, IStorageProvider storage,
         string rootPath, string? volumeLabel = null,
-        VolumeKind kind = VolumeKind.Local, string? endpoint = null)
+        VolumeKind kind = VolumeKind.Local, string? endpoint = null,
+        string? credentialRef = null)
     {
         return queue.Enqueue($"Digitalizar pasta — {rootPath}", TaskKind.Scan, 0,
             async (task, ct) => await ScanAsync(storage, rootPath, volumeLabel,
-                task, ct, kind, endpoint));
+                task, ct, kind, endpoint, credentialRef));
     }
 
     public async Task<CatalogVolume> ScanAsync(
         IStorageProvider storage, string rootPath, string? volumeLabel,
         TaskItem task, CancellationToken ct,
-        VolumeKind kind = VolumeKind.Local, string? endpoint = null)
+        VolumeKind kind = VolumeKind.Local, string? endpoint = null,
+        string? credentialRef = null)
     {
         await using var ctx = CatalogContextFactory.Create(_options);
 
@@ -51,12 +53,13 @@ public class ScanService
                         ? n : rootPath),
                 SerialOrEndpoint = endpoint ?? rootPath,
                 RootPath = rootPath,
-                CredentialRef = endpoint is not null ? rootPath : null
+                CredentialRef = credentialRef
             };
             ctx.Volumes.Add(volume);
         }
         volume.IsOnline = true;
         volume.LastScanUtc = DateTime.UtcNow;
+        if (credentialRef is not null) volume.CredentialRef = credentialRef;
         await ctx.SaveChangesAsync(ct);
 
         // Índice de pastas existentes por RelativePath

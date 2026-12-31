@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using MediaWorks.App.ViewModels;
+using MediaWorks.Core.Entities;
 using MediaWorks.Services;
 
 namespace MediaWorks.App.Views;
@@ -11,20 +12,23 @@ namespace MediaWorks.App.Views;
 public partial class ViewerWindow
 {
     private readonly List<FileCard> _items;
+    private readonly Func<FileItem, Task<Stream?>>? _remoteLoader;
     private int _index;
     private double _zoom = 1.0;
 
-    public ViewerWindow(List<FileCard> items, int startIndex)
+    public ViewerWindow(List<FileCard> items, int startIndex,
+        Func<FileItem, Task<Stream?>>? remoteLoader = null)
     {
         _items = items;
         _index = startIndex;
+        _remoteLoader = remoteLoader;
         InitializeComponent();
         Load();
     }
 
     private bool _fit = true;
 
-    private void Load()
+    private async void Load()
     {
         var card = _items[_index];
         var path = FileOpsService.AbsolutePath(card.Item);
@@ -45,6 +49,25 @@ public partial class ViewerWindow
                 // formato sem codec WIC (AVIF/HEIC/RAW…) — usa o thumb do catálogo
                 Img.Source = ThumbAsImage(card);
             }
+        }
+        else if (_remoteLoader is not null)
+        {
+            // volume remoto (FTP/SFTP): baixa via provider; fallback no thumbnail
+            try
+            {
+                await using var stream = await _remoteLoader(card.Item);
+                if (stream is not null)
+                {
+                    var bmp = new BitmapImage();
+                    bmp.BeginInit();
+                    bmp.CacheOption = BitmapCacheOption.OnLoad;
+                    bmp.StreamSource = stream;
+                    bmp.EndInit();
+                    Img.Source = bmp;
+                }
+                else Img.Source = ThumbAsImage(card);
+            }
+            catch { Img.Source = ThumbAsImage(card); }
         }
         else
         {

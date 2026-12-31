@@ -3,6 +3,7 @@ using MediaWorks.Core.Entities;
 using MediaWorks.Core.Storage;
 using MediaWorks.Data;
 using MediaWorks.Storage.Local;
+using MediaWorks.Storage.Remote;
 using Microsoft.EntityFrameworkCore;
 
 namespace MediaWorks.Services;
@@ -22,6 +23,40 @@ public class CatalogService
     public bool IsOpen => Options is not null;
 
     public IStorageProvider LocalStorage { get; } = new LocalStorageProvider();
+
+    // Provider por volume (remotos conectados sob demanda; só sucessos ficam em cache)
+    private readonly Dictionary<long, IStorageProvider> _storageCache = new();
+
+    /// <summary>
+    /// Provider de storage para um volume: Local devolve <see cref="LocalStorage"/>;
+    /// FTP/SFTP conecta sob demanda com as credenciais de
+    /// <see cref="CatalogVolume.CredentialRef"/> (DPAPI) e mantém cache.
+    /// Falhas de conexão não são cacheadas — nova chamada tenta de novo.
+    /// </summary>
+    public async Task<IStorageProvider?> StorageForAsync(CatalogVolume volume)
+    {
+        if (volume.Kind == VolumeKind.Local) return LocalStorage;
+        lock (_storageCache)
+            if (_storageCache.TryGetValue(volume.Id, out var s)) return s;
+        var provider = await ConnectRemoteAsync(volume);
+        if (provider is not null)
+            lock (_storageCache) _storageCache[volume.Id] = provider;
+        return provider;
+    }
+
+    private static async Task<IStorageProvider?> ConnectRemoteAsync(CatalogVolume v)
+    {
+        var spec = RemoteCredentials.Unpack(v.CredentialRef);
+        if (spec is null) return null;
+        return v.Kind switch
+        {
+            VolumeKind.Ftp => await FtpStorageProvider.ConnectAsync(
+                spec.Host, spec.Port, spec.User, spec.Password, spec.Ssl),
+            VolumeKind.Sftp => await SftpStorageProvider.ConnectAsync(
+                spec.Host, spec.Port, spec.User, spec.Password),
+            _ => null
+        };
+    }
 
     /// <summary>Opção de provider exibida na UI de "Novo catálogo".</summary>
     public sealed record CatalogProviderOption(

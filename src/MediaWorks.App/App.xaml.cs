@@ -49,7 +49,8 @@ public partial class App : Application
         vm.OpenViewerRequested += (_, card) =>
         {
             var items = vm.ActiveTab?.Files.ToList() ?? [card];
-            var viewer = new ViewerWindow(items, items.IndexOf(card)) { Owner = window };
+            var viewer = new ViewerWindow(items, items.IndexOf(card),
+                vm.OpenFileStreamAsync) { Owner = window };
             viewer.Show();
         };
         vm.KeywordsRequested += async (_, _) =>
@@ -115,7 +116,8 @@ public partial class App : Application
             var secs = int.TryParse(Infrastructure.AppSettings.Get("slideshowSeconds"),
                 out var s4) ? s4 : 4;
             new SlideshowWindow(tab.Files.ToList(), Math.Max(0, start), secs,
-                Infrastructure.AppSettings.Get("slideshowShuffle", false)).Show();
+                Infrastructure.AppSettings.Get("slideshowShuffle", false),
+                vm.OpenFileStreamAsync).Show();
         };
         vm.GalleriesRequested += async (_, _) =>
         {

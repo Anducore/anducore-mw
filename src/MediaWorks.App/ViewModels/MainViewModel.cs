@@ -635,18 +635,33 @@ public class MainViewModel : ObservableObject
     private async Task<bool> EnsureVolumeOnlineAsync(long folderId)
     {
         var folder = await _catalog.GetFolderAsync(folderId);
-        if (folder?.Volume is null || folder.Volume.Kind != VolumeKind.Local)
-            return true;
-        while (!Directory.Exists(folder.Volume.RootPath))
+        if (folder?.Volume is null) return true;
+        var vol = folder.Volume;
+        if (vol.Kind == VolumeKind.Local)
         {
+            while (!Directory.Exists(vol.RootPath))
+            {
+                var r = System.Windows.MessageBox.Show(
+                    $"O volume \"{vol.Label}\" está offline\n({vol.RootPath}).\n\n" +
+                    "Conecte a mídia/disco e tente novamente?",
+                    "Volume offline", System.Windows.MessageBoxButton.YesNo,
+                    System.Windows.MessageBoxImage.Warning);
+                if (r != System.Windows.MessageBoxResult.Yes) return false;
+            }
+            return true;
+        }
+        // Volume remoto: tenta conectar; se falhar, oferece tentar de novo.
+        while (true)
+        {
+            var s = await _catalog.StorageForAsync(vol);
+            if (s is not null && await s.IsAvailableAsync()) return true;
             var r = System.Windows.MessageBox.Show(
-                $"O volume \"{folder.Volume.Label}\" está offline\n({folder.Volume.RootPath}).\n\n" +
-                "Conecte a mídia/disco e tente novamente?",
-                "Volume offline", System.Windows.MessageBoxButton.YesNo,
+                $"O volume remoto \"{vol.Label}\" não está acessível\n({vol.SerialOrEndpoint}).\n\n" +
+                "Verifique a conexão e tente novamente?",
+                "Volume remoto offline", System.Windows.MessageBoxButton.YesNo,
                 System.Windows.MessageBoxImage.Warning);
             if (r != System.Windows.MessageBoxResult.Yes) return false;
         }
-        return true;
     }
 
     private void CloseTab(TabViewModel? tab)
@@ -1259,10 +1274,12 @@ public class MainViewModel : ObservableObject
         }
         var kind = dlg.Proto == "sftp" ? VolumeKind.Sftp : VolumeKind.Ftp;
         var endpoint = $"{dlg.Proto}://{dlg.Host}:{dlg.Port}";
+        var credRef = RemoteCredentials.Pack(new RemoteCredentials.Spec(
+            dlg.Proto, dlg.Host, dlg.Port, dlg.User, dlg.Password, dlg.UseSsl));
         var scan = new ScanService(_catalog.Options);
         var basePath = dlg.BasePath;
         var scanTask = scan.EnqueueScan(_queue, storage, basePath,
-            dlg.Label ?? $"{dlg.Host}:{basePath}", kind, endpoint);
+            dlg.Label ?? $"{dlg.Host}:{basePath}", kind, endpoint, credRef);
         _queue.Enqueue("Gerar thumbnails", TaskKind.Thumbnails, 0, async (t, ct) =>
         {
             while (scanTask.Status is TaskStatus.Queued or TaskStatus.Running)
@@ -1278,6 +1295,26 @@ public class MainViewModel : ObservableObject
             }
         });
         StatusLeft = $"Digitalização enfileirada: {endpoint}{basePath}";
+    }
+
+    /// <summary>
+    /// Stream de leitura do arquivo: disco local ou provider remoto do volume
+    /// (usado pelo visualizador/slideshow quando o arquivo não está no disco).
+    /// </summary>
+    public async Task<Stream?> OpenFileStreamAsync(FileItem item)
+    {
+        var vol = item.Folder?.Volume;
+        if (vol is null || vol.Kind == VolumeKind.Local)
+        {
+            var p = FileOpsService.AbsolutePath(item);
+            return File.Exists(p)
+                ? new FileStream(p, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)
+                : null;
+        }
+        var s = await _catalog.StorageForAsync(vol);
+        if (s is null) return null;
+        try { return await s.OpenReadAsync(FileOpsService.AbsolutePath(item)); }
+        catch { return null; }
     }
 
     /// <summary>Enfileira regeneração de thumbnails da seleção.</summary>

@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using MediaWorks.App.ViewModels;
+using MediaWorks.Core.Entities;
 using MediaWorks.Services;
 
 namespace MediaWorks.App.Views;
@@ -20,11 +21,14 @@ public partial class SlideshowWindow
     private List<int>? _order;
     private int _orderPos;
     private double _seconds;
+    private readonly Func<FileItem, Task<Stream?>>? _remoteLoader;
 
     public SlideshowWindow(List<FileCard> items, int startIndex = 0,
-        double seconds = 4, bool shuffle = false)
+        double seconds = 4, bool shuffle = false,
+        Func<FileItem, Task<Stream?>>? remoteLoader = null)
     {
         _items = items;
+        _remoteLoader = remoteLoader;
         _index = Math.Clamp(startIndex, 0, items.Count - 1);
         _seconds = Math.Clamp(seconds, 1, 60);
         InitializeComponent();
@@ -62,7 +66,7 @@ public partial class SlideshowWindow
         _shuffle = true;
     }
 
-    private void Load()
+    private async void Load()
     {
         var card = _items[_index];
         var path = FileOpsService.AbsolutePath(card.Item);
@@ -78,6 +82,19 @@ public partial class SlideshowWindow
                 b.UriSource = new Uri(path);
                 b.EndInit();
                 bmp = b;
+            }
+            else if (_remoteLoader is not null)
+            {
+                await using var stream = await _remoteLoader(card.Item);
+                if (stream is not null)
+                {
+                    var b = new BitmapImage();
+                    b.BeginInit();
+                    b.CacheOption = BitmapCacheOption.OnLoad;
+                    b.StreamSource = stream;
+                    b.EndInit();
+                    bmp = b;
+                }
             }
         }
         catch { /* formato que o WPF não decodifica — cai no thumbnail */ }
