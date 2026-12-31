@@ -26,6 +26,7 @@
     <ProjectReference Include="..\..\src\MediaWorks.Data\MediaWorks.Data.csproj" />
     <ProjectReference Include="..\..\src\MediaWorks.Storage\MediaWorks.Storage.csproj" />
     <ProjectReference Include="..\..\src\MediaWorks.Services\MediaWorks.Services.csproj" />
+    <ProjectReference Include="..\MediaWorks.TestPlugin\MediaWorks.TestPlugin.csproj" />
   </ItemGroup>
 
 </Project>

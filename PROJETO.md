@@ -187,7 +187,7 @@ Paridade com o original é o piso; estes são os diferenciais modernos:
 6. **Visão de mapa**: plotar fotos com GPS (EXIF) em mapa (tiles OpenStreetMap).
 7. **Timeline**: agrupamento por data (ano/mês/dia) além da árvore de pastas.
 8. **Watch folders**: pastas monitoradas que indexam novos arquivos automaticamente.
-9. **Engine de batch visual**: pipeline em lista de passos com preview do resultado
+9. **Engine de batch visual**: pipeline em lista de passos com preview do resultado *(implementado)*
    em uma imagem de exemplo antes de aplicar (evolução dos "sets").
 10. **Galerias web modernas**: export como site estático responsivo (HTML5) ou álbum
     compartilhável; templates atuais em vez de tabelas HTML dos anos 2000.
@@ -383,7 +383,10 @@ aceite ao iniciar cada fase.
       anotações, galerias, campos de usuário e buscas salvas (SQL legado).
       Validado E2E: 177.905 arquivos + thumbs em ~12 min contra LocalDB
       (`_setup/import-e2e`). Variante SQLite do ThumbsPlus: pendente.
-- [ ] API de plug-ins pública (formatos + passos de batch + storage + provedores de IA).
+- [x] API de plug-ins pública v1 — contratos em MediaWorks.Core.Plugins
+      (thumbnail renderers + passos de batch), loader com ALC por plugin em
+      <DataDir>/plugins, IPluginHost com pasta de dados e log; doc: docs/PLUGINS.md.
+      Pendente v2: providers de storage/IA e hooks de UI.
 - [x] Manutenção: "Limpar catálogo" remove entradas sem arquivo físico
       (verify missing). (compactar/reindex por provider: pendente)
 - [x] i18n: pt-BR + en-US — Strings.resx + satellite en, markup `{loc:Loc}`,

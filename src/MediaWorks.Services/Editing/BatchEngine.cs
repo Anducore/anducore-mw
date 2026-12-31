@@ -234,6 +234,14 @@ public sealed class BatchEngine
                         resolveSet, index, depth + 1, ct);
                 return null;
             default:
+                // passos registrados por plugins
+                if (Plugins.PluginRegistry.FindStep(step.Op) is { } plugin)
+                {
+                    await plugin.ExecuteAsync(
+                        new Plugins.PluginBatchContext(file, storage),
+                        step.A, step.B, ct);
+                    await ctx.SaveChangesAsync(ct); // plugin pode ter mudado metadados
+                }
                 return null;
         }
     }

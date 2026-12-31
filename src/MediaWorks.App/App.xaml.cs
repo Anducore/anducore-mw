@@ -28,6 +28,23 @@ public partial class App : Application
         app.Run();
     }
 
+    /// <summary>Carrega plugins de &lt;DataDir&gt;/plugins; erros vão para logs/plugins.log.</summary>
+    private static void LoadPlugins()
+    {
+        var logDir = System.IO.Path.Combine(
+            MediaWorks.Core.AppPaths.DataDir, "logs");
+        System.IO.Directory.CreateDirectory(logDir);
+        var logPath = System.IO.Path.Combine(logDir, "plugins.log");
+        void Log(string m) => System.IO.File.AppendAllText(logPath,
+            $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {m}\n");
+        try
+        {
+            new MediaWorks.Services.Plugins.PluginLoader(
+                MediaWorks.Core.AppPaths.DataDir, Log).LoadAll();
+        }
+        catch (Exception ex) { Log($"[loader] {ex.Message}"); }
+    }
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -39,6 +56,7 @@ public partial class App : Application
         }
         Infrastructure.ThemeService.ApplySaved();
         Localization.LocalizationService.ApplySaved();
+        LoadPlugins();
         _queue = new TaskQueue(workers: 2);
         var catalog = new CatalogService();
         var vm = new MainViewModel(catalog, _queue);

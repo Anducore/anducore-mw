@@ -1,5 +1,6 @@
 using MediaWorks.Core.Entities;
 using MediaWorks.Data;
+using MediaWorks.Services.Plugins;
 using SkiaSharp;
 
 namespace MediaWorks.Services.Thumbnails;
@@ -20,6 +21,10 @@ public class ThumbnailService
             using var ms = new MemoryStream();
             await source.CopyToAsync(ms, ct);
             var bytes = ms.ToArray();
+
+            // plugins cobrem formatos que os built-ins não conhecem — tentam primeiro
+            var pluginThumb = await PluginFallbackAsync(ctx, file, bytes, ct);
+            if (pluginThumb is not null) return pluginThumb;
 
             if (file.Kind == FileKind.Font)
                 return await TryFontSpecimenAsync(ctx, file, bytes);
@@ -87,6 +92,30 @@ public class ThumbnailService
         {
             return null; // formato não decodável por este gerador — fica sem thumb
         }
+    }
+
+    /// <summary>
+    /// Fallback: pergunta aos renderers de plugin se algum cobre o formato;
+    /// plugin devolve imagem codificada (png/jpeg/webp) — decodificamos aqui.
+    /// </summary>
+    private async Task<Thumbnail?> PluginFallbackAsync(
+        CatalogContext ctx, FileItem file, byte[] bytes, CancellationToken ct)
+    {
+        var renderer = PluginRegistry.FindRenderer(
+            file.Extension.ToLowerInvariant(), file.Kind);
+        if (renderer is null) return null;
+        try
+        {
+            var data = await renderer.RenderAsync(
+                new MemoryStream(bytes), MaxSide, ct);
+            if (data is null) return null;
+            using var bmp = SKBitmap.Decode(data);
+            if (bmp is null) return null;
+            file.Width = bmp.Width;
+            file.Height = bmp.Height;
+            return await EncodeThumbAsync(ctx, file, bmp);
+        }
+        catch (Exception) when (!ct.IsCancellationRequested) { return null; }
     }
 
     private static byte[] DecompressGzip(byte[] bytes)
