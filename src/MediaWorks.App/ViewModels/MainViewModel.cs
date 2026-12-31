@@ -83,6 +83,8 @@ public class MainViewModel : ObservableObject
         InvertSelectionCommand = new RelayCommand(
             _ => InvertSelectionRequested?.Invoke(this, EventArgs.Empty),
             _ => _catalog.IsOpen && ActiveTab is { Files.Count: > 0 });
+        PrintCommand = new RelayCommand(_ => PrintActiveTab(),
+            _ => _catalog.IsOpen && ActiveTab is { Files.Count: > 0 });
         OpenRecentCatalogCommand = new RelayCommand(async p =>
             {
                 if (p is CatalogService.RecentCatalog r)
@@ -150,6 +152,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand RemoveFromGalleryCommand { get; }
     public RelayCommand SaveAsGalleryCommand { get; }
     public RelayCommand InvertSelectionCommand { get; }
+    public RelayCommand PrintCommand { get; }
     public RelayCommand OpenRecentCatalogCommand { get; }
     public ObservableCollection<CatalogService.RecentCatalog> RecentCatalogs { get; } = new();
     public RelayCommand RotateCommand { get; }
@@ -504,6 +507,22 @@ public class MainViewModel : ObservableObject
         foreach (var sub in Directory.EnumerateDirectories(src))
             n += CopyDir(sub, Path.Combine(dest, Path.GetFileName(sub)));
         return n;
+    }
+
+    /// <summary>Imprime a aba ativa como folha de contato (seleção ou todos).</summary>
+    private void PrintActiveTab()
+    {
+        if (ActiveTab is null) return;
+        var dlg = new System.Windows.Controls.PrintDialog();
+        if (dlg.ShowDialog() != true) return;
+        var cards = SelectedFiles.Count > 0 ? SelectedFiles : ActiveTab.Files.ToList();
+        var items = cards
+            .Select(c => (c.Item.Name, (byte[]?)c.Item.Thumbnail?.Data))
+            .ToList();
+        var paginator = new Views.ContactSheetPaginator(
+            items, new Size(dlg.PrintableAreaWidth, dlg.PrintableAreaHeight));
+        dlg.PrintDocument(paginator, $"MediaWorks — {ActiveTab.Title}");
+        StatusLeft = $"Impressão enviada ({items.Count} itens)";
     }
 
     private void RefreshRecentCatalogs()

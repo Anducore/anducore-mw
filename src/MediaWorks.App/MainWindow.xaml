@@ -49,8 +49,8 @@
                 <Separator/>
                 <MenuItem Header="Exportar galeria web…" Command="{Binding ExportGalleryCommand}"/>
                 <Separator/>
-                <MenuItem Header="Imprimir…" IsEnabled="False" InputGestureText="Ctrl+P"/>
-                <MenuItem Header="Folha de contato…" IsEnabled="False"/>
+                <MenuItem Header="Imprimir…" Command="{Binding PrintCommand}" InputGestureText="Ctrl+P"/>
+                <MenuItem Header="Folha de contato…" Command="{Binding PrintCommand}"/>
                 <Separator/>
                 <MenuItem Header="Sair" Click="OnExitClick" InputGestureText="Alt+F4"/>
             </MenuItem>
