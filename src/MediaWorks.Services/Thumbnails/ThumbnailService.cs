@@ -51,6 +51,16 @@ public class ThumbnailService
                 return await EncodeThumbAsync(ctx, file, bitmap3d);
             }
 
+            if (file.Kind == FileKind.Raw)
+            {
+                ExtractMetadata(file, bytes); // MetadataExtractor lê EXIF de RAW
+                using var raw = RawThumbnailService.Render(bytes, MaxSide);
+                if (raw is null) return null;
+                file.Width = raw.Width;
+                file.Height = raw.Height;
+                return await EncodeThumbAsync(ctx, file, raw);
+            }
+
             if (file.Extension.Equals("pdf", StringComparison.OrdinalIgnoreCase))
             {
                 using var pdf = PdfThumbnailService.Render(bytes, MaxSide);

@@ -174,3 +174,18 @@ public class PdfThumbnailTests
         Assert.Null(bmp);
     }
 }
+
+public class RawThumbnailTests
+{
+    [Fact]
+    public void RenderizaDngReal()
+    {
+        var dng = @"C:\dev\Anducore\MW\_setup\faces-e2e\sample.dng";
+        if (!File.Exists(dng)) return; // amostra opcional (87KB, repo skia)
+        var bmp = MediaWorks.Services.Thumbnails.RawThumbnailService.Render(
+            File.ReadAllBytes(dng), 256);
+        Assert.NotNull(bmp);
+        Assert.True(bmp!.Width > 0);
+        bmp.Dispose();
+    }
+}
