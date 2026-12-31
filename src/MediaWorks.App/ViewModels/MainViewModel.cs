@@ -564,6 +564,7 @@ public class MainViewModel : ObservableObject
             return;
         }
         if (node.FolderId is not long fid) return;
+        if (!await EnsureVolumeOnlineAsync(fid)) return;
         var tab2 = Tabs.FirstOrDefault(t => t.FolderId == fid);
         if (tab2 is null)
         {
@@ -574,6 +575,27 @@ public class MainViewModel : ObservableObject
                 tab2.AddFile(f);
         }
         ActiveTab = tab2;
+    }
+
+    /// <summary>
+    /// Verifica se o volume da pasta está acessível; se offline, oferece
+    /// "Repetir" (após conectar a mídia) ou "Cancelar" — estilo ThumbsPlus.
+    /// </summary>
+    private async Task<bool> EnsureVolumeOnlineAsync(long folderId)
+    {
+        var folder = await _catalog.GetFolderAsync(folderId);
+        if (folder?.Volume is null || folder.Volume.Kind != VolumeKind.Local)
+            return true;
+        while (!Directory.Exists(folder.Volume.RootPath))
+        {
+            var r = System.Windows.MessageBox.Show(
+                $"O volume \"{folder.Volume.Label}\" está offline\n({folder.Volume.RootPath}).\n\n" +
+                "Conecte a mídia/disco e tente novamente?",
+                "Volume offline", System.Windows.MessageBoxButton.YesNo,
+                System.Windows.MessageBoxImage.Warning);
+            if (r != System.Windows.MessageBoxResult.Yes) return false;
+        }
+        return true;
     }
 
     private void CloseTab(TabViewModel? tab)
