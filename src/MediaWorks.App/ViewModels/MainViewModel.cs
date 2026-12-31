@@ -85,6 +85,18 @@ public class MainViewModel : ObservableObject
             _ => _catalog.IsOpen && ActiveTab is { Files.Count: > 0 });
         PrintCommand = new RelayCommand(_ => PrintActiveTab(),
             _ => _catalog.IsOpen && ActiveTab is { Files.Count: > 0 });
+        PrintCommand = new RelayCommand(_ => PrintActiveTab(),
+            _ => _catalog.IsOpen && ActiveTab is { Files.Count: > 0 });
+        RefreshTabCommand = new RelayCommand(async _ => await RefreshActiveTab(),
+            _ => _catalog.IsOpen && ActiveTab is not null);
+        CloseCatalogCommand = new RelayCommand(async _ => await CloseCatalog(),
+            _ => _catalog.IsOpen);
+        OpenInExplorerCommand = new RelayCommand(p =>
+        {
+            if (p is FileCard c && _catalog.IsOpen)
+                System.Diagnostics.Process.Start("explorer.exe",
+                    $"/select,\"{FileOpsService.AbsolutePath(c.Item)}\"");
+        }, p => p is FileCard || SelectedFile is not null);
         OpenRecentCatalogCommand = new RelayCommand(async p =>
             {
                 if (p is CatalogService.RecentCatalog r)
@@ -153,6 +165,9 @@ public class MainViewModel : ObservableObject
     public RelayCommand SaveAsGalleryCommand { get; }
     public RelayCommand InvertSelectionCommand { get; }
     public RelayCommand PrintCommand { get; }
+    public RelayCommand RefreshTabCommand { get; }
+    public RelayCommand CloseCatalogCommand { get; }
+    public RelayCommand OpenInExplorerCommand { get; }
     public RelayCommand OpenRecentCatalogCommand { get; }
     public ObservableCollection<CatalogService.RecentCatalog> RecentCatalogs { get; } = new();
     public RelayCommand RotateCommand { get; }
@@ -445,7 +460,14 @@ public class MainViewModel : ObservableObject
             while (scanTask.Status is TaskStatus.Queued or TaskStatus.Running)
                 await Task.Delay(500, ct);
             if (scanTask.Status == TaskStatus.Completed)
+            {
                 await scan.GenerateMissingAsync(storage, t, ct);
+                await Application.Current.Dispatcher.InvokeAsync(async () =>
+                {
+                    await LoadNavAsync();
+                    await RefreshActiveTab();
+                });
+            }
         });
     }
 
@@ -523,6 +545,38 @@ public class MainViewModel : ObservableObject
             items, new Size(dlg.PrintableAreaWidth, dlg.PrintableAreaHeight));
         dlg.PrintDocument(paginator, $"MediaWorks — {ActiveTab.Title}");
         StatusLeft = $"Impressão enviada ({items.Count} itens)";
+    }
+
+    /// <summary>Recarrega os arquivos da aba ativa (pasta/galeria/etc.).</summary>
+    public async Task RefreshActiveTab()
+    {
+        if (ActiveTab is null) return;
+        var tab = ActiveTab;
+        List<FileItem> files;
+        if (tab.FolderId is long fid)
+            files = await _catalog.GetFilesAsync(fid);
+        else if (tab.GalleryId is long gid)
+            files = await _catalog.GetGalleryFilesAsync(gid);
+        else
+            return; // busca/timeline/etc.: re-executar exigiria guardar a query
+        tab.Files.Clear();
+        foreach (var f in files)
+            tab.Files.Add(new FileCard { Item = f });
+        Raise(nameof(ActiveTab));
+    }
+
+    /// <summary>Fecha o catálogo atual e limpa a UI.</summary>
+    private async Task CloseCatalog()
+    {
+        _catalog.Close();
+        Tabs.Clear();
+        ActiveTab = null;
+        BuildEmptyNav();
+        CatalogStatus = "Sem catálogo";
+        StatusLeft = "Catálogo fechado";
+        Raise(nameof(CatalogIsOpen));
+        ScanFolderCommand.RaiseCanExecuteChanged();
+        await Task.CompletedTask;
     }
 
     private void RefreshRecentCatalogs()

@@ -14,6 +14,7 @@
         <KeyBinding Key="Delete" Command="{Binding DeleteFilesCommand}"/>
         <KeyBinding Key="D" Modifiers="Control" Command="{Binding ScanFolderCommand}"/>
         <KeyBinding Key="R" Modifiers="Control" Command="{Binding BatchRenameCommand}"/>
+        <KeyBinding Key="F5" Command="{Binding RefreshTabCommand}"/>
     </ui:FluentWindow.InputBindings>
     <Grid>
         <Grid.RowDefinitions>
@@ -41,7 +42,7 @@
                         </Style>
                     </MenuItem.ItemContainerStyle>
                 </MenuItem>
-                <MenuItem Header="Fechar catálogo"/>
+                <MenuItem Header="Fechar catálogo" Command="{Binding CloseCatalogCommand}"/>
                 <Separator/>
                 <MenuItem Header="Digitalizar pasta…" Command="{Binding ScanFolderCommand}"
                           InputGestureText="Ctrl+D"/>
@@ -74,7 +75,7 @@
                 </MenuItem>
                 <MenuItem Header="Slideshow" Command="{Binding SlideshowCommand}" InputGestureText="F11"/>
                 <Separator/>
-                <MenuItem Header="Atualizar pasta" InputGestureText="F5"/>
+                <MenuItem Header="Atualizar pasta" Command="{Binding RefreshTabCommand}" InputGestureText="F5"/>
             </MenuItem>
             <MenuItem Header="_Imagem">
                 <MenuItem Header="Converter formato…" Command="{Binding ConvertFormatCommand}"/>
@@ -340,6 +341,9 @@
                                 <ContextMenu>
                                     <MenuItem Header="Abrir no visualizador" FontWeight="SemiBold"
                                               Command="{Binding PlacementTarget.DataContext.OpenViewerCommand,
+                                                  RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <MenuItem Header="Abrir local no Explorer" CommandParameter="{Binding}"
+                                              Command="{Binding PlacementTarget.DataContext.OpenInExplorerCommand,
                                                   RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <Separator/>
                                     <MenuItem Header="Avaliação">
