@@ -200,4 +200,48 @@ public class ScanService
         }
         await ctx.SaveChangesAsync(ct);
     }
+
+    /// <summary>Regera thumbnails dos arquivos dados (substitui os existentes).</summary>
+    public async Task GenerateForAsync(IEnumerable<long> fileIds,
+        IStorageProvider storage, TaskItem task, CancellationToken ct)
+    {
+        var ids = fileIds.ToList();
+        await using var ctx = CatalogContextFactory.Create(_options);
+        var files = await ctx.Files
+            .Include(f => f.Folder).ThenInclude(f => f.Volume)
+            .Include(f => f.Thumbnail)
+            .Where(f => ids.Contains(f.Id))
+            .ToListAsync(ct);
+
+        task.TotalItems = files.Count;
+        task.DoneItems = 0;
+        foreach (var file in files)
+        {
+            ct.ThrowIfCancellationRequested();
+            var abs = Path.Combine(
+                file.Folder.Volume.RootPath,
+                file.Folder.RelativePath.Replace('/', Path.DirectorySeparatorChar),
+                file.Name);
+            try
+            {
+                if (file.Thumbnail is not null)
+                {
+                    ctx.Thumbnails.Remove(file.Thumbnail);
+                    file.Thumbnail = null;
+                    await ctx.SaveChangesAsync(ct);
+                }
+                await using var s = await storage.OpenReadAsync(abs, ct);
+                var thumb = await _thumbs.GenerateAsync(ctx, file, s, ct);
+                if (thumb is null && file.Folder.Volume.Kind == VolumeKind.Local &&
+                    OperatingSystem.IsWindows())
+                    ShellThumbnailService.ApplyShellThumbnail(file, abs);
+            }
+            catch (Exception) when (!ct.IsCancellationRequested) { }
+            task.DoneItems++;
+            task.Detail = file.Name;
+            if (task.DoneItems % 20 == 0)
+                await ctx.SaveChangesAsync(ct);
+        }
+        await ctx.SaveChangesAsync(ct);
+    }
 }

@@ -101,6 +101,8 @@ public class MainViewModel : ObservableObject
             _ => _catalog.IsOpen && ActiveTab?.FolderId is not null);
         RemoveFromGalleryCommand = new RelayCommand(async _ => await RemoveFromGallery(),
             _ => _catalog.IsOpen && ActiveTab?.GalleryId is not null && SelectedCount > 0);
+        RegenThumbsCommand = new RelayCommand(_ => RegenThumbs(),
+            _ => _catalog.IsOpen && SelectedFiles.Count > 0);
         AdvancedSearchCommand = new RelayCommand(async _ => await AdvancedSearchAsync(),
             _ => _catalog.IsOpen);
         ExportCatalogCommand = new RelayCommand(async _ => await ExportCatalogAsync(),
@@ -212,6 +214,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand SimilarColorCommand { get; }
     public RelayCommand PropertiesCommand { get; }
     public RelayCommand RemoveFromGalleryCommand { get; }
+    public RelayCommand RegenThumbsCommand { get; }
     public RelayCommand AdvancedSearchCommand { get; }
     public RelayCommand ExportCatalogCommand { get; }
     public RelayCommand NewSmartGalleryCommand { get; }
@@ -1189,6 +1192,19 @@ public class MainViewModel : ObservableObject
         Tabs.Add(tab);
         foreach (var f in results) tab.AddFile(f);
         ActiveTab = tab;
+    }
+
+    /// <summary>Enfileira regeneração de thumbnails da seleção.</summary>
+    private void RegenThumbs()
+    {
+        if (_catalog.Options is null || SelectedFiles.Count == 0) return;
+        var ids = SelectedFiles.Select(c => c.Item.Id).ToList();
+        var scan = new ScanService(_catalog.Options);
+        var storage = _catalog.LocalStorage;
+        _queue.Enqueue($"Regerar thumbnails ({ids.Count})",
+            TaskKind.Thumbnails, ids.Count,
+            async (t, ct) => await scan.GenerateForAsync(ids, storage, t, ct));
+        StatusLeft = $"Regeração enfileirada ({ids.Count} arquivos)";
     }
 
     /// <summary>Abre o diálogo de busca avançada e executa (ou salva) a busca.</summary>

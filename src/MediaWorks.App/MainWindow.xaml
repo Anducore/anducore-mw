@@ -367,6 +367,9 @@
                                     <MenuItem Header="Encontrar cores similares"
                                               Command="{Binding PlacementTarget.DataContext.SimilarColorCommand,
                                                   RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <MenuItem Header="Regerar thumbnails"
+                                              Command="{Binding PlacementTarget.DataContext.RegenThumbsCommand,
+                                                  RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <MenuItem Header="Abrir local no Explorer" CommandParameter="{Binding}"
                                               Command="{Binding PlacementTarget.DataContext.OpenInExplorerCommand,
                                                   RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
