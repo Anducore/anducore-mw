@@ -222,7 +222,8 @@ public class ScanService
             .Include(f => f.Thumbnail)
             .Where(f => f.Thumbnail == null &&
                    (f.Kind == FileKind.Image || f.Kind == FileKind.Raw ||
-                    f.Kind == FileKind.Video || f.Kind == FileKind.Document ||
+                    f.Kind == FileKind.Video || f.Kind == FileKind.Audio ||
+                    f.Kind == FileKind.Document ||
                     f.Kind == FileKind.Vector || f.Kind == FileKind.Font ||
                     f.Kind == FileKind.Model3D))
             .OrderBy(f => f.Id)
@@ -244,6 +245,10 @@ public class ScanService
                 if (st is null) { task.DoneItems++; continue; }
                 await using var s = await st.OpenReadAsync(abs, ct);
                 var thumb = await _thumbs.GenerateAsync(ctx, file, s, ct);
+                // FFmpeg (se disponível) cobre vídeo/áudio melhor que o shell
+                if (thumb is null && file.Folder.Volume.Kind == VolumeKind.Local)
+                    thumb = await FfmpegThumbnailService.TryGenerateAsync(
+                        ctx, file, abs, ct);
                 // Fallback: shell do Windows cobre vídeo/PDF/vetores etc.
                 // (o novo Thumbnail vira entidade Added pelo fixup de navegação)
                 if (thumb is null && file.Folder.Volume.Kind == VolumeKind.Local &&
@@ -309,6 +314,9 @@ public class ScanService
                 if (st is null) { task.DoneItems++; continue; }
                 await using var s = await st.OpenReadAsync(abs, ct);
                 var thumb = await _thumbs.GenerateAsync(ctx, file, s, ct);
+                if (thumb is null && file.Folder.Volume.Kind == VolumeKind.Local)
+                    thumb = await FfmpegThumbnailService.TryGenerateAsync(
+                        ctx, file, abs, ct);
                 if (thumb is null && file.Folder.Volume.Kind == VolumeKind.Local &&
                     OperatingSystem.IsWindows())
                     ShellThumbnailService.ApplyShellThumbnail(file, abs);

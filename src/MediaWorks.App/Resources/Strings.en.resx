@@ -452,4 +452,7 @@ Files on disk/server will NOT be deleted.</value></data>
   <data name="K_Permitir_envio_de_relatorios_de_erro_a_Anducore" xml:space="preserve"><value>Allow sending error reports to Anducore (opt-in)</value></data>
   <data name="M_Tolerancia_duplicatas" xml:space="preserve"><value>Max distance between thumbnails (0 = identical, 8 = default, 64 = any):</value></data>
   <data name="M_Comparando_hashes" xml:space="preserve"><value>Comparing perceptual hashes…</value></data>
+  <data name="K_FFMPEG_OPCIONAL" xml:space="preserve"><value>FFmpeg (optional — video/audio thumbs)</value></data>
+  <data name="K_Caminho_do_ffmpeg_exe_vazio_detecta_na_PATH" xml:space="preserve"><value>Path to ffmpeg.exe (empty = detect in PATH)</value></data>
+  <data name="K_Frame_do_video_em_segundo_s" xml:space="preserve"><value>Video frame at second:</value></data>
 </root>

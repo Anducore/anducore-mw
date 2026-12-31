@@ -131,7 +131,7 @@ public class ThumbnailService
         catch { return bytes; } // .svgz sem gzip — tenta como texto mesmo
     }
 
-    private async Task<Thumbnail?> EncodeThumbAsync(
+    internal static async Task<Thumbnail?> EncodeThumbAsync(
         CatalogContext ctx, FileItem file, SKBitmap bitmap)
     {
         var scale = Math.Min(1f, (float)MaxSide / Math.Max(bitmap.Width, bitmap.Height));

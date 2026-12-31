@@ -90,6 +90,10 @@ public partial class App : Application
         }
         Infrastructure.ThemeService.ApplySaved();
         Localization.LocalizationService.ApplySaved();
+        Services.Thumbnails.FfmpegThumbnailService.FfmpegPath =
+            Infrastructure.AppSettings.Get("ffmpegPath");
+        if (int.TryParse(Infrastructure.AppSettings.Get("ffmpegSeek"), out var ffseek))
+            Services.Thumbnails.FfmpegThumbnailService.SeekSeconds = ffseek;
         LoadPlugins();
         _queue = new TaskQueue(workers: 2);
         var catalog = new CatalogService();

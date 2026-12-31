@@ -71,6 +71,26 @@ public partial class OptionsDialog
         CrashBox.IsChecked = AppSettings.Get("crashReporting", false);
         CrashBox.Checked += (_, _) => AppSettings.Set("crashReporting", true);
         CrashBox.Unchecked += (_, _) => AppSettings.Set("crashReporting", false);
+        FfmpegPathBox.Text = AppSettings.Get("ffmpegPath") ?? "";
+        FfmpegSeekBox.Text = AppSettings.Get("ffmpegSeek") ?? "10";
+        FfmpegPathBox.LostFocus += (_, _) =>
+        {
+            var p = FfmpegPathBox.Text.Trim();
+            AppSettings.Set("ffmpegPath", p.Length == 0 ? null : p);
+            Services.Thumbnails.FfmpegThumbnailService.FfmpegPath =
+                p.Length == 0 ? null : p;
+            Services.Thumbnails.FfmpegThumbnailService.ResetCache();
+        };
+        FfmpegSeekBox.LostFocus += (_, _) =>
+        {
+            if (int.TryParse(FfmpegSeekBox.Text, out var s))
+            {
+                s = Math.Clamp(s, 0, 36000);
+                FfmpegSeekBox.Text = s.ToString();
+                AppSettings.Set("ffmpegSeek", s.ToString());
+                Services.Thumbnails.FfmpegThumbnailService.SeekSeconds = s;
+            }
+        };
         for (var i = 1; i <= 15; i++) SlideSecsBox.Items.Add($"{i}s");
         SlideSecsBox.Text =
             $"{(int.TryParse(AppSettings.Get("slideshowSeconds"), out var ss) ? ss : 4)}s";

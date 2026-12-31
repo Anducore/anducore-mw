@@ -308,8 +308,10 @@ aceite ao iniciar cada fase.
       (MetafileThumbnailService) — direto no pipeline de thumbs.
 - [x] **PDF preview** via PDFium (Docnet.Core): primeira página renderizada
       nativamente — não depende de handler de thumbnail instalado no Windows.
-- [ ] Vídeo/áudio via FFmpeg (thumbnail em timestamp configurável + preview);
-      containers/codecs modernos além do alcance do DirectShow.
+- [x] Vídeo/áudio via FFmpeg **opcional** (FfmpegThumbnailService):
+      vídeo → frame JPEG em segundo configurável (Opções, padrão 10s);
+      áudio → waveform PNG. Binário detectado em ffmpegPath/PATH/<app>/ffmpeg;
+      sem FFmpeg cai no shell thumbnail. Preview de vídeo: pendente.
 - [x] **Formatos 3D** (STL binário/ascii, OBJ): thumbnail via renderizador
       por software próprio (isométrico + flat shading, sem engine externa).
       (glTF/GLB/FBX/PLY/3MF: parsing pendente)
@@ -317,7 +319,7 @@ aceite ao iniciar cada fase.
 - [x] Fontes TTF/OTF/TTC: thumbnail = specimen renderizado (AaBb + família).
       (preview de charset, instalar/remover: pendente)
 - [x] ZIP como pasta navegável (duplo-clique abre aba com thumbs extraídos).
-- [ ] Arquitetura de plug-ins de decodificação.
+- [x] Arquitetura de plug-ins de decodificação — API pública v1 (docs/PLUGINS.md).
 
 ### Fase 4 — Busca avançada e duplicatas
 - [x] aHash 64-bit nos thumbnails + busca de duplicatas quase idênticas

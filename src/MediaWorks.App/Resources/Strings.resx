@@ -452,4 +452,7 @@ Os arquivos no disco/servidor NÃO serão apagados.</value></data>
   <data name="K_Permitir_envio_de_relatorios_de_erro_a_Anducore" xml:space="preserve"><value>Permitir envio de relatórios de erro à Anducore (opt-in)</value></data>
   <data name="M_Tolerancia_duplicatas" xml:space="preserve"><value>Distância máxima entre thumbnails (0 = idênticos, 8 = padrão, 64 = qualquer):</value></data>
   <data name="M_Comparando_hashes" xml:space="preserve"><value>Comparando hashes perceptuais…</value></data>
+  <data name="K_FFMPEG_OPCIONAL" xml:space="preserve"><value>FFmpeg (opcional — thumbs de vídeo/áudio)</value></data>
+  <data name="K_Caminho_do_ffmpeg_exe_vazio_detecta_na_PATH" xml:space="preserve"><value>Caminho do ffmpeg.exe (vazio = detecta na PATH)</value></data>
+  <data name="K_Frame_do_video_em_segundo_s" xml:space="preserve"><value>Frame do vídeo no segundo:</value></data>
 </root>

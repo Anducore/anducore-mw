@@ -50,6 +50,16 @@
                       Content="{loc:Loc K_Permitir_envio_de_relatorios_de_erro_a_Anducore}"
                       Foreground="{DynamicResource TextBrush}"/>
             <Separator Margin="0,14"/>
+            <TextBlock Text="{loc:Loc K_FFMPEG_OPCIONAL}" FontWeight="SemiBold"
+                       Margin="0,4,0,0" Foreground="{DynamicResource TextBrush}"/>
+            <TextBox x:Name="FfmpegPathBox" Margin="0,6,0,0"
+                     ToolTip="{loc:Loc K_Caminho_do_ffmpeg_exe_vazio_detecta_na_PATH}"/>
+            <DockPanel Margin="0,6,0,0">
+                <TextBlock Text="{loc:Loc K_Frame_do_video_em_segundo_s}" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextBrush}"/>
+                <TextBox x:Name="FfmpegSeekBox" Width="60" HorizontalAlignment="Right"/>
+            </DockPanel>
+            <Separator Margin="0,14"/>
             <TextBlock Text="{loc:Loc K_Slideshow}" FontWeight="SemiBold" Margin="0,8,0,0"
                        Foreground="{DynamicResource TextBrush}"/>
             <DockPanel Margin="0,8,0,0">
