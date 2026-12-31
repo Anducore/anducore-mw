@@ -11,6 +11,7 @@ using MediaWorks.Services;
 using MediaWorks.Services.Ai;
 using MediaWorks.Services.Ai.Onnx;
 using MediaWorks.Services.Import;
+using MediaWorks.Services.Migration;
 using MediaWorks.Services.Scanning;
 using MediaWorks.Services.Updates;
 using TaskStatus = MediaWorks.Core.Entities.TaskStatus;
@@ -45,6 +46,9 @@ public class MainViewModel : ObservableObject
         ScanFolderCommand = new RelayCommand(_ => ScanFolder(), _ => _catalog.IsOpen);
         ImportThumbsPlusCommand = new RelayCommand(_ => ImportThumbsPlus(), _ => _catalog.IsOpen);
         AiTagCommand = new RelayCommand(_ => EnqueueAiTags(), _ => _catalog.IsOpen);
+        MigrateCatalogCommand = new RelayCommand(
+            _ => MigrateCatalogRequested?.Invoke(this, EventArgs.Empty),
+            _ => _catalog.IsOpen);
         AiEmbedCommand = new RelayCommand(_ => EnqueueAiEmbeddings(), _ => _catalog.IsOpen);
         AiNsfwCommand = new RelayCommand(_ => EnqueueAiNsfw(), _ => _catalog.IsOpen);
         SemanticSearchCommand = new RelayCommand(async _ => await SemanticSearchUiAsync(),
@@ -208,6 +212,7 @@ public class MainViewModel : ObservableObject
     }
 
     public event EventHandler? NewCatalogRequested;
+    public event EventHandler? MigrateCatalogRequested;
     public event EventHandler? ShowTasksRequested;
     public event EventHandler? AboutRequested;
     public event EventHandler? RenameRequested;
@@ -235,6 +240,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand AiEmbedCommand { get; }
     public RelayCommand AiNsfwCommand { get; }
     public RelayCommand SemanticSearchCommand { get; }
+    public RelayCommand MigrateCatalogCommand { get; }
     public RelayCommand NewCatalogCommand { get; }
     public RelayCommand OpenCatalogCommand { get; }
     public RelayCommand ShowTasksCommand { get; }
@@ -1311,6 +1317,25 @@ public class MainViewModel : ObservableObject
                 t.Detail = index;
             });
         StatusLeft = "Galeria web enfileirada para exportação";
+    }
+
+    /// <summary>Enfileira a migração do catálogo aberto para outro provider.</summary>
+    public async Task MigrateCatalogAsync(CatalogProvider provider, string connectionString)
+    {
+        if (_catalog.Options is null) return;
+        var target = new CatalogOptions(provider, connectionString);
+        await CatalogContextFactory.EnsureCreatedAsync(target);
+        var migTask = new CatalogMigrationService()
+            .Enqueue(_queue, _catalog.Options, target);
+        _queue.Enqueue("Concluir migração", TaskKind.Other, 0, async (t, ct) =>
+        {
+            while (migTask.Status is TaskStatus.Queued or TaskStatus.Running)
+                await Task.Delay(1000, ct);
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+                StatusLeft = migTask.Status == TaskStatus.Completed
+                    ? "Migração concluída — abra o novo catálogo por 'Abrir catálogo'"
+                    : $"Migração terminou: {migTask.Status}");
+        });
     }
 
     public async Task CreateCatalogAsync(CatalogProvider provider, string connectionString)

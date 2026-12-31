@@ -53,6 +53,8 @@
                           Command="{Binding RemoteScanCommand}"/>
                 <MenuItem Header="Importar catálogo ThumbsPlus…"
                           Command="{Binding ImportThumbsPlusCommand}"/>
+                <MenuItem Header="Migrar catálogo para outro banco…"
+                          Command="{Binding MigrateCatalogCommand}"/>
                 <Separator/>
                 <MenuItem Header="Exportar galeria web…" Command="{Binding ExportGalleryCommand}"/>
                 <MenuItem Header="Exportar catálogo (JSON)…" Command="{Binding ExportCatalogCommand}"/>

@@ -355,7 +355,12 @@ aceite ao iniciar cada fase.
       thumbs sob demanda, viewer via stream.)
 - [x] **Providers de banco adicionais**: Oracle (`Oracle.EntityFrameworkCore`) e
       MySQL/MariaDB (Pomelo) ligados na fábrica e na UI de novo catálogo.
-      (teste de integração real e migração entre providers: pendente)
+      Testados E2E via WSL: PostgreSQL 18 e MariaDB 11.8 (schema + CRUD).
+      Oracle: aguarda servidor.
+- [x] **Migração entre providers**: `CatalogMigrationService` copia o catálogo
+      inteiro fonte→destino com thumbnails, remapeando IDs (menu Arquivo →
+      "Migrar catálogo para outro banco…"). Validado E2E: LocalDB → PostgreSQL,
+      177.905 arquivos + thumbs em 44s.
 - [x] **Concorrência multi-instância**: heartbeat de sessão por catálogo
       (tabela CatalogSessions + contador na status bar) + rowversion/xmin
       otimista por provider. (resolução de conflitos via UI: pendente)

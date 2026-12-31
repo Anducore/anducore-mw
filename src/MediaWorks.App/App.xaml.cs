@@ -45,6 +45,8 @@ public partial class App : Application
         var window = new MainWindow { DataContext = vm };
         vm.NewCatalogRequested += (_, _) =>
             new NewCatalogDialog(vm) { Owner = window }.ShowDialog();
+        vm.MigrateCatalogRequested += (_, _) =>
+            new NewCatalogDialog(vm, forMigration: true) { Owner = window }.ShowDialog();
         vm.ShowTasksRequested += (_, _) =>
             new TasksWindow(_queue) { Owner = window }.Show();
         vm.AboutRequested += (_, _) =>
