@@ -1146,14 +1146,26 @@ public class MainViewModel : ObservableObject
     private void PrintActiveTab()
     {
         if (ActiveTab is null) return;
+        var optDlg = new Views.PrintOptionsDialog
+        { Owner = Application.Current.MainWindow };
+        if (optDlg.ShowDialog() != true) return;
+        var opt = optDlg.Options;
         var dlg = new System.Windows.Controls.PrintDialog();
         if (dlg.ShowDialog() != true) return;
         var cards = SelectedFiles.Count > 0 ? SelectedFiles : ActiveTab.Files.ToList();
-        var items = cards
-            .Select(c => (c.Item.Name, (byte[]?)c.Item.Thumbnail?.Data))
-            .ToList();
-        var paginator = new Views.ContactSheetPaginator(
-            items, new Size(dlg.PrintableAreaWidth, dlg.PrintableAreaHeight));
+        var items = cards.Select(c =>
+        {
+            string? sub = opt.Caption switch
+            {
+                "name_dims" => $"{c.Item.Width}×{c.Item.Height}",
+                "name_date" => c.Item.ModifiedUtc.ToLocalTime().ToString("dd/MM/yyyy"),
+                _ => null
+            };
+            return (c.Item.Name, sub, (byte[]?)c.Item.Thumbnail?.Data);
+        }).ToList();
+        var paginator = new Views.ContactSheetPaginator(items,
+            new Size(dlg.PrintableAreaWidth, dlg.PrintableAreaHeight), opt,
+            ActiveTab.Title);
         dlg.PrintDocument(paginator, $"MediaWorks — {ActiveTab.Title}");
         StatusLeft = string.Format(Strings.Get("M_Impressao_enviada"), items.Count);
     }

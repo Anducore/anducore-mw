@@ -441,4 +441,12 @@ Os arquivos no disco/servidor NÃO serão apagados.</value></data>
   <data name="M_Nome_busca" xml:space="preserve"><value>Nome para a busca salva:</value></data>
   <data name="K_Pre_visualizar" xml:space="preserve"><value>Pré-visualizar</value></data>
   <data name="M_Selecione_um_arquivo" xml:space="preserve"><value>Selecione um arquivo para pré-visualizar</value></data>
+  <data name="K_Opcoes_de_impressao" xml:space="preserve"><value>Opções de impressão</value></data>
+  <data name="K_Colunas" xml:space="preserve"><value>Colunas</value></data>
+  <data name="K_Legenda" xml:space="preserve"><value>Legenda</value></data>
+  <data name="K_Nome_dimensoes" xml:space="preserve"><value>Nome + dimensões</value></data>
+  <data name="K_Nome_data" xml:space="preserve"><value>Nome + data</value></data>
+  <data name="K_Moldura_fina" xml:space="preserve"><value>Moldura fina</value></data>
+  <data name="K_Cabecalho_titulo_data" xml:space="preserve"><value>Cabeçalho (título + data + contagem)</value></data>
+  <data name="K_Rodape_paginacao" xml:space="preserve"><value>Rodapé (paginação)</value></data>
 </root>

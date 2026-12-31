@@ -1,0 +1,41 @@
+<ui:FluentWindow x:Class="MediaWorks.App.Views.PrintOptionsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MediaWorks.App.Localization"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="{loc:Loc K_Opcoes_de_impressao}" Width="380" Height="380"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica" Background="#FF171717">
+    <StackPanel Margin="20">
+        <TextBlock Text="{loc:Loc K_Colunas}" Foreground="#FFB0B0B0"/>
+        <ComboBox x:Name="ColsBox" Margin="0,4,0,12" SelectedIndex="1">
+            <ComboBoxItem Content="1" Tag="1"/>
+            <ComboBoxItem Content="2" Tag="2"/>
+            <ComboBoxItem Content="3" Tag="3"/>
+            <ComboBoxItem Content="4" Tag="4"/>
+            <ComboBoxItem Content="5" Tag="5"/>
+            <ComboBoxItem Content="6" Tag="6"/>
+        </ComboBox>
+
+        <TextBlock Text="{loc:Loc K_Legenda}" Foreground="#FFB0B0B0"/>
+        <ComboBox x:Name="CaptionBox" Margin="0,4,0,12" SelectedIndex="1">
+            <ComboBoxItem Content="{loc:Loc K_Nenhuma}" Tag="none"/>
+            <ComboBoxItem Content="{loc:Loc K_Nome}" Tag="name"/>
+            <ComboBoxItem Content="{loc:Loc K_Nome_dimensoes}" Tag="name_dims"/>
+            <ComboBoxItem Content="{loc:Loc K_Nome_data}" Tag="name_date"/>
+        </ComboBox>
+
+        <CheckBox x:Name="FrameBox" Content="{loc:Loc K_Moldura_fina}" Margin="0,2,0,8"
+                  Foreground="#FFD0D0D0"/>
+        <CheckBox x:Name="HeaderBox" Content="{loc:Loc K_Cabecalho_titulo_data}" IsChecked="True"
+                  Margin="0,2,0,8" Foreground="#FFD0D0D0"/>
+        <CheckBox x:Name="FooterBox" Content="{loc:Loc K_Rodape_paginacao}" IsChecked="True"
+                  Margin="0,2,0,16" Foreground="#FFD0D0D0"/>
+
+        <DockPanel>
+            <Button Content="{loc:Loc K_Cancelar}" DockPanel.Dock="Right" IsCancel="True" Padding="16,6"/>
+            <Button Content="{loc:Loc K_Imprimir}" DockPanel.Dock="Right" Click="OnOk"
+                    Padding="16,6" Margin="0,0,8,0" IsDefault="True"/>
+        </DockPanel>
+    </StackPanel>
+</ui:FluentWindow>

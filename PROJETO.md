@@ -346,7 +346,9 @@ aceite ao iniciar cada fase.
 ### Fase 6 — Saída
 - [x] Slideshow em tela cheia (F11) com intervalo e ordem aleatória
       configuráveis.
-- [ ] Impressão: layouts N-upp, molduras, legendas, catálogo com header/footer.
+- [x] Impressão: diálogo de opções (1-6 colunas N-up, legendas
+      nenhuma/nome/nome+dims/nome+data, moldura fina, cabeçalho com
+      título+data+contagem, rodapé com paginação).
 - [x] Contact sheets + impressão (PrintDialog, grid N-upp com rodapé).
 - [x] Export de galeria web estática (HTML5 responsivo: index.html +
       thumbs + imagens, com rating/keywords).
