@@ -616,6 +616,52 @@ public class CatalogService
     }
 
     /// <summary>Apaga uma galeria (mantém os arquivos catalogados).</summary>
+    /// <summary>
+    /// Remove uma pasta (e toda a subárvore) do catálogo — não toca no disco.
+    /// A FK self-reference é Restrict, então removemos da mais profunda para a raiz.
+    /// </summary>
+    public async Task DeleteFolderAsync(long folderId, CancellationToken ct = default)
+    {
+        if (Options is null) return;
+        await using var ctx = CreateContext();
+        var folder = await ctx.Folders.FindAsync([folderId], ct);
+        if (folder is null) return;
+        var prefix = folder.RelativePath.Length == 0 ? "" : folder.RelativePath + "/";
+        var all = await ctx.Folders
+            .Where(f => f.VolumeId == folder.VolumeId)
+            .ToListAsync(ct);
+        var doomed = all.Where(f =>
+            f.RelativePath == folder.RelativePath ||
+            (prefix.Length > 0 && f.RelativePath.StartsWith(prefix)) ||
+            (prefix.Length == 0))
+            .OrderByDescending(f => f.RelativePath.Length) // mais profundas primeiro
+            .ToList();
+        var folderIds = doomed.Select(f => f.Id).ToList();
+        ctx.Files.RemoveRange(await ctx.Files
+            .Where(f => folderIds.Contains(f.FolderId)).ToListAsync(ct));
+        ctx.Folders.RemoveRange(doomed);
+        await ctx.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Remove um volume inteiro do catálogo (pastas, arquivos, thumbs).</summary>
+    public async Task DeleteVolumeAsync(long volumeId, CancellationToken ct = default)
+    {
+        if (Options is null) return;
+        await using var ctx = CreateContext();
+        var vol = await ctx.Volumes.FindAsync([volumeId], ct);
+        if (vol is null) return;
+        var folders = await ctx.Folders
+            .Where(f => f.VolumeId == volumeId)
+            .OrderByDescending(f => f.RelativePath.Length)
+            .ToListAsync(ct);
+        var folderIds = folders.Select(f => f.Id).ToList();
+        ctx.Files.RemoveRange(await ctx.Files
+            .Where(f => folderIds.Contains(f.FolderId)).ToListAsync(ct));
+        ctx.Folders.RemoveRange(folders);
+        ctx.Volumes.Remove(vol);
+        await ctx.SaveChangesAsync(ct);
+    }
+
     public async Task DeleteGalleryAsync(long galleryId, CancellationToken ct = default)
     {
         if (Options is null) return;
@@ -787,7 +833,7 @@ public class CatalogService
         CancellationToken ct = default)
     {
         if (Options is null) return null;
-        await using var ctx = CatalogContextFactory.Create(Options);
+        await using var ctx = CreateContext();
         return await ctx.Volumes.FirstOrDefaultAsync(v => v.RootPath == rootPath, ct);
     }
 
@@ -879,7 +925,7 @@ public class CatalogService
     public async Task<List<FileItem>> GetGpsFilesAsync(CancellationToken ct = default)
     {
         if (Options is null) return [];
-        await using var ctx = CatalogContextFactory.Create(Options);
+        await using var ctx = CreateContext();
         return await ctx.Files
             .Include(f => f.Folder).ThenInclude(f => f.Volume)
             .Where(f => f.MetadataJson != null && f.MetadataJson.Contains("GPS Latitude"))

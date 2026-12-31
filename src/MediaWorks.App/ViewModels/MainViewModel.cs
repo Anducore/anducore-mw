@@ -93,6 +93,8 @@ public class MainViewModel : ObservableObject
             _ => SelectedFile is not null && _catalog.IsOpen);
         SimilarColorCommand = new RelayCommand(async _ => await FindSimilarByColor(),
             _ => SelectedFile is not null && _catalog.IsOpen);
+        NavRescanCommand = new RelayCommand(async p => await RescanNodeAsync(p as NavNode));
+        NavRemoveCommand = new RelayCommand(async p => await RemoveNodeAsync(p as NavNode));
         MapCommand = new RelayCommand(async _ => await OpenMapAsync(),
             _ => _catalog.IsOpen);
         OpenInMapCommand = new RelayCommand(_ =>
@@ -236,6 +238,8 @@ public class MainViewModel : ObservableObject
     public RelayCommand AcquireScannerCommand { get; }
     public RelayCommand SimilarCommand { get; }
     public RelayCommand SimilarColorCommand { get; }
+    public RelayCommand NavRescanCommand { get; }
+    public RelayCommand NavRemoveCommand { get; }
     public RelayCommand MapCommand { get; }
     public RelayCommand OpenInMapCommand { get; }
     public RelayCommand SetWallpaperCommand { get; }
@@ -1350,6 +1354,51 @@ public class MainViewModel : ObservableObject
         StatusLeft = Infrastructure.WallpaperService.Set(path)
             ? $"Papel de parede definido: {SelectedFile.Name}"
             : "Não foi possível definir o papel de parede";
+    }
+
+    /// <summary>Re-digitaliza o volume do nó (menu de contexto da árvore).</summary>
+    private async Task RescanNodeAsync(NavNode? node)
+    {
+        if (node is null || !_catalog.IsOpen) return;
+        var volumeId = node.VolumeId
+            ?? (node.FolderId is long fid
+                ? (await _catalog.GetFolderAsync(fid))?.VolumeId
+                : null);
+        if (volumeId is null) return;
+        var vols = await _catalog.GetVolumesAsync();
+        var vol = vols.FirstOrDefault(v => v.Id == volumeId);
+        if (vol is null) return;
+        await EnqueueRescan(vol.RootPath);
+    }
+
+    /// <summary>Remove pasta/volume/galeria do catálogo (com confirmação).</summary>
+    private async Task RemoveNodeAsync(NavNode? node)
+    {
+        if (node is null || !_catalog.IsOpen) return;
+        var (what, action) = node switch
+        {
+            { VolumeId: not null } => ($"o volume \u0022{node.Name}\u0022 e todo o seu conteúdo",
+                (Func<Task>)(async () =>
+                    await _catalog.DeleteVolumeAsync(node.VolumeId!.Value))),
+            { FolderId: not null } => ($"a pasta \u0022{node.Name}\u0022 e suas subpastas",
+                (Func<Task>)(async () =>
+                    await _catalog.DeleteFolderAsync(node.FolderId!.Value))),
+            { GalleryId: not null } => ($"a galeria \u0022{node.Name}\u0022",
+                (Func<Task>)(async () =>
+                    await _catalog.DeleteGalleryAsync(node.GalleryId!.Value))),
+            _ => ("", (Func<Task>)(() => Task.CompletedTask))
+        };
+        if (what.Length == 0) return;
+        var r = System.Windows.MessageBox.Show(
+            "Remover " + what + " do catálogo?\n\n" +
+            "Os arquivos no disco/servidor NÃO serão apagados.",
+            "Remover do catálogo", System.Windows.MessageBoxButton.YesNo,
+            System.Windows.MessageBoxImage.Warning);
+        if (r != System.Windows.MessageBoxResult.Yes) return;
+        await action();
+        await LoadNavAsync();
+        await RefreshActiveTab();
+        StatusLeft = "Removido do catálogo";
     }
 
     /// <summary>Abre o mapa interativo (WebView2+Leaflet) com todos os arquivos com GPS.</summary>

@@ -239,6 +239,26 @@
                                 <TextBlock Text="{Binding Name}"/>
                                 <TextBlock Text="{Binding Count, StringFormat=' {0}'}"
                                            Foreground="{DynamicResource MutedBrush}" FontSize="11"/>
+                                <StackPanel.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Atualizar volume (re-digitalizar)"
+                                                  Visibility="{Binding VolumeId, Converter={StaticResource NullVis}}"
+                                                  Command="{Binding DataContext.NavRescanCommand, RelativeSource={RelativeSource AncestorType=TreeView}}"
+                                                  CommandParameter="{Binding}"/>
+                                        <MenuItem Header="Remover pasta do catálogo…"
+                                                  Visibility="{Binding FolderId, Converter={StaticResource NullVis}}"
+                                                  Command="{Binding DataContext.NavRemoveCommand, RelativeSource={RelativeSource AncestorType=TreeView}}"
+                                                  CommandParameter="{Binding}"/>
+                                        <MenuItem Header="Remover volume do catálogo…"
+                                                  Visibility="{Binding VolumeId, Converter={StaticResource NullVis}}"
+                                                  Command="{Binding DataContext.NavRemoveCommand, RelativeSource={RelativeSource AncestorType=TreeView}}"
+                                                  CommandParameter="{Binding}"/>
+                                        <MenuItem Header="Excluir galeria…"
+                                                  Visibility="{Binding GalleryId, Converter={StaticResource NullVis}}"
+                                                  Command="{Binding DataContext.NavRemoveCommand, RelativeSource={RelativeSource AncestorType=TreeView}}"
+                                                  CommandParameter="{Binding}"/>
+                                    </ContextMenu>
+                                </StackPanel.ContextMenu>
                             </StackPanel>
                         </HierarchicalDataTemplate>
                     </TreeView.Resources>
