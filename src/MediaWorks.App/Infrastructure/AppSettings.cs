@@ -10,8 +10,7 @@ namespace MediaWorks.App.Infrastructure;
 public static class AppSettings
 {
     private static readonly string Path_ = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MediaWorks", "appsettings.json");
+        MediaWorks.Core.AppPaths.DataDir, "appsettings.json");
 
     private static readonly object _lock = new();
     private static Dictionary<string, JsonElement>? _cache;

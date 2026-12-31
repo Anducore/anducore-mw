@@ -40,6 +40,8 @@ jobs:
       - name: Zip artifacts (portable, sem instalador)
         run: |
           $tag = "$env:GITHUB_REF_NAME"
+          # modo portátil: marcador faz o app gravar dados em <exe>\Data
+          New-Item -ItemType File -Path artifacts/app/MediaWorks.portable -Force | Out-Null
           Compress-Archive -Path artifacts/app/* `
             -DestinationPath "artifacts/MediaWorks-$tag-win-x64.zip"
 

@@ -15,8 +15,7 @@ namespace MediaWorks.Services;
 public class CatalogService
 {
     private static readonly string SettingsPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MediaWorks", "settings.json");
+        MediaWorks.Core.AppPaths.DataDir, "settings.json");
 
     public CatalogOptions? Options { get; private set; }
 
