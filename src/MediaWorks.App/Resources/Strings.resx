@@ -449,4 +449,5 @@ Os arquivos no disco/servidor NÃO serão apagados.</value></data>
   <data name="K_Moldura_fina" xml:space="preserve"><value>Moldura fina</value></data>
   <data name="K_Cabecalho_titulo_data" xml:space="preserve"><value>Cabeçalho (título + data + contagem)</value></data>
   <data name="K_Rodape_paginacao" xml:space="preserve"><value>Rodapé (paginação)</value></data>
+  <data name="K_Permitir_envio_de_relatorios_de_erro_a_Anducore" xml:space="preserve"><value>Permitir envio de relatórios de erro à Anducore (opt-in)</value></data>
 </root>

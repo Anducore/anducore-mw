@@ -25,7 +25,41 @@ public partial class App : Application
     {
         Velopack.VelopackApp.Build().Run();
         var app = new App();
+        app.DispatcherUnhandledException += (_, e)
+            => WriteCrashLog(e.Exception, "dispatcher");
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            if (e.ExceptionObject is Exception ex)
+                WriteCrashLog(ex, "appdomain");
+        };
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+        {
+            WriteCrashLog(e.Exception, "task");
+            e.SetObserved();
+        };
         app.Run();
+    }
+
+    /// <summary>
+    /// Crash log local sempre ativo (diagnóstico). O envio à Anducore é opt-in
+    /// (setting "crashReporting") e só ocorre quando houver endpoint público.
+    /// </summary>
+    private static void WriteCrashLog(Exception ex, string source)
+    {
+        try
+        {
+            var dir = System.IO.Path.Combine(
+                MediaWorks.Core.AppPaths.DataDir, "logs");
+            System.IO.Directory.CreateDirectory(dir);
+            var ver = System.Reflection.Assembly.GetExecutingAssembly()
+                .GetName().Version?.ToString() ?? "?";
+            System.IO.File.WriteAllText(
+                System.IO.Path.Combine(dir,
+                    $"crash-{DateTime.Now:yyyyMMdd-HHmmss}.log"),
+                $"MediaWorks {ver} | {Environment.OSVersion} | {source}\n" +
+                $"{DateTime.Now:u}\n\n{ex}");
+        }
+        catch { /* última linha de defesa — nunca relançar */ }
     }
 
     /// <summary>Carrega plugins de &lt;DataDir&gt;/plugins; erros vão para logs/plugins.log.</summary>

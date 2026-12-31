@@ -46,6 +46,9 @@
             <CheckBox x:Name="XmpBox" Margin="0,6,0,0"
                       Content="{loc:Loc K_Escrever_sidecars_xmp_ao_editar_rating_keywords}"
                       Foreground="{DynamicResource TextBrush}"/>
+            <CheckBox x:Name="CrashBox" Margin="0,6,0,0"
+                      Content="{loc:Loc K_Permitir_envio_de_relatorios_de_erro_a_Anducore}"
+                      Foreground="{DynamicResource TextBrush}"/>
             <Separator Margin="0,14"/>
             <TextBlock Text="{loc:Loc K_Slideshow}" FontWeight="SemiBold" Margin="0,8,0,0"
                        Foreground="{DynamicResource TextBrush}"/>

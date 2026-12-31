@@ -68,6 +68,9 @@ public partial class OptionsDialog
         }
         XmpBox.Checked += (_, _) => AppSettings.Set("writeXmpSidecars", true);
         XmpBox.Unchecked += (_, _) => AppSettings.Set("writeXmpSidecars", false);
+        CrashBox.IsChecked = AppSettings.Get("crashReporting", false);
+        CrashBox.Checked += (_, _) => AppSettings.Set("crashReporting", true);
+        CrashBox.Unchecked += (_, _) => AppSettings.Set("crashReporting", false);
         for (var i = 1; i <= 15; i++) SlideSecsBox.Items.Add($"{i}s");
         SlideSecsBox.Text =
             $"{(int.TryParse(AppSettings.Get("slideshowSeconds"), out var ss) ? ss : 4)}s";

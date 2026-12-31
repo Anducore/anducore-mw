@@ -449,4 +449,5 @@ Files on disk/server will NOT be deleted.</value></data>
   <data name="K_Moldura_fina" xml:space="preserve"><value>Thin frame</value></data>
   <data name="K_Cabecalho_titulo_data" xml:space="preserve"><value>Header (title + date + count)</value></data>
   <data name="K_Rodape_paginacao" xml:space="preserve"><value>Footer (pagination)</value></data>
+  <data name="K_Permitir_envio_de_relatorios_de_erro_a_Anducore" xml:space="preserve"><value>Allow sending error reports to Anducore (opt-in)</value></data>
 </root>

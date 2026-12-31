@@ -399,7 +399,10 @@ aceite ao iniciar cada fase.
 - [x] Modo portátil (zip com marcador `MediaWorks.portable` → dados em <exe>\Data;
       também MEDIAWORKS_PORTABLE=1) + auto-update Velopack. _(MSIX pendente)_
 - [ ] Performance: alvo de 1M+ itens por catálogo; grid fluido em coleções grandes.
-- [ ] Telemetria opt-in de crash; documentação de usuário; site do produto.
+- [~] Telemetria opt-in de crash; documentação de usuário; site do produto.
+      Feito: handler global (dispatcher/appdomain/task) grava logs/crash-*.log
+      + toggle opt-in "crashReporting" em Opções (envio aguarda endpoint
+      público). Pendente: docs de usuário e site.
 
 ### Fase 10 — Extras (pós-1.0)
 - [x] **Provedores de IA (opt-in, desligados por padrão)**: `OnnxAiProvider`
