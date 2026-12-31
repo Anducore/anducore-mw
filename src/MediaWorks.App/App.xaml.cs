@@ -47,6 +47,12 @@ public partial class App : Application
             new NewCatalogDialog(vm) { Owner = window }.ShowDialog();
         vm.MigrateCatalogRequested += (_, _) =>
             new NewCatalogDialog(vm, forMigration: true) { Owner = window }.ShowDialog();
+        vm.BatchRequested += (_, _) =>
+        {
+            var dlg = new Views.BatchDialog { Owner = window };
+            if (dlg.ShowDialog() == true && dlg.Result is { } steps)
+                vm.EnqueueBatch(steps);
+        };
         vm.ShowTasksRequested += (_, _) =>
             new TasksWindow(_queue) { Owner = window }.Show();
         vm.AboutRequested += (_, _) =>

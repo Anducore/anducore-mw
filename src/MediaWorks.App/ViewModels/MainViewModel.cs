@@ -49,6 +49,9 @@ public class MainViewModel : ObservableObject
         MigrateCatalogCommand = new RelayCommand(
             _ => MigrateCatalogRequested?.Invoke(this, EventArgs.Empty),
             _ => _catalog.IsOpen);
+        BatchCommand = new RelayCommand(
+            _ => BatchRequested?.Invoke(this, EventArgs.Empty),
+            _ => _catalog.IsOpen);
         AiEmbedCommand = new RelayCommand(_ => EnqueueAiEmbeddings(), _ => _catalog.IsOpen);
         AiNsfwCommand = new RelayCommand(_ => EnqueueAiNsfw(), _ => _catalog.IsOpen);
         AiFacesCommand = new RelayCommand(_ => EnqueueAiFaces(), _ => _catalog.IsOpen);
@@ -214,6 +217,7 @@ public class MainViewModel : ObservableObject
 
     public event EventHandler? NewCatalogRequested;
     public event EventHandler? MigrateCatalogRequested;
+    public event EventHandler? BatchRequested;
     public event EventHandler? ShowTasksRequested;
     public event EventHandler? AboutRequested;
     public event EventHandler? RenameRequested;
@@ -243,6 +247,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand AiFacesCommand { get; }
     public RelayCommand SemanticSearchCommand { get; }
     public RelayCommand MigrateCatalogCommand { get; }
+    public RelayCommand BatchCommand { get; }
     public RelayCommand NewCatalogCommand { get; }
     public RelayCommand OpenCatalogCommand { get; }
     public RelayCommand ShowTasksCommand { get; }
@@ -1890,6 +1895,47 @@ public class MainViewModel : ObservableObject
                 await Application.Current.Dispatcher.InvokeAsync(
                     async () => await RefreshActiveTab());
             });
+    }
+
+    /// <summary>Roda um batch set (passos composáveis) sobre a seleção em tarefa de fundo.</summary>
+    public void EnqueueBatch(List<Services.Editing.BatchStep> steps)
+    {
+        if (_catalog.Options is null || steps.Count == 0) return;
+        var cards = SelectedFiles.ToList();
+        _queue.Enqueue($"Batch ({steps.Count} passos) — {cards.Count} arquivo(s)",
+            TaskKind.Batch, cards.Count, async (t, ct) =>
+            {
+                await using var ctx = CatalogContextFactory.Create(_catalog.Options);
+                var engine = new Services.Editing.BatchEngine(_catalog);
+                // agrupa por volume: storage por grupo + índice de rename sequencial
+                var groups = cards.GroupBy(c => c.Item.Folder?.Volume?.Id ?? 0);
+                foreach (var g in groups)
+                {
+                    var vol = g.First().Item.Folder?.Volume;
+                    var st = vol is not null
+                        ? await _catalog.StorageForAsync(vol) ?? _catalog.LocalStorage
+                        : _catalog.LocalStorage;
+                    if (!st.CanWrite) continue;
+                    await engine.RunAsync(ctx, st,
+                        g.Select(c => c.Item).ToList(), steps,
+                        name => LoadBatchSet(name), t, ct);
+                }
+                await Application.Current.Dispatcher.InvokeAsync(RefreshActiveTab);
+            });
+    }
+
+    /// <summary>Resolve set salvo em settings (passo "set" — set chamando set).</summary>
+    private static List<Services.Editing.BatchStep>? LoadBatchSet(string name)
+    {
+        var json = Infrastructure.AppSettings.Get("batchSets");
+        if (json is null) return null;
+        try
+        {
+            return System.Text.Json.JsonSerializer
+                .Deserialize<List<Services.Editing.BatchSet>>(json)
+                ?.FirstOrDefault(x => x.Name == name)?.Steps;
+        }
+        catch { return null; }
     }
 
     /// <summary>Aplica marca d'água de texto na seleção em tarefa de fundo.</summary>

@@ -95,6 +95,10 @@ public class CatalogService
         => _dbOptions is not null ? new CatalogContext(_dbOptions)
            : CatalogContextFactory.Create(Options!);
 
+    /// <summary>Cria FileOpsService compartilhando o seam de teste (se houver).</summary>
+    public FileOpsService CreateFileOps()
+        => new(Options!, _dbOptions);
+
     private static CatalogOptions? LoadLastCatalog()
     {
         try

@@ -8,8 +8,18 @@ namespace MediaWorks.Services;
 public class FileOpsService
 {
     private readonly CatalogOptions _options;
+    private readonly DbContextOptions<CatalogContext>? _dbOptions;
 
-    public FileOpsService(CatalogOptions options) => _options = options;
+    public FileOpsService(CatalogOptions options,
+        DbContextOptions<CatalogContext>? dbOptions = null)
+    {
+        _options = options;
+        _dbOptions = dbOptions;
+    }
+
+    private CatalogContext CreateContext()
+        => _dbOptions is not null ? new CatalogContext(_dbOptions)
+           : CatalogContextFactory.Create(_options);
 
     public static string AbsolutePath(Core.Entities.FileItem f) =>
         Path.Combine(
@@ -23,7 +33,7 @@ public class FileOpsService
     {
         if (!storage.CanWrite)
             throw new NotSupportedException("Provider não suporta escrita.");
-        await using var ctx = CatalogContextFactory.Create(_options);
+        await using var ctx = CreateContext();
         var file = await ctx.Files
             .Include(f => f.Folder).ThenInclude(f => f.Volume)
             .FirstAsync(f => f.Id == fileId, ct);
@@ -46,7 +56,7 @@ public class FileOpsService
     {
         if (!storage.CanWrite)
             throw new NotSupportedException("Provider não suporta escrita.");
-        await using var ctx = CatalogContextFactory.Create(_options);
+        await using var ctx = CreateContext();
         var files = await ctx.Files
             .Include(f => f.Folder).ThenInclude(f => f.Volume)
             .Where(f => fileIds.Contains(f.Id))
@@ -91,7 +101,7 @@ public class FileOpsService
     {
         if (!storage.CanWrite)
             throw new NotSupportedException("Provider não suporta escrita.");
-        await using var ctx = CatalogContextFactory.Create(_options);
+        await using var ctx = CreateContext();
         var files = await ctx.Files
             .Include(f => f.Folder).ThenInclude(f => f.Volume)
             .Where(f => fileIds.Contains(f.Id))

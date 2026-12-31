@@ -115,6 +115,7 @@
                 <Separator/>
                 <MenuItem Header="Renomear em lote…" Command="{Binding BatchRenameCommand}"
                           InputGestureText="Ctrl+R"/>
+                <MenuItem Header="Executar batch…" Command="{Binding BatchCommand}"/>
             </MenuItem>
             <MenuItem Header="_Organizar">
                 <MenuItem Header="Keywords…" Command="{Binding KeywordsCommand}"/>

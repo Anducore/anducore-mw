@@ -335,9 +335,11 @@ aceite ao iniciar cada fase.
       brilho/contraste ±, nitidez, desfoque.
       _(rotate 90/180/270, convert JPEG/PNG/WebP/BMP e resize com proporção_
       _já funcionam em lote via fila de tarefas; JPEG lossless pendente)_
-- [ ] **Batch engine**: passos composáveis, sets nomeados, set chamando set,
-      renomeação com padrões/sequência, carimbo de texto/metadados (watermark),
-      preview em imagem de exemplo, log de resultado.
+- [x] **Batch engine**: passos composáveis (rotate/filter/watermark/crop/convert/
+      resize/rename/rating/flag/label/keyword), sets nomeados persistidos em
+      settings, set chamando set (recursão ≤8), renomeação com `*`/`#`,
+      agrupamento por volume (índice sequencial correto) — `BatchEngine` +
+      `BatchDialog`. _(preview em imagem de exemplo e log detalhado pendentes)_
 - [x] Conversão de formato, rotação, redimensionar, renomear em lote
       (padrão `*`/`#` estilo ThumbsPlus) — via fila de tarefas.
 

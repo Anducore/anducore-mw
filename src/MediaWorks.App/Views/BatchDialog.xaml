@@ -1,0 +1,67 @@
+<ui:FluentWindow x:Class="MediaWorks.App.Views.BatchDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="Batch" Width="560" Height="480"
+        WindowStartupLocation="CenterOwner"
+        ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica" Background="#FF171717">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- sets salvos -->
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+            <TextBlock Text="Set:" VerticalAlignment="Center" Foreground="#FFB0B0B0"/>
+            <ComboBox x:Name="SetBox" Width="200" Margin="8,0,8,0" DisplayMemberPath="Name"
+                      SelectionChanged="OnSetChanged"/>
+            <Button Content="Salvar como…" Click="OnSaveSet" Padding="10,4"/>
+            <Button Content="Excluir set" Click="OnDeleteSet" Margin="6,0,0,0" Padding="10,4"/>
+        </StackPanel>
+
+        <!-- novo passo -->
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+            <ComboBox x:Name="OpBox" Width="130" SelectedIndex="0">
+                <ComboBoxItem Content="rotate" Tag="rotate"/>
+                <ComboBoxItem Content="filter" Tag="filter"/>
+                <ComboBoxItem Content="watermark" Tag="watermark"/>
+                <ComboBoxItem Content="resize" Tag="resize"/>
+                <ComboBoxItem Content="convert" Tag="convert"/>
+                <ComboBoxItem Content="rename" Tag="rename"/>
+                <ComboBoxItem Content="rating" Tag="rating"/>
+                <ComboBoxItem Content="flag" Tag="flag"/>
+                <ComboBoxItem Content="label" Tag="label"/>
+                <ComboBoxItem Content="keyword" Tag="keyword"/>
+                <ComboBoxItem Content="crop" Tag="crop"/>
+                <ComboBoxItem Content="chamar set" Tag="set"/>
+            </ComboBox>
+            <TextBox x:Name="ArgA" Width="140" Margin="8,0,0,0"
+                     ToolTip="Arg 1 (graus/filtro/texto/largura/ext/padrão/valor)"/>
+            <TextBox x:Name="ArgB" Width="100" Margin="6,0,0,0"
+                     ToolTip="Arg 2 (opacidade/altura/qualidade)"/>
+            <Button Content="+ Adicionar" Click="OnAddStep" Margin="8,0,0,0" Padding="10,4"/>
+        </StackPanel>
+
+        <!-- lista de passos -->
+        <ListBox x:Name="StepsBox" Grid.Row="2" Background="#FF1E1E1E"/>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,8">
+            <Button Content="↑" Width="34" Click="OnMoveUp" ToolTip="Mover para cima"/>
+            <Button Content="↓" Width="34" Margin="6,0,0,0" Click="OnMoveDown" ToolTip="Mover para baixo"/>
+            <Button Content="Remover" Click="OnRemoveStep" Margin="6,0,0,0" Padding="10,4"/>
+            <TextBlock x:Name="Hint" Margin="14,0,0,0" VerticalAlignment="Center"
+                       Foreground="#FF808080" FontSize="11"
+                       Text="ex.: rotate 90 · filter sepia · convert webp 85 · resize 800 600"/>
+        </StackPanel>
+
+        <DockPanel Grid.Row="4">
+            <Button Content="Cancelar" DockPanel.Dock="Right" IsCancel="True" Padding="16,6"/>
+            <Button x:Name="RunBtn" Content="Executar" DockPanel.Dock="Right"
+                    Click="OnRun" Padding="16,6" Margin="0,0,8,0" IsDefault="True"/>
+        </DockPanel>
+    </Grid>
+</ui:FluentWindow>
