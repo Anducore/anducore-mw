@@ -55,6 +55,8 @@ public class MainViewModel : ObservableObject
         MoveFilesCommand = new RelayCommand(async _ => await TransferSelectedAsync(move: true),
             _ => SelectedCount > 0 && _catalog.IsOpen);
         SetRatingCommand = new RelayCommand(async p => await SetRatingAsync(p));
+        SearchCommand = new RelayCommand(async _ => await SearchAsync(),
+            _ => _catalog.IsOpen && !string.IsNullOrWhiteSpace(SearchText));
         KeywordsCommand = new RelayCommand(_ => KeywordsRequested?.Invoke(this, EventArgs.Empty),
             _ => SelectedCount > 0 && _catalog.IsOpen);
         AnnotationCommand = new RelayCommand(_ => AnnotationRequested?.Invoke(this, EventArgs.Empty),
@@ -91,6 +93,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand CopyFilesCommand { get; }
     public RelayCommand MoveFilesCommand { get; }
     public RelayCommand SetRatingCommand { get; }
+    public RelayCommand SearchCommand { get; }
     public RelayCommand KeywordsCommand { get; }
     public RelayCommand AnnotationCommand { get; }
 
@@ -350,6 +353,29 @@ public class MainViewModel : ObservableObject
             foreach (var c in SelectedFiles.ToList())
                 ActiveTab.Files.Remove(c);
         UpdateStatus();
+    }
+
+    /// <summary>Texto da busca global (toolbar).</summary>
+    public string? SearchText
+    {
+        get => _searchText;
+        set
+        {
+            if (Set(ref _searchText, value)) SearchCommand.RaiseCanExecuteChanged();
+        }
+    }
+    private string? _searchText;
+
+    /// <summary>Busca global por nome/keyword/anotação — abre aba de resultados.</summary>
+    public async Task SearchAsync()
+    {
+        var term = SearchText?.Trim();
+        if (string.IsNullOrEmpty(term)) return;
+        var results = await _catalog.SearchFilesAsync(term);
+        var tab = new TabViewModel { Title = $"Busca: {term}" };
+        Tabs.Add(tab);
+        foreach (var f in results) tab.Files.Add(new FileCard { Item = f });
+        ActiveTab = tab;
     }
 
     /// <summary>Define rating (0–5) nos arquivos selecionados.</summary>

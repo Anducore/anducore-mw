@@ -287,7 +287,8 @@ aceite ao iniciar cada fase.
 - [x] Ratings 0–5 (menu Organizar + contexto do card, persistidos no catálogo)
       — color labels, flags e XMP/IPTC pendentes.
 - [ ] Galleries (coleções) com reordenação.
-- [ ] Busca: nome, keywords, anotações, campos, datas — queries booleanas; found lists.
+- [ ] Busca: nome, keywords, anotações (caixa global na toolbar abre aba de
+      resultados) — campos, datas e queries booleanas/found lists pendentes.
 
 ### Fase 3 — Formatos avançados
 - [ ] RAW (LibRaw), PSD, JPEG2000, AVIF, HEIC, JXL, ICO, TIFF multipage.

@@ -78,6 +78,22 @@ public class CatalogServiceOrgTests
     }
 
     [Fact]
+    public async Task BuscaEncontraPorNomeKeywordEAnotacao()
+    {
+        var (svc, options) = NewService();
+        var id1 = await SeedFileAsync(options, "praia.jpg");
+        var id2 = await SeedFileAsync(options, "montanha.png");
+        await svc.AddKeywordsAsync([id2], ["viagem"]);
+        await svc.SetAnnotationAsync(id2, "foto do pôr do sol");
+
+        Assert.Single(await svc.SearchFilesAsync("praia"));
+        Assert.Single(await svc.SearchFilesAsync("viagem"));
+        Assert.Single(await svc.SearchFilesAsync("pôr"));
+        Assert.Empty(await svc.SearchFilesAsync("inexistente"));
+        Assert.Empty(await svc.SearchFilesAsync("   "));
+    }
+
+    [Fact]
     public async Task OperacoesSemCatalogoNaoFalham()
     {
         var svc = new CatalogService(new DbContextOptionsBuilder<CatalogContext>()

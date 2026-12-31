@@ -200,6 +200,24 @@ public class CatalogService
         await ctx.SaveChangesAsync(ct);
     }
 
+    /// <summary>Busca global: nome/extensão do arquivo, keywords e anotações.</summary>
+    public async Task<List<FileItem>> SearchFilesAsync(string term, CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        term = term.Trim();
+        if (term.Length == 0) return [];
+        await using var ctx = CreateContext();
+        var files = await ctx.Files
+            .Include(f => f.Folder).ThenInclude(f => f.Volume)
+            .Where(f => f.Name.Contains(term)
+                || f.FileKeywords.Any(fk => fk.Keyword.Name.Contains(term))
+                || ctx.Annotations.Any(a => a.FileItemId == f.Id && a.Text.Contains(term)))
+            .OrderBy(f => f.Name)
+            .Take(2000)
+            .ToListAsync(ct);
+        return files;
+    }
+
     public async Task<List<FileItem>> GetFilesAsync(long folderId, CancellationToken ct = default)
     {
         if (Options is null) return [];
