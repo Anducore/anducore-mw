@@ -22,25 +22,67 @@ public partial class ViewerWindow
         Load();
     }
 
+    private bool _fit = true;
+
     private void Load()
     {
         var card = _items[_index];
         var path = FileOpsService.AbsolutePath(card.Item);
+        Img.Source = null;
         if (File.Exists(path))
         {
-            var bmp = new BitmapImage();
-            bmp.BeginInit();
-            bmp.CacheOption = BitmapCacheOption.OnLoad;
-            bmp.UriSource = new Uri(path);
-            bmp.EndInit();
-            Img.Source = bmp;
+            try
+            {
+                var bmp = new BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = BitmapCacheOption.OnLoad;
+                bmp.UriSource = new Uri(path);
+                bmp.EndInit();
+                Img.Source = bmp;
+            }
+            catch
+            {
+                // formato sem codec WIC (AVIF/HEIC/RAW…) — usa o thumb do catálogo
+                Img.Source = ThumbAsImage(card);
+            }
         }
         else
         {
-            Img.Source = null;
+            Img.Source = ThumbAsImage(card);
         }
-        InfoText.Text = $"{card.Name} · {_index + 1}/{_items.Count}";
+        InfoText.Text = Img.Source is null
+            ? $"{card.Name} · {_index + 1}/{_items.Count} · sem prévia"
+            : $"{card.Name} · {_index + 1}/{_items.Count}";
         Title = $"MediaWorks — {card.Name}";
+        Dispatcher.InvokeAsync(ApplyFit, System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    private static BitmapSource? ThumbAsImage(FileCard card)
+    {
+        var data = card.Item.Thumbnail?.Data;
+        if (data is not { Length: > 0 }) return null;
+        try
+        {
+            return BitmapFrame.Create(new MemoryStream(data),
+                BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+        }
+        catch { return null; }
+    }
+
+    /// <summary>Ajusta a imagem à janela (se "fit" estiver ativo).</summary>
+    private void ApplyFit()
+    {
+        if (!_fit || Img.Source is not BitmapSource src) return;
+        var vw = Scroller.ViewportWidth;
+        var vh = Scroller.ViewportHeight;
+        if (vw <= 0 || vh <= 0 || src.PixelWidth <= 0) return;
+        SetZoom(Math.Min(vw / src.PixelWidth, vh / src.PixelHeight));
+    }
+
+    private void OnFitClick(object s, RoutedEventArgs e)
+    {
+        _fit = true;
+        ApplyFit();
     }
 
     private void SetZoom(double z)
@@ -51,9 +93,9 @@ public partial class ViewerWindow
 
     private void OnPrev(object s, RoutedEventArgs e) { if (_index > 0) { _index--; Load(); } }
     private void OnNext(object s, RoutedEventArgs e) { if (_index < _items.Count - 1) { _index++; Load(); } }
-    private void OnZoomIn(object s, RoutedEventArgs e) => SetZoom(_zoom * 1.25);
-    private void OnZoomOut(object s, RoutedEventArgs e) => SetZoom(_zoom / 1.25);
-    private void OnZoomReset(object s, RoutedEventArgs e) => SetZoom(1);
+    private void OnZoomIn(object s, RoutedEventArgs e) { _fit = false; SetZoom(_zoom * 1.25); }
+    private void OnZoomOut(object s, RoutedEventArgs e) { _fit = false; SetZoom(_zoom / 1.25); }
+    private void OnZoomReset(object s, RoutedEventArgs e) { _fit = false; SetZoom(1); }
 
     private void OnKey(object s, KeyEventArgs e)
     {
@@ -71,6 +113,7 @@ public partial class ViewerWindow
 
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
+        _fit = false;
         SetZoom(_zoom * (e.Delta > 0 ? 1.15 : 1 / 1.15));
         base.OnMouseWheel(e);
     }

@@ -542,6 +542,21 @@ public class CatalogService
         await ctx.SaveChangesAsync(ct);
     }
 
+    /// <summary>Arquivos completos por ids (folder/volume, keywords, anotação).</summary>
+    public async Task<List<FileItem>> GetFileEntitiesAsync(IEnumerable<long> ids,
+        CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        var list = ids.ToList();
+        await using var ctx = CreateContext();
+        return await ctx.Files
+            .Include(f => f.Folder).ThenInclude(f => f.Volume)
+            .Include(f => f.FileKeywords).ThenInclude(fk => fk.Keyword)
+            .Include(f => f.Annotation)
+            .Where(f => list.Contains(f.Id))
+            .ToListAsync(ct);
+    }
+
     /// <summary>Apaga thumbnails de arquivos (para regeneração).</summary>
     public async Task DeleteThumbnailsAsync(IEnumerable<long> fileIds,
         CancellationToken ct = default)

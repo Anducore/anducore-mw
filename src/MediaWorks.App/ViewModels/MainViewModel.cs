@@ -886,20 +886,44 @@ public class MainViewModel : ObservableObject
         await LoadSelectedFieldValuesAsync();
     }
 
+    /// <summary>Se o usuário ativou, escreve sidecars .xmp dos arquivos afetados.</summary>
+    private void MaybeWriteSidecars(IEnumerable<long> ids)
+    {
+        if (!Infrastructure.AppSettings.Get("writeXmpSidecars", false)) return;
+        var list = ids.ToList();
+        if (list.Count == 0) return;
+        var storage = _catalog.LocalStorage;
+        _queue.Enqueue($"Sidecars XMP ({list.Count})", TaskKind.Other, list.Count,
+            async (t, ct) =>
+            {
+                var files = await _catalog.GetFileEntitiesAsync(list, ct);
+                foreach (var f in files)
+                {
+                    await XmpSidecarService.WriteAsync(storage, f, f.Annotation?.Text, ct);
+                    t.DoneItems++;
+                    t.Detail = f.Name;
+                }
+            });
+    }
+
     /// <summary>Define rating (0–5) nos arquivos selecionados.</summary>
     public async Task SetRatingAsync(object? param)
     {
         if (!byte.TryParse(param?.ToString(), out var rating) || SelectedFiles.Count == 0)
             return;
-        await _catalog.SetRatingAsync(SelectedFiles.Select(c => c.Item.Id), rating);
+        var ids = SelectedFiles.Select(c => c.Item.Id).ToList();
+        await _catalog.SetRatingAsync(ids, rating);
         RefreshCards(c => c.Item.Rating = rating);
+        MaybeWriteSidecars(ids);
     }
 
     /// <summary>Atribui keywords (separadas por vírgula) à seleção.</summary>
     public async Task AddKeywordsAsync(string csv)
     {
         var names = csv.Split(',', ';').Select(s => s.Trim()).Where(s => s.Length > 0);
-        await _catalog.AddKeywordsAsync(SelectedFiles.Select(c => c.Item.Id), names);
+        var ids = SelectedFiles.Select(c => c.Item.Id).ToList();
+        await _catalog.AddKeywordsAsync(ids, names);
+        MaybeWriteSidecars(ids);
     }
 
     /// <summary>Salva anotação do arquivo selecionado.</summary>
@@ -907,6 +931,7 @@ public class MainViewModel : ObservableObject
     {
         if (SelectedFile is null) return;
         await _catalog.SetAnnotationAsync(SelectedFile.Item.Id, text);
+        MaybeWriteSidecars([SelectedFile.Item.Id]);
     }
 
     public async Task<string> GetAnnotationAsync()
@@ -918,8 +943,10 @@ public class MainViewModel : ObservableObject
         var label = param?.ToString();
         if (label is "none" or "") label = null;
         if (SelectedFiles.Count == 0) return;
-        await _catalog.SetColorLabelAsync(SelectedFiles.Select(c => c.Item.Id), label);
+        var ids = SelectedFiles.Select(c => c.Item.Id).ToList();
+        await _catalog.SetColorLabelAsync(ids, label);
         RefreshCards(c => c.Item.ColorLabel = label);
+        MaybeWriteSidecars(ids);
     }
 
     /// <summary>Aplica flag pick(+1)/reject(−1)/none(0) à seleção.</summary>
