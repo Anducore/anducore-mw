@@ -71,6 +71,22 @@ public class CatalogService
         return null;
     }
 
+    /// <summary>Entrada de "catálogos recentes" persistida em settings.json.</summary>
+    public sealed record RecentCatalog(
+        CatalogProvider Provider, string ConnectionString, string Label);
+
+    private List<RecentCatalog> _recent = [];
+
+    /// <summary>Catálogos abertos recentemente (mais recente primeiro, máx. 8).</summary>
+    public IReadOnlyList<RecentCatalog> RecentCatalogs
+    {
+        get
+        {
+            if (_recent.Count == 0) _recent = LoadRecent();
+            return _recent;
+        }
+    }
+
     private void SaveLastCatalog()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
@@ -80,9 +96,65 @@ public class CatalogService
             {
                 provider = (int)Options.Provider,
                 connectionString = Options.ConnectionString
-            }
+            },
+            recent = _recent.Select(r => new
+            {
+                provider = (int)r.Provider,
+                connectionString = r.ConnectionString,
+                label = r.Label
+            }).ToList()
         });
         File.WriteAllText(SettingsPath, json);
+    }
+
+    private static List<RecentCatalog> LoadRecent()
+    {
+        try
+        {
+            if (!File.Exists(SettingsPath)) return [];
+            var json = JsonSerializer.Deserialize<JsonElement>(File.ReadAllText(SettingsPath));
+            if (!json.TryGetProperty("recent", out var arr)) return [];
+            return arr.EnumerateArray().Select(e => new RecentCatalog(
+                (CatalogProvider)e.GetProperty("provider").GetInt32(),
+                e.GetProperty("connectionString").GetString()!,
+                e.GetProperty("label").GetString()!)).ToList();
+        }
+        catch { return []; }
+    }
+
+    private void TouchRecent(CatalogOptions options)
+    {
+        _ = RecentCatalogs; // garante carga da lista persistida
+        var label = DescribeConnection(options);
+        _recent.RemoveAll(r => r.ConnectionString == options.ConnectionString
+            && r.Provider == options.Provider);
+        _recent.Insert(0, new RecentCatalog(
+            options.Provider, options.ConnectionString, label));
+        if (_recent.Count > 8) _recent.RemoveRange(8, _recent.Count - 8);
+    }
+
+    /// <summary>Rótulo curto da conexão: "LocalDB — MediaWorks" etc.</summary>
+    private static string DescribeConnection(CatalogOptions o)
+    {
+        var cs = o.ConnectionString;
+        string? db = null, server = null;
+        foreach (var part in cs.Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var kv = part.Split('=', 2);
+            if (kv.Length != 2) continue;
+            var k = kv[0].Trim();
+            if (k.Equals("Database", StringComparison.OrdinalIgnoreCase)
+                || k.Equals("Initial Catalog", StringComparison.OrdinalIgnoreCase))
+                db = kv[1].Trim();
+            if (k.Equals("Server", StringComparison.OrdinalIgnoreCase)
+                || k.Equals("Host", StringComparison.OrdinalIgnoreCase)
+                || k.Equals("Data Source", StringComparison.OrdinalIgnoreCase))
+                server = kv[1].Trim();
+        }
+        var prov = o.Provider.ToString();
+        return db is not null && server is not null ? $"{prov}: {db} @ {server}"
+            : db is not null ? $"{prov}: {db}"
+            : $"{prov}: {(cs.Length > 48 ? cs[..48] + "…" : cs)}";
     }
 
     /// <summary>Abre um catálogo existente.</summary>
@@ -91,6 +163,7 @@ public class CatalogService
         if (!await CatalogContextFactory.CanConnectAsync(options, ct))
             return false;
         Options = options;
+        TouchRecent(options);
         SaveLastCatalog();
         return true;
     }
@@ -100,6 +173,7 @@ public class CatalogService
     {
         await CatalogContextFactory.EnsureCreatedAsync(options, ct);
         Options = options;
+        TouchRecent(options);
         SaveLastCatalog();
     }
 
@@ -439,6 +513,33 @@ public class CatalogService
             .OrderBy(gi => gi.SortOrder)
             .ToListAsync(ct);
         return items.Select(gi => gi.FileItem).ToList();
+    }
+
+    /// <summary>Remove arquivos de uma galeria (não apaga os arquivos).</summary>
+    public async Task RemoveFromGalleryAsync(long galleryId, IEnumerable<long> fileIds,
+        CancellationToken ct = default)
+    {
+        if (Options is null) return;
+        var ids = fileIds.ToList();
+        await using var ctx = CreateContext();
+        var items = await ctx.GalleryItems
+            .Where(gi => gi.GalleryId == galleryId && ids.Contains(gi.FileItemId))
+            .ToListAsync(ct);
+        if (items.Count == 0) return;
+        ctx.GalleryItems.RemoveRange(items);
+        await ctx.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Apaga uma galeria (mantém os arquivos catalogados).</summary>
+    public async Task DeleteGalleryAsync(long galleryId, CancellationToken ct = default)
+    {
+        if (Options is null) return;
+        await using var ctx = CreateContext();
+        var items = await ctx.GalleryItems.Where(gi => gi.GalleryId == galleryId).ToListAsync(ct);
+        ctx.GalleryItems.RemoveRange(items);
+        var g = await ctx.Galleries.FindAsync([galleryId], ct);
+        if (g is not null) ctx.Galleries.Remove(g);
+        await ctx.SaveChangesAsync(ct);
     }
 
     /// <summary>Pasta catalogada por id (com Volume carregado).</summary>

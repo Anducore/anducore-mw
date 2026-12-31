@@ -10,6 +10,7 @@ public class TabViewModel : ObservableObject
 
     public string Title { get; set; } = "";
     public long? FolderId { get; set; }
+    public long? GalleryId { get; set; }
     public ObservableCollection<FileCard> Files { get; } = new();
 
     public bool IsActive

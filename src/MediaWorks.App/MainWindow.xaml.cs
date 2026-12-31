@@ -11,6 +11,20 @@ public partial class MainWindow
     public MainWindow()
     {
         InitializeComponent();
+        DataContextChanged += (_, _) =>
+        {
+            if (Vm is not null)
+                Vm.InvertSelectionRequested += OnInvertSelection;
+        };
+    }
+
+    private void OnInvertSelection(object? sender, EventArgs e)
+    {
+        var all = FilesGrid.Items.Cast<FileCard>().ToHashSet();
+        var selected = FilesGrid.SelectedItems.Cast<FileCard>().ToHashSet();
+        FilesGrid.SelectedItems.Clear();
+        foreach (var c in all.Except(selected))
+            FilesGrid.SelectedItems.Add(c);
     }
 
     private void OnExitClick(object sender, RoutedEventArgs e) => Close();

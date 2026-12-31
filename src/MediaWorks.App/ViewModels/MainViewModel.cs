@@ -76,6 +76,18 @@ public class MainViewModel : ObservableObject
             _ => ActiveTab?.Files.Count > 0);
         ExportGalleryCommand = new RelayCommand(_ => ExportWebGallery(),
             _ => _catalog.IsOpen && ActiveTab is { Files.Count: > 0 });
+        RemoveFromGalleryCommand = new RelayCommand(async _ => await RemoveFromGallery(),
+            _ => _catalog.IsOpen && ActiveTab?.GalleryId is not null && SelectedCount > 0);
+        SaveAsGalleryCommand = new RelayCommand(async _ => await SaveAsGallery(),
+            _ => _catalog.IsOpen && ActiveTab is { Files.Count: > 0 });
+        InvertSelectionCommand = new RelayCommand(
+            _ => InvertSelectionRequested?.Invoke(this, EventArgs.Empty),
+            _ => _catalog.IsOpen && ActiveTab is { Files.Count: > 0 });
+        OpenRecentCatalogCommand = new RelayCommand(async p =>
+            {
+                if (p is CatalogService.RecentCatalog r)
+                    await OpenCatalogAsync(new CatalogOptions(r.Provider, r.ConnectionString));
+            }, _ => true);
         RotateCommand = new RelayCommand(p => EnqueueRotate(p),
             _ => SelectedCount > 0 && _catalog.IsOpen);
         ConvertFormatCommand = new RelayCommand(_ => ConvertRequested?.Invoke(this, EventArgs.Empty),
@@ -99,6 +111,7 @@ public class MainViewModel : ObservableObject
     public event EventHandler? AnnotationRequested;
     public event EventHandler? GalleriesRequested;
     public event EventHandler? SlideshowRequested;
+    public event EventHandler? InvertSelectionRequested;
     public event EventHandler? ConvertRequested;
     public event EventHandler? ResizeRequested;
     public event EventHandler? BatchRenameRequested;
@@ -134,6 +147,11 @@ public class MainViewModel : ObservableObject
     public RelayCommand DuplicatesCommand { get; }
     public RelayCommand SlideshowCommand { get; }
     public RelayCommand ExportGalleryCommand { get; }
+    public RelayCommand RemoveFromGalleryCommand { get; }
+    public RelayCommand SaveAsGalleryCommand { get; }
+    public RelayCommand InvertSelectionCommand { get; }
+    public RelayCommand OpenRecentCatalogCommand { get; }
+    public ObservableCollection<CatalogService.RecentCatalog> RecentCatalogs { get; } = new();
     public RelayCommand RotateCommand { get; }
     public RelayCommand ConvertFormatCommand { get; }
     public RelayCommand ResizeCommand { get; }
@@ -225,6 +243,7 @@ public class MainViewModel : ObservableObject
             BuildEmptyNav();
             CatalogStatus = "Sem catálogo — crie ou abra um catálogo em Arquivo";
         }
+        RefreshRecentCatalogs();
         ScanFolderCommand.RaiseCanExecuteChanged();
         _ = CheckUpdatesAsync(false);
     }
@@ -378,7 +397,7 @@ public class MainViewModel : ObservableObject
         }
         if (node.GalleryId is long gid)
         {
-            var tab = new TabViewModel { Title = $"🖼 {node.Name}" };
+            var tab = new TabViewModel { Title = $"🖼 {node.Name}", GalleryId = gid };
             Tabs.Add(tab);
             var gfiles = await _catalog.GetGalleryFilesAsync(gid);
             foreach (var f in gfiles) tab.Files.Add(new FileCard { Item = f });
@@ -487,6 +506,37 @@ public class MainViewModel : ObservableObject
         return n;
     }
 
+    private void RefreshRecentCatalogs()
+    {
+        RecentCatalogs.Clear();
+        foreach (var r in _catalog.RecentCatalogs) RecentCatalogs.Add(r);
+    }
+
+    private async Task RemoveFromGallery()
+    {
+        if (ActiveTab?.GalleryId is not long gid || SelectedFiles.Count == 0) return;
+        var ids = SelectedFiles.Select(c => c.Item.Id).ToList();
+        await _catalog.RemoveFromGalleryAsync(gid, ids);
+        foreach (var c in SelectedFiles.ToList())
+            ActiveTab.Files.Remove(c);
+        StatusLeft = $"{ids.Count} item(ns) removidos da galeria";
+    }
+
+    private async Task SaveAsGallery()
+    {
+        if (ActiveTab is null || ActiveTab.Files.Count == 0) return;
+        var name = MediaWorks.App.Views.InputDialog.Show(
+            "Salvar como galeria",
+            "Nome da galeria com os itens desta aba:",
+            ActiveTab.Title ?? "Nova galeria");
+        if (string.IsNullOrWhiteSpace(name)) return;
+        var g = await _catalog.CreateGalleryAsync(name);
+        if (g is null) return;
+        await _catalog.AddToGalleryAsync(g.Id, ActiveTab.Files.Select(c => c.Item.Id));
+        await LoadNavAsync();
+        StatusLeft = $"Galeria \"{g.Name}\" criada com {ActiveTab.Files.Count} itens";
+    }
+
     private void ExportWebGallery()
     {
         if (ActiveTab is null) return;
@@ -519,9 +569,27 @@ public class MainViewModel : ObservableObject
         var opts = new CatalogOptions(provider, connectionString);
         await _catalog.CreateAsync(opts);
         await LoadNavAsync();
+        RefreshRecentCatalogs();
         CatalogStatus = $"{provider} · conectado";
         ScanFolderCommand.RaiseCanExecuteChanged();
         Raise(nameof(CatalogIsOpen));
+    }
+
+    /// <summary>Abre um catálogo existente (ex.: item de "recentes").</summary>
+    public async Task<bool> OpenCatalogAsync(CatalogOptions opts)
+    {
+        if (!await _catalog.OpenAsync(opts))
+        {
+            CatalogStatus = "Sem catálogo";
+            StatusLeft = "Não foi possível conectar ao catálogo";
+            return false;
+        }
+        await LoadNavAsync();
+        RefreshRecentCatalogs();
+        CatalogStatus = $"{opts.Provider} · conectado";
+        ScanFolderCommand.RaiseCanExecuteChanged();
+        Raise(nameof(CatalogIsOpen));
+        return true;
     }
 
     public void RefreshTasks()

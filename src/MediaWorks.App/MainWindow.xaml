@@ -30,6 +30,17 @@
                           InputGestureText="Ctrl+N"/>
                 <MenuItem Header="Abrir catálogo…" Command="{Binding OpenCatalogCommand}"
                           InputGestureText="Ctrl+O"/>
+                <MenuItem Header="Catálogos recentes" ItemsSource="{Binding RecentCatalogs}">
+                    <MenuItem.ItemContainerStyle>
+                        <Style TargetType="MenuItem">
+                            <Setter Property="Header" Value="{Binding Label}"/>
+                            <Setter Property="Command"
+                                    Value="{Binding DataContext.OpenRecentCatalogCommand,
+                                            RelativeSource={RelativeSource AncestorType=MenuItem}}"/>
+                            <Setter Property="CommandParameter" Value="{Binding}"/>
+                        </Style>
+                    </MenuItem.ItemContainerStyle>
+                </MenuItem>
                 <MenuItem Header="Fechar catálogo"/>
                 <Separator/>
                 <MenuItem Header="Digitalizar pasta…" Command="{Binding ScanFolderCommand}"
@@ -50,6 +61,7 @@
                 <MenuItem Header="Excluir" Command="{Binding DeleteFilesCommand}" InputGestureText="Del"/>
                 <Separator/>
                 <MenuItem Header="Selecionar tudo" InputGestureText="Ctrl+A" Click="OnSelectAllClick"/>
+                <MenuItem Header="Inverter seleção" Command="{Binding InvertSelectionCommand}"/>
             </MenuItem>
             <MenuItem Header="_Exibir">
                 <MenuItem Header="Painel de detalhes" IsCheckable="True" IsChecked="True"
@@ -96,6 +108,8 @@
                 </MenuItem>
                 <Separator/>
                 <MenuItem Header="Galerias…" Command="{Binding GalleriesCommand}"/>
+                <MenuItem Header="Salvar resultados como galeria…" Command="{Binding SaveAsGalleryCommand}"/>
+                <MenuItem Header="Remover da galeria" Command="{Binding RemoveFromGalleryCommand}"/>
                 <Separator/>
                 <MenuItem Header="Guardar búsqueda" Command="{Binding SaveSearchCommand}"/>
                 <MenuItem Header="Campos de usuario…" Command="{Binding FieldsCommand}"/>

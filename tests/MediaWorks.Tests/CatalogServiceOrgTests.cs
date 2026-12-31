@@ -212,6 +212,26 @@ public class CatalogServiceOrgTests
     }
 
     [Fact]
+    public async Task GaleriaRemoveItensEApaga()
+    {
+        var (svc, options) = NewService();
+        var id1 = await SeedFileAsync(options, "a.jpg");
+        var id2 = await SeedFileAsync(options, "b.jpg");
+        var gal = await svc.CreateGalleryAsync("G");
+        await svc.AddToGalleryAsync(gal!.Id, [id1, id2]);
+
+        await svc.RemoveFromGalleryAsync(gal.Id, [id1]);
+        var files = await svc.GetGalleryFilesAsync(gal.Id);
+        Assert.Single(files);
+        Assert.Equal("b.jpg", files[0].Name);
+
+        await svc.DeleteGalleryAsync(gal.Id);
+        Assert.Empty(await svc.GetGalleriesAsync());
+        await using var ctx = new CatalogContext(options);
+        Assert.Equal(2, await ctx.Files.CountAsync()); // arquivos preservados
+    }
+
+    [Fact]
     public async Task OperacoesSemCatalogoNaoFalham()
     {
         var svc = new CatalogService(new DbContextOptionsBuilder<CatalogContext>()
