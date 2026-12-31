@@ -73,6 +73,13 @@ public partial class App : Application
             if (dlg.ShowDialog() == true)
                 vm.EnqueueResize(dlg.TargetWidth, dlg.TargetHeight);
         };
+        vm.WatermarkRequested += (_, _) =>
+        {
+            var text = Views.InputDialog.Show("Marca d'água",
+                "Texto a aplicar no canto inferior direito:", "© Anducore", window);
+            if (!string.IsNullOrWhiteSpace(text))
+                vm.EnqueueWatermark(text, 0.6f);
+        };
         vm.BatchRenameRequested += (_, _) =>
         {
             var dlg = new BatchRenameDialog(vm.SelectedFiles.Select(c => c.Name)) { Owner = window };

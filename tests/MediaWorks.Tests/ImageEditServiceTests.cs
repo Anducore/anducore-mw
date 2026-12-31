@@ -96,4 +96,16 @@ public class ImageEditServiceTests : IDisposable
         Assert.Equal(10, novo.Height);
         Assert.True(File.Exists(Path.Combine(_dir, "foto_20x10.png")));
     }
+
+    [Fact]
+    public async Task WatermarkEscreveNoArquivoEAtualizaThumb()
+    {
+        var file = await SeedAsync();
+        await using var ctx = Ctx();
+
+        Assert.True(await _svc.WatermarkAsync(ctx, _storage, file, "© Teste", 0.6f));
+        Assert.NotNull(file.Thumbnail);
+        var bytes = await File.ReadAllBytesAsync(Path.Combine(_dir, "foto.png"));
+        Assert.NotNull(SKBitmap.Decode(bytes));
+    }
 }

@@ -168,6 +168,8 @@ public class MainViewModel : ObservableObject
             _ => SelectedCount > 0 && _catalog.IsOpen);
         BatchRenameCommand = new RelayCommand(_ => BatchRenameRequested?.Invoke(this, EventArgs.Empty),
             _ => SelectedCount > 0 && _catalog.IsOpen);
+        WatermarkCommand = new RelayCommand(_ => WatermarkRequested?.Invoke(this, EventArgs.Empty),
+            _ => SelectedCount > 0 && _catalog.IsOpen);
 
         _queue.Changed += (_, _) => Application.Current.Dispatcher.Invoke(RefreshTasks);
         RefreshTasks();
@@ -186,6 +188,7 @@ public class MainViewModel : ObservableObject
     public event EventHandler? InvertSelectionRequested;
     public event EventHandler? OptionsRequested;
     public event EventHandler? ConvertRequested;
+    public event EventHandler? WatermarkRequested;
     public event EventHandler? ResizeRequested;
     public event EventHandler? BatchRenameRequested;
     public event EventHandler? SaveSearchRequested;
@@ -249,6 +252,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand RotateCommand { get; }
     public RelayCommand ConvertFormatCommand { get; }
     public RelayCommand ResizeCommand { get; }
+    public RelayCommand WatermarkCommand { get; }
     public RelayCommand BatchRenameCommand { get; }
 
     /// <summary>Ordenação do grid.</summary>
@@ -1389,6 +1393,26 @@ public class MainViewModel : ObservableObject
                         targetExt, quality, ct);
                     t.DoneItems++;
                 }
+            });
+    }
+
+    /// <summary>Aplica marca d'água de texto na seleção em tarefa de fundo.</summary>
+    public void EnqueueWatermark(string text, float opacity)
+    {
+        var cards = SelectedFiles.ToList();
+        _queue.Enqueue($"Marca d'água — {cards.Count} arquivo(s)", TaskKind.Batch,
+            cards.Count, async (t, ct) =>
+            {
+                await using var ctx = CatalogContextFactory.Create(_catalog.Options!);
+                var svc = new MediaWorks.Services.Editing.ImageEditService();
+                foreach (var c in cards)
+                {
+                    t.Detail = c.Name;
+                    await svc.WatermarkAsync(ctx, _catalog.LocalStorage, c.Item,
+                        text, opacity, ct);
+                    t.DoneItems++;
+                }
+                RefreshCardsOnUi(c => c.Item.Width = c.Item.Width);
             });
     }
 

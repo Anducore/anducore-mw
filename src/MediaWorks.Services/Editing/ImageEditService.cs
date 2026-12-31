@@ -83,6 +83,35 @@ public class ImageEditService
         }
     }
 
+    /// <summary>Aplica marca d'água de texto (canto inferior direito) no próprio arquivo.</summary>
+    public async Task<bool> WatermarkAsync(CatalogContext ctx, IStorageProvider storage,
+        FileItem file, string text, float opacity = 0.6f, CancellationToken ct = default)
+    {
+        file = await TrackAsync(ctx, file, ct) ?? file;
+        var bmp = await DecodeAsync(storage, file, ct);
+        if (bmp is null) return false;
+        using (bmp)
+        {
+            var alpha = (byte)(255 * Math.Clamp(opacity, 0f, 1f));
+            var fontSize = Math.Max(14f, bmp.Height * 0.045f);
+            var margin = bmp.Height * 0.025f;
+            using var canvas = new SKCanvas(bmp);
+            using var font = new SKFont(SKTypeface.Default, fontSize);
+            var textW = font.MeasureText(text);
+            var x = bmp.Width - textW - margin;
+            var y = bmp.Height - margin;
+            using var shadow = new SKPaint
+            { Color = new SKColor(0, 0, 0, (byte)(alpha * 0.7f)), IsAntialias = true };
+            using var paint = new SKPaint
+            { Color = new SKColor(255, 255, 255, alpha), IsAntialias = true };
+            canvas.DrawText(text, x + 1.5f, y + 1.5f, SKTextAlign.Left, font, shadow);
+            canvas.DrawText(text, x, y, SKTextAlign.Left, font, paint);
+            await EncodeAndWriteAsync(storage, file, bmp, FormatFor(file.Extension), ct);
+        }
+        await RefreshCatalogAsync(ctx, storage, file, ct);
+        return true;
+    }
+
     // ---------- internos ----------
 
     /// <summary>

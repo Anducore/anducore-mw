@@ -92,6 +92,7 @@
                 <MenuItem Header="Rotacionar 90° ←" Command="{Binding RotateCommand}" CommandParameter="270"/>
                 <MenuItem Header="Rotacionar 180°" Command="{Binding RotateCommand}" CommandParameter="180"/>
                 <MenuItem Header="Redimensionar…" Command="{Binding ResizeCommand}"/>
+                <MenuItem Header="Marca d'água…" Command="{Binding WatermarkCommand}"/>
                 <Separator/>
                 <Separator/>
                 <MenuItem Header="Renomear em lote…" Command="{Binding BatchRenameCommand}"
