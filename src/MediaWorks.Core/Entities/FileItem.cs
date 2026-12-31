@@ -60,5 +60,7 @@ public class Thumbnail
     public byte[] Data { get; set; } = Array.Empty<byte>();
     /// <summary>Perceptual hash para busca de duplicatas/similares.</summary>
     public ulong? PHash { get; set; }
+    /// <summary>Cor média do thumbnail empacotada em 0xRRGGBB (busca por cor).</summary>
+    public int? AvgColor { get; set; }
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
 }

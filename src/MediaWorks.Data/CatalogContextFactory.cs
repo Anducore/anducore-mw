@@ -27,11 +27,32 @@ public static class CatalogContextFactory
 
     public static CatalogContext Create(CatalogOptions options) => new(BuildOptions(options));
 
-    /// <summary>Cria o catálogo (schema) se não existir.</summary>
+    /// <summary>Cria o catálogo (schema) se não existir e aplica patches idempotentes.</summary>
     public static async Task EnsureCreatedAsync(CatalogOptions options, CancellationToken ct = default)
     {
         await using var ctx = Create(options);
         await ctx.Database.EnsureCreatedAsync(ct);
+        await ApplySchemaPatchesAsync(ctx, options.Provider, ct);
+    }
+
+    /// <summary>Alterações de schema pós-EnsureCreated (idempotentes, por provider).</summary>
+    private static async Task ApplySchemaPatchesAsync(
+        CatalogContext ctx, CatalogProvider provider, CancellationToken ct)
+    {
+        var patches = provider switch
+        {
+            CatalogProvider.SqlServer =>
+            [
+                """IF COL_LENGTH('Thumbnails','AvgColor') IS NULL ALTER TABLE [Thumbnails] ADD [AvgColor] int NULL""",
+            ],
+            CatalogProvider.PostgreSql =>
+            [
+                """ALTER TABLE "Thumbnails" ADD COLUMN IF NOT EXISTS "AvgColor" integer""",
+            ],
+            _ => Array.Empty<string>(),
+        };
+        foreach (var sql in patches)
+            await ctx.Database.ExecuteSqlRawAsync(sql, ct);
     }
 
     /// <summary>Testa se o catálogo/servidor está acessível.</summary>

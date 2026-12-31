@@ -263,3 +263,58 @@ public class CatalogServiceOrgTests
         Assert.Null(await svc.GetAnnotationAsync(1));
     }
 }
+
+public class SimilarColorTests
+{
+    private static (CatalogService svc, DbContextOptions<CatalogContext> options) NewService()
+    {
+        var options = new DbContextOptionsBuilder<CatalogContext>()
+            .UseInMemoryDatabase($"color_{Guid.NewGuid():N}")
+            .Options;
+        return (new CatalogService(options), options);
+    }
+
+    private static async Task<long> SeedWithColorAsync(
+        DbContextOptions<CatalogContext> options, string name, int? avgColor)
+    {
+        await using var ctx = new CatalogContext(options);
+        var file = new FileItem
+        {
+            Folder = new CatalogFolder
+            {
+                Volume = new CatalogVolume
+                {
+                    Kind = VolumeKind.Local, Label = "v", RootPath = "/x", SerialOrEndpoint = "s"
+                },
+                Name = "f", RelativePath = "f"
+            },
+            Name = name, Extension = "jpg", Kind = FileKind.Image, Size = 1,
+            Thumbnail = new Thumbnail { Width = 8, Height = 8, Data = [1], AvgColor = avgColor }
+        };
+        ctx.Files.Add(file);
+        await ctx.SaveChangesAsync();
+        return file.Id;
+    }
+
+    [Fact]
+    public void ColorDistancePretoBrancoEh441()
+    {
+        Assert.Equal(441, CatalogService.ColorDistance(0x000000, 0xFFFFFF));
+        Assert.Equal(0, CatalogService.ColorDistance(0x336699, 0x336699));
+    }
+
+    [Fact]
+    public async Task FindSimilarByColorOrdenaPorDistancia()
+    {
+        var (svc, options) = NewService();
+        var src = await SeedWithColorAsync(options, "src.jpg", 0xFF0000);   // vermelho
+        await SeedWithColorAsync(options, "far.jpg", 0x0000FF);             // azul — longe
+        await SeedWithColorAsync(options, "near.jpg", 0xEE1100);            // quase vermelho
+        await SeedWithColorAsync(options, "none.jpg", null);                // sem cor — ignora
+
+        var res = await svc.FindSimilarByColorAsync(src);
+
+        Assert.Single(res);
+        Assert.Equal("near.jpg", res[0].Name);
+    }
+}

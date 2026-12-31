@@ -162,6 +162,7 @@ public class CatalogService
     {
         if (!await CatalogContextFactory.CanConnectAsync(options, ct))
             return false;
+        await CatalogContextFactory.EnsureCreatedAsync(options, ct);
         Options = options;
         TouchRecent(options);
         SaveLastCatalog();
@@ -561,6 +562,36 @@ public class CatalogService
             .Take(limit)
             .Select(x => x.FileItem)
             .ToList();
+    }
+
+    /// <summary>Arquivos com cor dominante próxima à do arquivo dado, ordenados.</summary>
+    public async Task<List<FileItem>> FindSimilarByColorAsync(long fileId,
+        int maxDistance = 80, int limit = 200, CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        await using var ctx = CreateContext();
+        var src = await ctx.Thumbnails.FirstOrDefaultAsync(t => t.FileItemId == fileId, ct);
+        if (src?.AvgColor is not int color) return [];
+        var thumbs = await ctx.Thumbnails
+            .Where(t => t.AvgColor != null && t.FileItemId != fileId)
+            .Include(t => t.FileItem).ThenInclude(f => f.Folder).ThenInclude(f => f.Volume)
+            .ToListAsync(ct);
+        return thumbs
+            .Select(t => (t.FileItem, d: ColorDistance(color, t.AvgColor!.Value)))
+            .Where(x => x.d <= maxDistance)
+            .OrderBy(x => x.d)
+            .Take(limit)
+            .Select(x => x.FileItem)
+            .ToList();
+    }
+
+    /// <summary>Distância euclidiana RGB entre cores empacotadas em 0xRRGGBB.</summary>
+    public static int ColorDistance(int a, int b)
+    {
+        var dr = ((a >> 16) & 0xFF) - ((b >> 16) & 0xFF);
+        var dg = ((a >> 8) & 0xFF) - ((b >> 8) & 0xFF);
+        var db = (a & 0xFF) - (b & 0xFF);
+        return (int)Math.Sqrt(dr * dr + dg * dg + db * db);
     }
 
     private static int Hamming(ulong a, ulong b)

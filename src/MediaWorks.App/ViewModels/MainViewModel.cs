@@ -84,6 +84,8 @@ public class MainViewModel : ObservableObject
             _ => _catalog.IsOpen && ActiveTab is { Files.Count: > 0 });
         SimilarCommand = new RelayCommand(async _ => await FindSimilar(),
             _ => SelectedFile is not null && _catalog.IsOpen);
+        SimilarColorCommand = new RelayCommand(async _ => await FindSimilarByColor(),
+            _ => SelectedFile is not null && _catalog.IsOpen);
         CaptureScreenCommand = new RelayCommand(async _ => await CaptureScreenAsync(),
             _ => _catalog.IsOpen && ActiveTab?.FolderId is not null);
         RemoveFromGalleryCommand = new RelayCommand(async _ => await RemoveFromGallery(),
@@ -190,6 +192,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand ExportGalleryCommand { get; }
     public RelayCommand CaptureScreenCommand { get; }
     public RelayCommand SimilarCommand { get; }
+    public RelayCommand SimilarColorCommand { get; }
     public RelayCommand RemoveFromGalleryCommand { get; }
     public RelayCommand SaveAsGalleryCommand { get; }
     public RelayCommand InvertSelectionCommand { get; }
@@ -699,6 +702,20 @@ public class MainViewModel : ObservableObject
         StatusLeft = files.Count == 0
             ? "Nenhum similar encontrado (sem pHash?)"
             : $"{files.Count} similar(es)";
+    }
+
+    /// <summary>Abre aba com arquivos de cor dominante próxima à do selecionado.</summary>
+    private async Task FindSimilarByColor()
+    {
+        if (SelectedFile is null) return;
+        var tab = new TabViewModel { Title = $"≈ Cor: {SelectedFile.Name}" };
+        Tabs.Add(tab);
+        var files = await _catalog.FindSimilarByColorAsync(SelectedFile.Item.Id);
+        foreach (var f in files) tab.AddFile(f);
+        ActiveTab = tab;
+        StatusLeft = files.Count == 0
+            ? "Nenhuma cor similar encontrada (sem thumbnails?)"
+            : $"{files.Count} de cor similar";
     }
 
     /// <summary>Importa arquivos soltos do Explorer na pasta da aba ativa.</summary>

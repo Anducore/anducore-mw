@@ -127,6 +127,7 @@
             <MenuItem Header="_Ferramentas">
                 <MenuItem Header="Encontrar duplicatas" Command="{Binding DuplicatesCommand}"/>
                 <MenuItem Header="Encontrar similares" Command="{Binding SimilarCommand}"/>
+                <MenuItem Header="Encontrar cores similares" Command="{Binding SimilarColorCommand}"/>
                 <Separator/>
                 <MenuItem Header="Capturar tela para pasta" Command="{Binding CaptureScreenCommand}"/>
                 <Separator/>
@@ -354,6 +355,9 @@
                                                   RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <MenuItem Header="Encontrar similares"
                                               Command="{Binding PlacementTarget.DataContext.SimilarCommand,
+                                                  RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <MenuItem Header="Encontrar cores similares"
+                                              Command="{Binding PlacementTarget.DataContext.SimilarColorCommand,
                                                   RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <MenuItem Header="Abrir local no Explorer" CommandParameter="{Binding}"
                                               Command="{Binding PlacementTarget.DataContext.OpenInExplorerCommand,

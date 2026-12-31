@@ -72,6 +72,7 @@ public class ThumbnailService
         thumb.MimeType = "image/jpeg";
         thumb.CreatedUtc = DateTime.UtcNow;
         thumb.PHash = ComputeAHash(bitmap);
+        thumb.AvgColor = ComputeAvgColor(bitmap);
 
         if (file.Thumbnail is null)
             ctx.Thumbnails.Add(thumb);
@@ -200,6 +201,21 @@ public class ThumbnailService
         for (var i = 0; i < 64; i++)
             if (pixels[i] >= avg) hash |= 1UL << i;
         return hash;
+    }
+
+    /// <summary>Cor média em 0xRRGGBB (amostra 8×8).</summary>
+    public static int ComputeAvgColor(SKBitmap source)
+    {
+        using var g = source.Resize(new SKImageInfo(8, 8), new SKSamplingOptions(SKFilterMode.Linear));
+        long r = 0, gg = 0, b = 0;
+        for (var y = 0; y < 8; y++)
+            for (var x = 0; x < 8; x++)
+            {
+                var p = g.GetPixel(x, y);
+                r += p.Red; gg += p.Green; b += p.Blue;
+            }
+        r /= 64; gg /= 64; b /= 64;
+        return (int)((r << 16) | (gg << 8) | b);
     }
 
     /// <summary>Distância de Hamming entre hashes (0 = idênticos).</summary>
