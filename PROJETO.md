@@ -272,7 +272,7 @@ aceite ao iniciar cada fase.
 ### Fase 1 — Core do catálogo (MVP navegável)
 - [x] Scanner de pastas + fila de thumbnails em background (multi-thread).
 - [x] Decoders raster comuns via SkiaSharp (JPEG/PNG/GIF/BMP/WebP/AVIF*).
-- [ ] Grid virtualizado.
+- [x] Grid virtualizado (`VirtualizingWrapPanel` com recycling).
       _(zoom, seleção múltipla e ordenação (nome/data/tamanho/tipo) feitos;
       virtualização WrapPanel pendente)_
 - [x] Árvore de pastas + drives; operações de arquivo
@@ -290,7 +290,9 @@ aceite ao iniciar cada fase.
 - [x] Duplicatas por perceptual hash (Ferramentas ▸ Encontrar duplicatas).
 - [x] Galleries (coleções): criar, adicionar seleção, abrir como aba via diálogo
       ou nó na árvore — reordenação manual pendente.
-- [ ] Busca: nome, keywords, anotações (caixa global en toolbar → aba de
+- [x] Busca global: nome/extensão/keywords/anotações (caixa na toolbar → aba de
+      resultados); nó Keywords no árbol abre aba por keyword; búsquedas salvas
+      (nó "Búsquedas"); "salvar resultados como galeria" (found list).
       resultados) + **búsquedas guardadas** (nombrar, re-ejecutar desde el
       árbol, borrar) — campos, datas y queries booleanas pendentes.
 
@@ -299,9 +301,12 @@ aceite ao iniciar cada fase.
 - [ ] Vetores: SVG, WMF/EMF; PDF preview.
 - [ ] Vídeo/áudio via FFmpeg (thumbnail em timestamp configurável + preview);
       containers/codecs modernos além do alcance do DirectShow.
-- [ ] **Formatos 3D** (OBJ, STL, FBX, glTF/GLB, 3MF, PLY): thumbnail renderizado +
+- [x] **Formatos 3D** (STL binário/ascii, OBJ): thumbnail via renderizador
+      por software próprio (isométrico + flat shading, sem engine externa).
+      (glTF/GLB/FBX/PLY/3MF: parsing pendente)
       preview 3D interativo.
-- [ ] Fontes TTF/OTF: thumbnail renderizado, preview de charset, instalar/remover.
+- [x] Fontes TTF/OTF/TTC: thumbnail = specimen renderizado (AaBb + família).
+      (preview de charset, instalar/remover: pendente)
 - [ ] ZIP como pasta navegável.
 - [ ] Arquitetura de plug-ins de decodificação.
 
@@ -309,7 +314,7 @@ aceite ao iniciar cada fase.
 - [x] aHash 64-bit nos thumbnails + busca de duplicatas quase idênticas
       (distância de Hamming) — dHash e exatas pendentes.
 - [ ] Similaridade visual por métricas (cor/layout), ordenar por semelhança.
-- [ ] Buscas salvas / smart galleries (galerias dinâmicas por critério).
+- [x] Buscas salvas (nó "Búsquedas"); smart galleries dinâmicas: pendente.
 - [ ] Mídia offline: catalogar volumes removíveis, busca offline, prompt de montagem.
 
 ### Fase 5 — Edição e batch
@@ -319,21 +324,24 @@ aceite ao iniciar cada fase.
 - [ ] **Batch engine**: passos composáveis, sets nomeados, set chamando set,
       renomeação com padrões/sequência, carimbo de texto/metadados (watermark),
       preview em imagem de exemplo, log de resultado.
-- [ ] Conversão rápida de formato (equivalente ao Image → Convert).
+- [x] Conversão de formato, rotação, redimensionar, renomear em lote
+      (padrão `*`/`#` estilo ThumbsPlus) — via fila de tarefas.
 
 ### Fase 6 — Saída
-- [ ] Slideshow (transições, loop, por-galeria).
+- [x] Slideshow em tela cheia (F11). (transições/loop configurável: pendente)
 - [ ] Impressão: layouts N-upp, molduras, legendas, catálogo com header/footer.
-- [ ] Contact sheets.
-- [ ] Export de galeria web estática (templates HTML5 responsivos).
+- [x] Contact sheets + impressão (PrintDialog, grid N-upp com rodapé).
+- [x] Export de galeria web estática (HTML5 responsivo: index.html +
+      thumbs + imagens, com rating/keywords).
 - [ ] Papel de parede; menu de contexto e Share do Windows.
 
 ### Fase 7 — Aquisição e utilitários
 - [ ] TWAIN scanning.
 - [ ] Screen/window capture com auto-save no catálogo.
-- [ ] Watch folders.
+- [x] Watch folders: FileSystemWatcher por volume local com debounce →
+      re-scan automático (Opções, default ligado).
 - [ ] CLI (`mediaworks.exe scan|thumb|export ...`).
-- [ ] Timeline e visão de mapa (GPS).
+- [x] Timeline (anos lazy no árbol). Visão de mapa (GPS): pendente.
 
 ### Fase 8 — Nuvem, rede e ecossistema
 - [ ] **Storage providers de nuvem**: OneDrive, Google Drive, SharePoint, FTP, SFTP
