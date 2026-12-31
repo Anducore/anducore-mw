@@ -14,10 +14,17 @@ namespace MediaWorks.Services.Scanning;
 /// </summary>
 public class ScanService
 {
-    private readonly CatalogOptions _options;
+    private readonly CatalogOptions? _options;
+    private readonly DbContextOptions<CatalogContext>? _dbOptions;
     private readonly ThumbnailService _thumbs = new();
 
     public ScanService(CatalogOptions options) => _options = options;
+
+    /// <summary>Construtor de teste: usa options diretas (ex.: EF InMemory).</summary>
+    public ScanService(DbContextOptions<CatalogContext> dbOptions) => _dbOptions = dbOptions;
+
+    private CatalogContext CreateContext()
+        => _dbOptions is not null ? new(_dbOptions) : CatalogContextFactory.Create(_options!);
 
     /// <summary>
     /// Enfileira na task queue a digitalização recursiva de <paramref name="rootPath"/>.
@@ -38,7 +45,7 @@ public class ScanService
         VolumeKind kind = VolumeKind.Local, string? endpoint = null,
         string? credentialRef = null)
     {
-        await using var ctx = CatalogContextFactory.Create(_options);
+        await using var ctx = CreateContext();
 
         var volume = await ctx.Volumes
             .Include(v => v.Folders)
@@ -152,6 +159,51 @@ public class ScanService
         return volume;
     }
 
+    /// <summary>
+    /// Remove do catálogo os arquivos cujo arquivo físico não existe mais
+    /// ("verify missing"). Retorna quantos foram removidos.
+    /// </summary>
+    public async Task<int> RemoveMissingAsync(
+        IStorageProvider storage, TaskItem task, CancellationToken ct,
+        Func<CatalogVolume, Task<IStorageProvider?>>? resolveStorage = null)
+    {
+        await using var ctx = CreateContext();
+        var files = await ctx.Files
+            .Include(f => f.Folder).ThenInclude(f => f.Volume)
+            .OrderBy(f => f.Id)
+            .ToListAsync(ct);
+        task.TotalItems = files.Count;
+        task.DoneItems = 0;
+        var gone = new List<FileItem>();
+        foreach (var file in files)
+        {
+            ct.ThrowIfCancellationRequested();
+            var abs = Path.Combine(
+                file.Folder.Volume.RootPath,
+                file.Folder.RelativePath.Replace('/', Path.DirectorySeparatorChar),
+                file.Name);
+            try
+            {
+                var st = await StorageForAsync(file.Folder.Volume, storage, resolveStorage);
+                var info = st is null ? null : await st.GetInfoAsync(abs, ct);
+                if (info is null) gone.Add(file);
+            }
+            catch (Exception) when (!ct.IsCancellationRequested)
+            {
+                // erro de acesso conta como "presente" — não apaga por engano
+            }
+            task.DoneItems++;
+            task.Detail = file.Name;
+        }
+        if (gone.Count > 0)
+        {
+            ctx.Files.RemoveRange(gone);
+            await ctx.SaveChangesAsync(ct);
+        }
+        task.Detail = $"{gone.Count} arquivo(s) ausente(s) removidos do catálogo";
+        return gone.Count;
+    }
+
     /// <summary>Enfileira geração de thumbnails para arquivos de imagem sem thumb.</summary>
     public TaskItem EnqueueThumbnails(ITaskQueue queue, IStorageProvider storage)
     {
@@ -163,7 +215,7 @@ public class ScanService
         IStorageProvider storage, TaskItem task, CancellationToken ct,
         Func<CatalogVolume, Task<IStorageProvider?>>? resolveStorage = null)
     {
-        await using var ctx = CatalogContextFactory.Create(_options);
+        await using var ctx = CreateContext();
 
         var pending = await ctx.Files
             .Include(f => f.Folder).ThenInclude(f => f.Volume)
@@ -229,7 +281,7 @@ public class ScanService
         Func<CatalogVolume, Task<IStorageProvider?>>? resolveStorage = null)
     {
         var ids = fileIds.ToList();
-        await using var ctx = CatalogContextFactory.Create(_options);
+        await using var ctx = CreateContext();
         var files = await ctx.Files
             .Include(f => f.Folder).ThenInclude(f => f.Volume)
             .Include(f => f.Thumbnail)

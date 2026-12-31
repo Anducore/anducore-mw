@@ -93,6 +93,8 @@ public class MainViewModel : ObservableObject
             _ => SelectedFile is not null && _catalog.IsOpen);
         SimilarColorCommand = new RelayCommand(async _ => await FindSimilarByColor(),
             _ => SelectedFile is not null && _catalog.IsOpen);
+        CleanupMissingCommand = new RelayCommand(_ => EnqueueCleanupMissing(),
+            _ => _catalog.IsOpen);
         NavRescanCommand = new RelayCommand(async p => await RescanNodeAsync(p as NavNode));
         NavRemoveCommand = new RelayCommand(async p => await RemoveNodeAsync(p as NavNode));
         MapCommand = new RelayCommand(async _ => await OpenMapAsync(),
@@ -238,6 +240,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand AcquireScannerCommand { get; }
     public RelayCommand SimilarCommand { get; }
     public RelayCommand SimilarColorCommand { get; }
+    public RelayCommand CleanupMissingCommand { get; }
     public RelayCommand NavRescanCommand { get; }
     public RelayCommand NavRemoveCommand { get; }
     public RelayCommand MapCommand { get; }
@@ -1367,6 +1370,24 @@ public class MainViewModel : ObservableObject
         StatusLeft = Infrastructure.WallpaperService.Set(path)
             ? $"Papel de parede definido: {SelectedFile.Name}"
             : "Não foi possível definir o papel de parede";
+    }
+
+    /// <summary>Enfileira verificação de arquivos ausentes ("limpeza do catálogo").</summary>
+    private void EnqueueCleanupMissing()
+    {
+        if (_catalog.Options is null) return;
+        var scan = new ScanService(_catalog.Options);
+        var storage = _catalog.LocalStorage;
+        _queue.Enqueue("Verificar arquivos ausentes", TaskKind.Scan, 0, async (t, ct) =>
+        {
+            var n = await scan.RemoveMissingAsync(storage, t, ct, _catalog.StorageForAsync);
+            await Application.Current.Dispatcher.InvokeAsync(async () =>
+            {
+                await LoadNavAsync();
+                await RefreshActiveTab();
+                StatusLeft = $"{n} entrada(s) ausente(s) removidas do catálogo";
+            });
+        });
     }
 
     /// <summary>Re-digitaliza o volume do nó (menu de contexto da árvore).</summary>
