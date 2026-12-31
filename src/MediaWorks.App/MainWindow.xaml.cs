@@ -48,9 +48,12 @@ public partial class MainWindow
         Vm.SelectedFiles = FilesGrid.SelectedItems.Cast<FileCard>().ToList();
     }
 
-    private void OnFileDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    private async void OnFileDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        if (FilesGrid.SelectedItem is FileCard card && Vm is not null)
+        if (FilesGrid.SelectedItem is not FileCard card || Vm is null) return;
+        if (card.Item.Extension is "zip")
+            await Vm.OpenZipTabAsync(card);
+        else
             Vm.OpenViewerCommand.Execute(card);
     }
 

@@ -143,6 +143,25 @@ public class ThumbnailService
         return text + "…";
     }
 
+    /// <summary>Decodifica um stream de imagem e retorna JPEG de thumbnail (≤256px).</summary>
+    public static byte[]? DecodeThumbData(Stream source)
+    {
+        try
+        {
+            using var bitmap = SKBitmap.Decode(source);
+            if (bitmap is null) return null;
+            var scale = Math.Min(1f, (float)MaxSide / Math.Max(bitmap.Width, bitmap.Height));
+            var w = Math.Max(1, (int)(bitmap.Width * scale));
+            var h = Math.Max(1, (int)(bitmap.Height * scale));
+            using var scaled = bitmap.Resize(
+                new SKImageInfo(w, h), new SKSamplingOptions(SKFilterMode.Linear));
+            using var image = SKImage.FromBitmap(scaled);
+            using var data = image.Encode(SKEncodedImageFormat.Jpeg, 80);
+            return data.ToArray();
+        }
+        catch { return null; }
+    }
+
     /// <summary>Extrai EXIF/IPTC/XMP via MetadataExtractor → FileItem.MetadataJson.</summary>
     private static void ExtractMetadata(FileItem file, byte[] bytes)
     {

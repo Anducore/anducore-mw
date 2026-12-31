@@ -639,6 +639,19 @@ public class MainViewModel : ObservableObject
         catch (Exception ex) { StatusLeft = $"Falha ao capturar: {ex.Message}"; }
     }
 
+    /// <summary>Abre um .zip como aba navegável (thumbs on-the-fly).</summary>
+    public async Task OpenZipTabAsync(FileCard card)
+    {
+        var path = FileOpsService.AbsolutePath(card.Item);
+        var tab = new TabViewModel { Title = $"📦 {card.Name}" };
+        Tabs.Add(tab);
+        ActiveTab = tab;
+        StatusLeft = "Lendo zip…";
+        var items = await Task.Run(() => ZipBrowseService.ReadEntries(path));
+        foreach (var f in items) tab.Files.Add(new FileCard { Item = f });
+        StatusLeft = $"{items.Count} imagem(ns) em {card.Name}";
+    }
+
     /// <summary>Cola imagem da área de transferência como PNG na pasta da aba.</summary>
     private async Task PasteClipboardImageAsync()
     {
