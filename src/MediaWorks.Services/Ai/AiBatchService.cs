@@ -88,6 +88,31 @@ public sealed class AiBatchService
         return score;
     }
 
+    /// <summary>Detecta rostos e grava caixas (JSON) nos metadados do arquivo.</summary>
+    public async Task<int> DetectFacesAsync(long fileId, CancellationToken ct)
+    {
+        var file = await LoadFileAsync(fileId, ct);
+        var bytes = file is null ? null : await _readFile(file);
+        if (bytes is null) return 0;
+        var faces = await _provider.DetectFacesAsync(bytes, ct);
+        await using var ctx = CreateContext();
+        var f = await ctx.Files.FindAsync([fileId], ct);
+        if (f is null) return 0;
+        var meta = string.IsNullOrEmpty(f.MetadataJson)
+            ? new Dictionary<string, string>()
+            : System.Text.Json.JsonSerializer
+                .Deserialize<Dictionary<string, string>>(f.MetadataJson) ?? new();
+        if (faces.Count > 0)
+            meta["faces"] = System.Text.Json.JsonSerializer.Serialize(faces);
+        else
+            meta.Remove("faces");
+        meta["facesCount"] = faces.Count.ToString(
+            System.Globalization.CultureInfo.InvariantCulture);
+        f.MetadataJson = System.Text.Json.JsonSerializer.Serialize(meta);
+        await ctx.SaveChangesAsync(ct);
+        return faces.Count;
+    }
+
     private async Task<Core.Entities.FileItem?> LoadFileAsync(long id, CancellationToken ct)
     {
         await using var ctx = CreateContext();

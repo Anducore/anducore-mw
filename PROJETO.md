@@ -298,7 +298,8 @@ aceite ao iniciar cada fase.
 
 ### Fase 3 — Formatos avançados
 - [ ] RAW (LibRaw), PSD, JPEG2000, AVIF, HEIC, JXL, ICO, TIFF multipage.
-- [ ] Vetores: SVG, WMF/EMF; PDF preview.
+- [x] Vetores: **SVG** via Svg.Skia (render direto no pipeline de thumbs).
+      (WMF/EMF e PDF preview: pendente — shell thumbs já cobre PDF parcial)
 - [ ] Vídeo/áudio via FFmpeg (thumbnail em timestamp configurável + preview);
       containers/codecs modernos além do alcance do DirectShow.
 - [x] **Formatos 3D** (STL binário/ascii, OBJ): thumbnail via renderizador
@@ -390,7 +391,12 @@ aceite ao iniciar cada fase.
       score NSFW em metadados; busca semântica por texto (cosseno) via menu
       Ferramentas. Validado E2E com `Xenova/clip-vit-base-patch32` quantizado
       (aceita image/text_encoder.onnx ou vision/text_model*.onnx + vocab.json +
-      merges.txt na pasta do modelo). (faces e filtros visuais: pendente)
+      merges.txt na pasta do modelo).
+      **Detecção de faces**: YuNet ONNX (opencv_zoo, ~230KB) — coloque
+      `face_detection*.onnx` na mesma pasta do modelo; menu Ferramentas →
+      "Detectar rostos (IA)" grava caixas + landmarks 5-pontos normalizados
+      em `MetadataJson.faces`. Validado E2E em thumbs reais.
+      (filtros visuais por IA: pendente)
 - [ ] Companheiro mobile/web leve para consulta do catálogo (avaliar).
 
 ---

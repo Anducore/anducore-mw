@@ -24,6 +24,16 @@ public class ThumbnailService
             if (file.Kind == FileKind.Font)
                 return await TryFontSpecimenAsync(ctx, file, bytes);
 
+            if (file.Kind == FileKind.Vector &&
+                file.Extension.Equals("svg", StringComparison.OrdinalIgnoreCase))
+            {
+                using var svg = SvgThumbnailService.Render(bytes, MaxSide);
+                if (svg is null) return null;
+                file.Width = svg.Width;
+                file.Height = svg.Height;
+                return await EncodeThumbAsync(ctx, file, svg);
+            }
+
             if (file.Kind == FileKind.Model3D)
             {
                 using var model = Model3DThumbnailService.Render(

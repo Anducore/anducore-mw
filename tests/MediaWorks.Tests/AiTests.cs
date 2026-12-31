@@ -98,6 +98,10 @@ public class AiTests
             => Task.FromResult<float[]?>([1f, 0f]);
         public Task<double> NsfwScoreAsync(byte[] imageBytes, CancellationToken ct = default)
             => Task.FromResult(0.9);
+        public Task<IReadOnlyList<FaceBox>> DetectFacesAsync(
+            byte[] imageBytes, CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<FaceBox>>(
+                [new FaceBox(0.1f, 0.2f, 0.3f, 0.4f, 0.95f)]);
     }
 
     private static (CatalogService svc, DbContextOptions<CatalogContext> options) NewService()
@@ -171,6 +175,23 @@ public class AiTests
         await using var ctx = new CatalogContext(options);
         var f = await ctx.Files.FindAsync(id);
         Assert.Contains("\"nsfw\"", f!.MetadataJson);
+    }
+
+    [Fact]
+    public async Task DetectFacesGravaCaixasNoMetadata()
+    {
+        var (svc, options) = NewService();
+        var id = await SeedFileAsync(options, "a.jpg");
+        var batch = new AiBatchService(options, new FakeAiProvider(),
+            _ => Task.FromResult<byte[]?>([1, 2, 3]));
+
+        var n = await batch.DetectFacesAsync(id, CancellationToken.None);
+        Assert.Equal(1, n);
+
+        await using var ctx = new CatalogContext(options);
+        var f = await ctx.Files.FindAsync(id);
+        Assert.Contains("\"faces\"", f!.MetadataJson);
+        Assert.Contains("\"facesCount\"", f.MetadataJson);
     }
 
     [Fact]

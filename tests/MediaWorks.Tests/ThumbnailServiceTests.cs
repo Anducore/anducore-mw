@@ -119,3 +119,25 @@ public class FontThumbnailTests
         Assert.Equal(256, thumb.Width);
     }
 }
+
+public class SvgThumbnailTests
+{
+    [Fact]
+    public void RenderizaSvgSimples()
+    {
+        var svg = """<svg xmlns="http://www.w3.org/2000/svg" width="100" height="50"><rect width="100" height="50" fill="#ff0000"/></svg>"""u8.ToArray();
+        using var bmp = MediaWorks.Services.Thumbnails.SvgThumbnailService.Render(svg, 256);
+        Assert.NotNull(bmp);
+        Assert.Equal(256, bmp!.Width);
+        Assert.Equal(128, bmp.Height);
+        Assert.Equal(new SkiaSharp.SKColor(255, 0, 0), bmp.GetPixel(10, 10));
+    }
+
+    [Fact]
+    public void SvgInvalidoRetornaNull()
+    {
+        var bmp = MediaWorks.Services.Thumbnails.SvgThumbnailService.Render(
+            "não é svg"u8.ToArray(), 256);
+        Assert.Null(bmp);
+    }
+}

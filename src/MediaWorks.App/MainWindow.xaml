@@ -153,6 +153,7 @@
                 <MenuItem Header="Busca semântica (IA)…" Command="{Binding SemanticSearchCommand}"/>
                 <MenuItem Header="Gerar embeddings (IA)" Command="{Binding AiEmbedCommand}"/>
                 <MenuItem Header="Score NSFW (IA)" Command="{Binding AiNsfwCommand}"/>
+                <MenuItem Header="Detectar rostos (IA)" Command="{Binding AiFacesCommand}"/>
                 <Separator/>
                 <MenuItem Header="Capturar tela para pasta" Command="{Binding CaptureScreenCommand}"/>
                 <MenuItem Header="Adquirir do scanner/câmera…" Command="{Binding AcquireScannerCommand}"/>

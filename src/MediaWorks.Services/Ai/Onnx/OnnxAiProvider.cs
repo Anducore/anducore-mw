@@ -21,6 +21,8 @@ public sealed class OnnxAiProvider : IAiProvider, IDisposable
     private readonly object _gate = new();
     private InferenceSession? _image, _text;
     private ClipTokenizer? _tokenizer;
+    private YuNetFaceDetector? _faces;
+    private bool _facesTried;
     private bool _failed;
 
     /// <summary>Tags zero-shot em inglês (CLIP entende melhor em inglês).</summary>
@@ -138,6 +140,32 @@ public sealed class OnnxAiProvider : IAiProvider, IDisposable
             .ToList();
     }
 
+    /// <summary>Detector de faces YuNet — carregado sob demanda (arquivo opcional no dir).</summary>
+    private YuNetFaceDetector? TryLoadFaces()
+    {
+        if (_facesTried) return _faces;
+        lock (_gate)
+        {
+            if (_facesTried) return _faces;
+            _facesTried = true;
+            try
+            {
+                var path = FindModel("face_detection", "yunet", "face");
+                _faces = path is null ? null : new YuNetFaceDetector(path);
+            }
+            catch { _faces = null; }
+            return _faces;
+        }
+    }
+
+    public Task<IReadOnlyList<FaceBox>> DetectFacesAsync(
+        byte[] imageBytes, CancellationToken ct = default)
+    {
+        var det = TryLoadFaces();
+        if (det is null) return Task.FromResult<IReadOnlyList<FaceBox>>([]);
+        return Task.Run<IReadOnlyList<FaceBox>>(() => det.Detect(imageBytes), ct);
+    }
+
     public async Task<double> NsfwScoreAsync(byte[] imageBytes, CancellationToken ct = default)
     {
         var img = await EmbedImageAsync(imageBytes, ct);
@@ -179,5 +207,6 @@ public sealed class OnnxAiProvider : IAiProvider, IDisposable
     {
         _image?.Dispose();
         _text?.Dispose();
+        _faces?.Dispose();
     }
 }

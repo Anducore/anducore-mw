@@ -51,6 +51,7 @@ public class MainViewModel : ObservableObject
             _ => _catalog.IsOpen);
         AiEmbedCommand = new RelayCommand(_ => EnqueueAiEmbeddings(), _ => _catalog.IsOpen);
         AiNsfwCommand = new RelayCommand(_ => EnqueueAiNsfw(), _ => _catalog.IsOpen);
+        AiFacesCommand = new RelayCommand(_ => EnqueueAiFaces(), _ => _catalog.IsOpen);
         SemanticSearchCommand = new RelayCommand(async _ => await SemanticSearchUiAsync(),
             _ => _catalog.IsOpen);
         NewCatalogCommand = new RelayCommand(p => NewCatalogRequested?.Invoke(this, EventArgs.Empty));
@@ -239,6 +240,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand AiTagCommand { get; }
     public RelayCommand AiEmbedCommand { get; }
     public RelayCommand AiNsfwCommand { get; }
+    public RelayCommand AiFacesCommand { get; }
     public RelayCommand SemanticSearchCommand { get; }
     public RelayCommand MigrateCatalogCommand { get; }
     public RelayCommand NewCatalogCommand { get; }
@@ -896,6 +898,17 @@ public class MainViewModel : ObservableObject
         EnqueueAiBatch(provider, "Score NSFW (IA)", ids,
             async (b, id, ct) => await b.NsfwScanAsync(id, ct));
         StatusLeft = "Varredura NSFW enfileirada";
+    }
+
+    private void EnqueueAiFaces()
+    {
+        var provider = ResolveAiProvider(out var err);
+        if (provider is null) { StatusLeft = err; return; }
+        var ids = SelectedOrTabIds();
+        if (ids.Count == 0) return;
+        EnqueueAiBatch(provider, "Detecção de rostos (IA)", ids,
+            async (b, id, ct) => await b.DetectFacesAsync(id, ct));
+        StatusLeft = "Detecção de rostos enfileirada";
     }
 
     /// <summary>Busca semântica: descreve a imagem → embedding → top por cosseno.</summary>

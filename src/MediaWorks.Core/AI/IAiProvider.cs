@@ -24,6 +24,11 @@ public interface IAiProvider
 
     /// <summary>Score 0..1 de conteúdo adulto/sensível (NSFW) — para filtragem.</summary>
     Task<double> NsfwScoreAsync(byte[] imageBytes, CancellationToken ct = default);
+
+    /// <summary>Detecta rostos na imagem (caixas normalizadas 0–1). Default: sem suporte.</summary>
+    Task<IReadOnlyList<FaceBox>> DetectFacesAsync(
+        byte[] imageBytes, CancellationToken ct = default)
+        => Task.FromResult<IReadOnlyList<FaceBox>>([]);
 }
 
 /// <summary>Provider nulo (padrão): IA desligada, tudo no-op.</summary>
