@@ -21,6 +21,7 @@ public class CatalogContext : DbContext
     public DbSet<FileFieldValue> FileFieldValues => Set<FileFieldValue>();
     public DbSet<SavedSearch> SavedSearches => Set<SavedSearch>();
     public DbSet<TaskRecord> TaskRecords => Set<TaskRecord>();
+    public DbSet<CatalogSession> CatalogSessions => Set<CatalogSession>();
 
     protected override void OnModelCreating(ModelBuilder mb)
     {

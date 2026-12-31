@@ -118,6 +118,8 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        if (MainWindow?.DataContext is ViewModels.MainViewModel vm)
+            vm.EndSessionAsync().GetAwaiter().GetResult();
         _queue?.Dispose();
         base.OnExit(e);
     }

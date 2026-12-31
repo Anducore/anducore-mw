@@ -17,6 +17,9 @@ public class MainViewModel : ObservableObject
     private readonly CatalogService _catalog;
     private readonly ITaskQueue _queue;
     private readonly UpdateService _updates = new();
+    private string? _sessionId;
+    private System.Windows.Threading.DispatcherTimer? _heartbeat;
+    private string _sessionsText = "";
     private ReleaseInfo? _update;
     private FileCard? _selectedFile;
     private Infrastructure.WatchFolderService? _watchers;
@@ -299,6 +302,13 @@ public class MainViewModel : ObservableObject
         private set { if (Set(ref _update, value)) Raise(nameof(HasUpdate)); }
     }
     public bool HasUpdate => Update is not null;
+
+    /// <summary>Texto da status bar: instâncias conectadas ao catálogo.</summary>
+    public string SessionsText
+    {
+        get => _sessionsText;
+        private set => Set(ref _sessionsText, value);
+    }
 
     public string TasksSummary => RunningTasks.Count == 0
         ? "Nenhuma tarefa em execução"
@@ -873,8 +883,56 @@ public class MainViewModel : ObservableObject
     }
 
     /// <summary>Fecha o catálogo atual e limpa a UI.</summary>
+    /// <summary>Registra a sessão e inicia o heartbeat (60s) de multi-instância.</summary>
+    private async Task StartSessionAsync()
+    {
+        try
+        {
+            _sessionId = await _catalog.RegisterSessionAsync(
+                System.Reflection.Assembly.GetExecutingAssembly()
+                    .GetName().Version?.ToString());
+            if (_sessionId is null) return;
+            _heartbeat ??= new System.Windows.Threading.DispatcherTimer(
+                System.Windows.Threading.DispatcherPriority.Background)
+            { Interval = TimeSpan.FromSeconds(60) };
+            _heartbeat.Tick -= OnHeartbeatTick;
+            _heartbeat.Tick += OnHeartbeatTick;
+            _heartbeat.Start();
+            await HeartbeatNowAsync();
+        }
+        catch { /* catálogo sem tabela de sessões (schema antigo) */ }
+    }
+
+    private async void OnHeartbeatTick(object? sender, EventArgs e)
+        => await HeartbeatNowAsync();
+
+    private async Task HeartbeatNowAsync()
+    {
+        if (_sessionId is null) return;
+        try
+        {
+            var n = await _catalog.HeartbeatAsync(_sessionId);
+            SessionsText = n <= 1 ? "1 instância" : $"{n} instâncias";
+        }
+        catch { }
+    }
+
+    /// <summary>Encerra a sessão no catálogo (fechar catálogo/app).</summary>
+    public async Task EndSessionAsync()
+    {
+        _heartbeat?.Stop();
+        if (_sessionId is not null)
+        {
+            try { await _catalog.EndSessionAsync(_sessionId); }
+            catch { }
+            _sessionId = null;
+        }
+        SessionsText = "";
+    }
+
     private async Task CloseCatalog()
     {
+        await EndSessionAsync();
         _watchers?.Sync([]);
         _catalog.Close();
         Tabs.Clear();
@@ -983,6 +1041,7 @@ public class MainViewModel : ObservableObject
         await _catalog.CreateAsync(opts);
         await LoadNavAsync();
         RefreshRecentCatalogs();
+        await StartSessionAsync();
         CatalogStatus = $"{provider} · conectado";
         ScanFolderCommand.RaiseCanExecuteChanged();
         Raise(nameof(CatalogIsOpen));
@@ -999,6 +1058,7 @@ public class MainViewModel : ObservableObject
         }
         await LoadNavAsync();
         RefreshRecentCatalogs();
+        await StartSessionAsync();
         CatalogStatus = $"{opts.Provider} · conectado";
         ScanFolderCommand.RaiseCanExecuteChanged();
         Raise(nameof(CatalogIsOpen));

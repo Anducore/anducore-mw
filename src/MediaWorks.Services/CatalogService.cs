@@ -609,6 +609,61 @@ public class CatalogService
             .ToList();
     }
 
+    // ---------- Sessões multi-instância ----------
+
+    /// <summary>Registra esta instância no catálogo; retorna o id da sessão.</summary>
+    public async Task<string?> RegisterSessionAsync(string? appVersion,
+        CancellationToken ct = default)
+    {
+        if (Options is null) return null;
+        await using var ctx = CreateContext();
+        var session = new CatalogSession
+        {
+            MachineName = Environment.MachineName,
+            UserName = Environment.UserName,
+            AppVersion = appVersion,
+        };
+        ctx.CatalogSessions.Add(session);
+        await ctx.SaveChangesAsync(ct);
+        return session.Id;
+    }
+
+    /// <summary>Atualiza o heartbeat da sessão e remove sessões mortas (>10 min).</summary>
+    public async Task<int> HeartbeatAsync(string sessionId, CancellationToken ct = default)
+    {
+        if (Options is null) return 0;
+        await using var ctx = CreateContext();
+        var now = DateTime.UtcNow;
+        var stale = now.AddMinutes(-10);
+        await ctx.CatalogSessions
+            .Where(s => s.HeartbeatUtc < stale)
+            .ExecuteDeleteAsync(ct);
+        await ctx.CatalogSessions
+            .Where(s => s.Id == sessionId)
+            .ExecuteUpdateAsync(u => u.SetProperty(s => s.HeartbeatUtc, now), ct);
+        return await ctx.CatalogSessions.CountAsync(s => s.HeartbeatUtc >= stale, ct);
+    }
+
+    /// <summary>Encerra a sessão (fechamento do app/catálogo).</summary>
+    public async Task EndSessionAsync(string? sessionId, CancellationToken ct = default)
+    {
+        if (Options is null || sessionId is null) return;
+        await using var ctx = CreateContext();
+        await ctx.CatalogSessions.Where(s => s.Id == sessionId)
+            .ExecuteDeleteAsync(ct);
+    }
+
+    /// <summary>Sessões ativas (heartbeat nos últimos 10 min).</summary>
+    public async Task<List<CatalogSession>> GetActiveSessionsAsync(CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        await using var ctx = CreateContext();
+        var stale = DateTime.UtcNow.AddMinutes(-10);
+        return await ctx.CatalogSessions
+            .Where(s => s.HeartbeatUtc >= stale)
+            .OrderBy(s => s.StartedUtc).ToListAsync(ct);
+    }
+
     /// <summary>Arquivos com cor dominante próxima à do arquivo dado, ordenados.</summary>
     public async Task<List<FileItem>> FindSimilarByColorAsync(long fileId,
         int maxDistance = 80, int limit = 200, CancellationToken ct = default)

@@ -45,11 +45,13 @@ public static class CatalogContextFactory
             [
                 """IF COL_LENGTH('Thumbnails','AvgColor') IS NULL ALTER TABLE [Thumbnails] ADD [AvgColor] int NULL""",
                 """IF COL_LENGTH('Galleries','RuleJson') IS NULL ALTER TABLE [Galleries] ADD [RuleJson] nvarchar(max) NULL""",
+                """IF OBJECT_ID('CatalogSessions','U') IS NULL CREATE TABLE [CatalogSessions] ([Id] nvarchar(64) NOT NULL PRIMARY KEY, [MachineName] nvarchar(256) NOT NULL DEFAULT '', [UserName] nvarchar(256) NOT NULL DEFAULT '', [AppVersion] nvarchar(64) NULL, [StartedUtc] datetime2 NOT NULL, [HeartbeatUtc] datetime2 NOT NULL)""",
             ],
             CatalogProvider.PostgreSql =>
             [
                 """ALTER TABLE "Thumbnails" ADD COLUMN IF NOT EXISTS "AvgColor" integer""",
                 """ALTER TABLE "Galleries" ADD COLUMN IF NOT EXISTS "RuleJson" text""",
+                """CREATE TABLE IF NOT EXISTS "CatalogSessions" ("Id" varchar(64) PRIMARY KEY, "MachineName" varchar(256) NOT NULL DEFAULT '', "UserName" varchar(256) NOT NULL DEFAULT '', "AppVersion" varchar(64) NULL, "StartedUtc" timestamp NOT NULL, "HeartbeatUtc" timestamp NOT NULL)""",
             ],
             _ => Array.Empty<string>(),
         };

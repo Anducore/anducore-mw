@@ -580,6 +580,9 @@
                     <TextBlock Text="{Binding Update.Tag, StringFormat='● Atualização {0} disponível'}"
                                FontSize="11.5" Foreground="{DynamicResource OkBrush}"/>
                 </Button>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding SessionsText}" FontSize="11.5"
+                           Foreground="{DynamicResource MutedBrush}" Margin="14,0,0,0"
+                           ToolTip="Instâncias do MediaWorks conectadas a este catálogo"/>
                 <TextBlock DockPanel.Dock="Right" Text="{Binding CatalogStatus}" FontSize="11.5"
                            Foreground="{DynamicResource MutedBrush}"/>
                 <TextBlock DockPanel.Dock="Left" Text="{Binding StatusLeft}" FontSize="11.5"
