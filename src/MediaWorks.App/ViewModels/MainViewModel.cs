@@ -19,6 +19,9 @@ public class MainViewModel : ObservableObject
     private readonly UpdateService _updates = new();
     private ReleaseInfo? _update;
     private FileCard? _selectedFile;
+    private readonly List<NavNode> _back = new();
+    private readonly List<NavNode> _forward = new();
+    private NavNode? _currentNode;
     private TabViewModel? _activeTab;
     private string _statusLeft = "";
     private string _catalogStatus = "Sem catálogo";
@@ -34,6 +37,7 @@ public class MainViewModel : ObservableObject
         OpenCatalogCommand = new RelayCommand(p => NewCatalogRequested?.Invoke(this, EventArgs.Empty));
         ShowTasksCommand = new RelayCommand(_ => ShowTasksRequested?.Invoke(this, EventArgs.Empty));
         AboutCommand = new RelayCommand(_ => AboutRequested?.Invoke(this, EventArgs.Empty));
+        OptionsCommand = new RelayCommand(_ => OptionsRequested?.Invoke(this, EventArgs.Empty));
         CheckUpdatesCommand = new RelayCommand(async _ => await CheckUpdatesAsync(true));
         OpenUpdateCommand = new RelayCommand(_ =>
         {
@@ -48,9 +52,10 @@ public class MainViewModel : ObservableObject
             _ => SelectedCount > 0 && _catalog.IsOpen);
         OpenViewerCommand = new RelayCommand(p =>
         {
-            if (p is FileCard card)
+            var card = p as FileCard ?? SelectedFile;
+            if (card is not null)
                 OpenViewerRequested?.Invoke(this, card);
-        });
+        }, _ => SelectedFile is not null || _catalog.IsOpen);
         CopyFilesCommand = new RelayCommand(async _ => await TransferSelectedAsync(move: false),
             _ => SelectedCount > 0 && _catalog.IsOpen);
         MoveFilesCommand = new RelayCommand(async _ => await TransferSelectedAsync(move: true),
@@ -82,6 +87,14 @@ public class MainViewModel : ObservableObject
             _ => _catalog.IsOpen && ActiveTab is { Files.Count: > 0 });
         InvertSelectionCommand = new RelayCommand(
             _ => InvertSelectionRequested?.Invoke(this, EventArgs.Empty),
+            _ => _catalog.IsOpen && ActiveTab is { Files.Count: > 0 });
+        GoBackCommand = new RelayCommand(async _ => await GoAsync(_back, _forward),
+            _ => _back.Count > 0);
+        GoForwardCommand = new RelayCommand(async _ => await GoAsync(_forward, _back),
+            _ => _forward.Count > 0);
+        GoUpCommand = new RelayCommand(async _ => await GoUpAsync(),
+            _ => _catalog.IsOpen);
+        RegenerateThumbsCommand = new RelayCommand(_ => EnqueueRegenerateThumbs(),
             _ => _catalog.IsOpen && ActiveTab is { Files.Count: > 0 });
         PrintCommand = new RelayCommand(_ => PrintActiveTab(),
             _ => _catalog.IsOpen && ActiveTab is { Files.Count: > 0 });
@@ -126,6 +139,7 @@ public class MainViewModel : ObservableObject
     public event EventHandler? GalleriesRequested;
     public event EventHandler? SlideshowRequested;
     public event EventHandler? InvertSelectionRequested;
+    public event EventHandler? OptionsRequested;
     public event EventHandler? ConvertRequested;
     public event EventHandler? ResizeRequested;
     public event EventHandler? BatchRenameRequested;
@@ -165,9 +179,14 @@ public class MainViewModel : ObservableObject
     public RelayCommand SaveAsGalleryCommand { get; }
     public RelayCommand InvertSelectionCommand { get; }
     public RelayCommand PrintCommand { get; }
+    public RelayCommand GoBackCommand { get; }
+    public RelayCommand GoForwardCommand { get; }
+    public RelayCommand GoUpCommand { get; }
+    public RelayCommand RegenerateThumbsCommand { get; }
     public RelayCommand RefreshTabCommand { get; }
     public RelayCommand CloseCatalogCommand { get; }
     public RelayCommand OpenInExplorerCommand { get; }
+    public RelayCommand OptionsCommand { get; }
     public RelayCommand OpenRecentCatalogCommand { get; }
     public ObservableCollection<CatalogService.RecentCatalog> RecentCatalogs { get; } = new();
     public RelayCommand RotateCommand { get; }
@@ -248,6 +267,9 @@ public class MainViewModel : ObservableObject
         : $"{RunningTasks.Count} tarefa(s) em execução ▸";
 
     public bool CatalogIsOpen => _catalog.IsOpen;
+    public string CatalogInfo => _catalog.Options is { } o
+        ? $"Catálogo: {o.Provider} — {o.ConnectionString}"
+        : "Nenhum catálogo aberto.";
 
     private async Task InitAsync()
     {
@@ -263,7 +285,8 @@ public class MainViewModel : ObservableObject
         }
         RefreshRecentCatalogs();
         ScanFolderCommand.RaiseCanExecuteChanged();
-        _ = CheckUpdatesAsync(false);
+        if (Infrastructure.AppSettings.Get("checkUpdatesOnStart", true))
+            _ = CheckUpdatesAsync(false);
     }
 
     private void BuildEmptyNav()
@@ -376,8 +399,58 @@ public class MainViewModel : ObservableObject
     }
 
     /// <summary>Seleção na árvore: abre/ativa aba com os arquivos da pasta.</summary>
+    /// <summary>Navega para um nó da árvore (registra histórico voltar/avançar).</summary>
     public async Task SelectNodeAsync(NavNode node)
     {
+        if (!_catalog.IsOpen) return;
+        if (_currentNode is not null && !ReferenceEquals(_currentNode, node))
+        {
+            _back.Add(_currentNode);
+            _forward.Clear();
+            GoBackCommand.RaiseCanExecuteChanged();
+            GoForwardCommand.RaiseCanExecuteChanged();
+        }
+        await OpenNodeAsync(node);
+    }
+
+    private async Task GoAsync(List<NavNode> from, List<NavNode> to)
+    {
+        if (from.Count == 0) return;
+        var node = from[^1];
+        from.RemoveAt(from.Count - 1);
+        if (_currentNode is not null) to.Add(_currentNode);
+        await OpenNodeAsync(node);
+        GoBackCommand.RaiseCanExecuteChanged();
+        GoForwardCommand.RaiseCanExecuteChanged();
+    }
+
+    private async Task GoUpAsync()
+    {
+        var folderId = _currentNode?.FolderId ?? ActiveTab?.FolderId;
+        if (folderId is null) return;
+        var folder = await _catalog.GetFolderAsync(folderId.Value);
+        if (folder?.ParentFolderId is not long parentId) return;
+        var node = FindNodeByFolderId(parentId);
+        if (node is not null) await SelectNodeAsync(node);
+    }
+
+    private NavNode? FindNodeByFolderId(long folderId)
+    {
+        NavNode? Find(NavNode n)
+        {
+            if (n.FolderId == folderId) return n;
+            foreach (var c in n.Children)
+                if (Find(c) is { } f) return f;
+            return null;
+        }
+        foreach (var n in NavRoot)
+            if (Find(n) is { } f) return f;
+        return null;
+    }
+
+    private async Task OpenNodeAsync(NavNode node)
+    {
+        _currentNode = node;
         if (!_catalog.IsOpen) return;
         if (node.Special?.StartsWith("kw:") == true)
         {
@@ -469,6 +542,24 @@ public class MainViewModel : ObservableObject
                 });
             }
         });
+    }
+
+    /// <summary>Apaga os thumbs dos arquivos da aba (ou seleção) e regera na fila.</summary>
+    private void EnqueueRegenerateThumbs()
+    {
+        if (ActiveTab is null) return;
+        var ids = (SelectedFiles.Count > 0 ? SelectedFiles : ActiveTab.Files.ToList())
+            .Select(c => c.Item.Id).ToList();
+        var storage = _catalog.LocalStorage;
+        var scan = new ScanService(_catalog.Options!);
+        _queue.Enqueue($"Regenerar {ids.Count} thumbnail(s)", TaskKind.Thumbnails,
+            ids.Count, async (t, ct) =>
+            {
+                await _catalog.DeleteThumbnailsAsync(ids, ct);
+                await scan.GenerateMissingAsync(storage, t, ct);
+                await Application.Current.Dispatcher.InvokeAsync(
+                    async () => await RefreshActiveTab());
+            });
     }
 
     /// <summary>Importa arquivos soltos do Explorer na pasta da aba ativa.</summary>

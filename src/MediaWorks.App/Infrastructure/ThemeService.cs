@@ -14,10 +14,6 @@ namespace MediaWorks.App.Infrastructure;
 /// </summary>
 public static class ThemeService
 {
-    private static readonly string SettingsPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MediaWorks", "appsettings.json");
-
     private static readonly Dictionary<string, (string Dark, string Light)> Palette = new()
     {
         ["BgBrush"] = ("#FF232323", "#FFF5F5F5"),
@@ -45,21 +41,7 @@ public static class ThemeService
 
     /// <summary>Aplica o tema persistido (chamar no startup).</summary>
     public static void ApplySaved()
-    {
-        var light = false;
-        try
-        {
-            if (File.Exists(SettingsPath))
-            {
-                var json = JsonSerializer.Deserialize<JsonElement>(
-                    File.ReadAllText(SettingsPath));
-                light = json.TryGetProperty("theme", out var t)
-                    && t.GetString() == "light";
-            }
-        }
-        catch { /* settings corrompido — usa dark */ }
-        Apply(light);
-    }
+        => Apply(AppSettings.Get("theme") == "light");
 
     /// <summary>Aplica claro ou escuro e persiste.</summary>
     public static void Apply(bool light)
@@ -75,20 +57,6 @@ public static class ThemeService
         ApplicationThemeManager.Apply(
             light ? ApplicationTheme.Light : ApplicationTheme.Dark,
             WindowBackdropType.Mica, updateAccent: false);
-        Save(light);
-    }
-
-    private static void Save(bool light)
-    {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
-            var json = JsonSerializer.Serialize(new
-            {
-                theme = light ? "light" : "dark"
-            });
-            File.WriteAllText(SettingsPath, json);
-        }
-        catch { /* não crítico */ }
+        AppSettings.Set("theme", light ? "light" : "dark");
     }
 }

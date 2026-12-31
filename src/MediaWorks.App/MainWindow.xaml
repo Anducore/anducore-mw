@@ -126,7 +126,7 @@
                 <Separator/>
                 <MenuItem Header="Verificar atualizações" Command="{Binding CheckUpdatesCommand}"/>
                 <Separator/>
-                <MenuItem Header="Opções…" IsEnabled="False"/>
+                <MenuItem Header="Opções…" Command="{Binding OptionsCommand}"/>
             </MenuItem>
             <MenuItem Header="A_juda">
                 <MenuItem Header="Documentação" IsEnabled="False"/>
@@ -140,26 +140,37 @@
         <Border Grid.Row="1" Background="{DynamicResource ToolbarBrush}" BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="0,0,0,1">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0">
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE72B;" FontFamily="Segoe MDL2 Assets" ToolTip="Voltar"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE72A;" FontFamily="Segoe MDL2 Assets" ToolTip="Avançar"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE74A;" FontFamily="Segoe MDL2 Assets" ToolTip="Subir um nível"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE72B;" FontFamily="Segoe MDL2 Assets" ToolTip="Voltar" Command="{Binding GoBackCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE72A;" FontFamily="Segoe MDL2 Assets" ToolTip="Avançar" Command="{Binding GoForwardCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE74A;" FontFamily="Segoe MDL2 Assets" ToolTip="Subir um nível" Command="{Binding GoUpCommand}"/>
                 <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8B7;" FontFamily="Segoe MDL2 Assets" ToolTip="Digitalizar pasta para o catálogo (Ctrl+D)" Command="{Binding ScanFolderCommand}" Foreground="{DynamicResource AccentBrush}"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE72C;" FontFamily="Segoe MDL2 Assets" ToolTip="Regenerar thumbnails (F5)" Foreground="{DynamicResource AccentBrush}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE72C;" FontFamily="Segoe MDL2 Assets" ToolTip="Regenerar thumbnails da seleção/aba" Foreground="{DynamicResource AccentBrush}" Command="{Binding RegenerateThumbsCommand}"/>
                 <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8C8;" FontFamily="Segoe MDL2 Assets" ToolTip="Copiar para pasta…" Command="{Binding CopyFilesCommand}"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8DE;" FontFamily="Segoe MDL2 Assets" ToolTip="Mover para pasta…" Command="{Binding MoveFilesCommand}"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE70F;" FontFamily="Segoe MDL2 Assets" ToolTip="Renomear (F2)" Command="{Binding RenameFileCommand}"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE74D;" FontFamily="Segoe MDL2 Assets" ToolTip="Excluir (Del)" Command="{Binding DeleteFilesCommand}"/>
                 <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE7B3;" FontFamily="Segoe MDL2 Assets" ToolTip="Visualizador"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE7B3;" FontFamily="Segoe MDL2 Assets" ToolTip="Visualizador" Command="{Binding OpenViewerCommand}"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE768;" FontFamily="Segoe MDL2 Assets" ToolTip="Slideshow" Command="{Binding SlideshowCommand}"/>
                 <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE9F5;" FontFamily="Segoe MDL2 Assets" ToolTip="Batch (F12)"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8CB;" FontFamily="Segoe MDL2 Assets" ToolTip="Converter formato"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE9F5;" FontFamily="Segoe MDL2 Assets" ToolTip="Renomear em lote (Ctrl+R)" Command="{Binding BatchRenameCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8CB;" FontFamily="Segoe MDL2 Assets" ToolTip="Converter formato" Command="{Binding ConvertFormatCommand}"/>
                 <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8EC;" FontFamily="Segoe MDL2 Assets" ToolTip="Keywords" Command="{Binding KeywordsCommand}"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE734;" FontFamily="Segoe MDL2 Assets" ToolTip="Avaliação (rating)"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE734;" FontFamily="Segoe MDL2 Assets" ToolTip="Avaliação (rating)" Click="OnRatingMenuClick">
+                    <Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="☆☆☆☆☆ (0)" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="0"/>
+                            <MenuItem Header="★☆☆☆☆ (1)" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="1"/>
+                            <MenuItem Header="★★☆☆☆ (2)" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="2"/>
+                            <MenuItem Header="★★★☆☆ (3)" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="3"/>
+                            <MenuItem Header="★★★★☆ (4)" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="4"/>
+                            <MenuItem Header="★★★★★ (5)" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="5"/>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
                 <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE749;" FontFamily="Segoe MDL2 Assets" ToolTip="Imprimir (Ctrl+P)"/>
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE80A;" FontFamily="Segoe MDL2 Assets" ToolTip="Folha de contato"/>

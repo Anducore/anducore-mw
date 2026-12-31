@@ -25,6 +25,8 @@ public partial class App : Application
             new TasksWindow(_queue) { Owner = window }.Show();
         vm.AboutRequested += (_, _) =>
             new AboutDialog { Owner = window }.ShowDialog();
+        vm.OptionsRequested += (_, _) =>
+            new OptionsDialog(vm.CatalogInfo) { Owner = window }.ShowDialog();
         vm.RenameRequested += async (_, _) =>
         {
             if (vm.SelectedFile is null) return;

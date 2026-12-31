@@ -542,6 +542,20 @@ public class CatalogService
         await ctx.SaveChangesAsync(ct);
     }
 
+    /// <summary>Apaga thumbnails de arquivos (para regeneração).</summary>
+    public async Task DeleteThumbnailsAsync(IEnumerable<long> fileIds,
+        CancellationToken ct = default)
+    {
+        if (Options is null) return;
+        var ids = fileIds.ToList();
+        await using var ctx = CreateContext();
+        var thumbs = await ctx.Thumbnails
+            .Where(t => ids.Contains(t.FileItemId)).ToListAsync(ct);
+        if (thumbs.Count == 0) return;
+        ctx.Thumbnails.RemoveRange(thumbs);
+        await ctx.SaveChangesAsync(ct);
+    }
+
     /// <summary>Pasta catalogada por id (com Volume carregado).</summary>
     public async Task<CatalogFolder?> GetFolderAsync(long folderId, CancellationToken ct = default)
     {

@@ -78,6 +78,16 @@ public partial class MainWindow
         DetailsCol.Width = visible ? new GridLength(300) : new GridLength(0);
     }
 
+    private void OnRatingMenuClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { ContextMenu: { } cm })
+        {
+            cm.PlacementTarget = (Button)sender;
+            cm.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+            cm.IsOpen = true;
+        }
+    }
+
     private void OnThemeMenuOpened(object sender, RoutedEventArgs e)
     {
         ThemeLightItem.IsChecked = Infrastructure.ThemeService.IsLight;
