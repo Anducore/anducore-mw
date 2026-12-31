@@ -89,6 +89,8 @@ public class MainViewModel : ObservableObject
         InvertSelectionCommand = new RelayCommand(
             _ => InvertSelectionRequested?.Invoke(this, EventArgs.Empty),
             _ => _catalog.IsOpen && ActiveTab is { Files.Count: > 0 });
+        PasteImageCommand = new RelayCommand(async _ => await PasteClipboardImageAsync(),
+            _ => _catalog.IsOpen && ActiveTab?.FolderId is not null);
         GoBackCommand = new RelayCommand(async _ => await GoAsync(_back, _forward),
             _ => _back.Count > 0);
         GoForwardCommand = new RelayCommand(async _ => await GoAsync(_forward, _back),
@@ -180,6 +182,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand SaveAsGalleryCommand { get; }
     public RelayCommand InvertSelectionCommand { get; }
     public RelayCommand PrintCommand { get; }
+    public RelayCommand PasteImageCommand { get; }
     public RelayCommand GoBackCommand { get; }
     public RelayCommand GoForwardCommand { get; }
     public RelayCommand GoUpCommand { get; }
@@ -600,6 +603,34 @@ public class MainViewModel : ObservableObject
                 await Application.Current.Dispatcher.InvokeAsync(
                     async () => await RefreshActiveTab());
             });
+    }
+
+    /// <summary>Cola imagem da área de transferência como PNG na pasta da aba.</summary>
+    private async Task PasteClipboardImageAsync()
+    {
+        if (!Clipboard.ContainsImage() || ActiveTab?.FolderId is not long folderId)
+        {
+            StatusLeft = "Nenhuma imagem na área de transferência";
+            return;
+        }
+        var folder = await _catalog.GetFolderAsync(folderId);
+        if (folder is null) return;
+        var dir = Path.Combine(
+            folder.Volume.RootPath,
+            folder.RelativePath.Replace('/', Path.DirectorySeparatorChar));
+        var name = $"clipboard_{DateTime.Now:yyyyMMdd_HHmmss}.png";
+        try
+        {
+            var img = Clipboard.GetImage();
+            var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(img));
+            await using var fs = File.Create(Path.Combine(dir, name));
+            enc.Save(fs);
+            fs.Close();
+            StatusLeft = $"Imagem colada: {name}";
+            await EnqueueRescan(folder.Volume.RootPath);
+        }
+        catch (Exception ex) { StatusLeft = $"Falha ao colar: {ex.Message}"; }
     }
 
     /// <summary>Importa arquivos soltos do Explorer na pasta da aba ativa.</summary>

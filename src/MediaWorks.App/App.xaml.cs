@@ -10,9 +10,15 @@ public partial class App : Application
 {
     private TaskQueue? _queue;
 
-    protected override void OnStartup(StartupEventArgs e)
+    protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (e.Args.Length > 0)
+        {
+            var code = await Cli.CliRunner.RunAsync(e.Args);
+            Shutdown(code);
+            return;
+        }
         Infrastructure.ThemeService.ApplySaved();
         _queue = new TaskQueue(workers: 2);
         var catalog = new CatalogService();

@@ -15,6 +15,7 @@
         <KeyBinding Key="D" Modifiers="Control" Command="{Binding ScanFolderCommand}"/>
         <KeyBinding Key="R" Modifiers="Control" Command="{Binding BatchRenameCommand}"/>
         <KeyBinding Key="F5" Command="{Binding RefreshTabCommand}"/>
+        <KeyBinding Key="V" Modifiers="Control" Command="{Binding PasteImageCommand}"/>
     </ui:FluentWindow.InputBindings>
     <Grid>
         <Grid.RowDefinitions>
@@ -63,6 +64,8 @@
                 <Separator/>
                 <MenuItem Header="Selecionar tudo" InputGestureText="Ctrl+A" Click="OnSelectAllClick"/>
                 <MenuItem Header="Inverter seleção" Command="{Binding InvertSelectionCommand}"/>
+                <Separator/>
+                <MenuItem Header="Colar imagem" Command="{Binding PasteImageCommand}" InputGestureText="Ctrl+V"/>
             </MenuItem>
             <MenuItem Header="_Exibir">
                 <MenuItem Header="Painel de detalhes" IsCheckable="True" IsChecked="True"
