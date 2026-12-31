@@ -359,8 +359,12 @@ aceite ao iniciar cada fase.
 - [x] **Concorrência multi-instância**: heartbeat de sessão por catálogo
       (tabela CatalogSessions + contador na status bar) + rowversion/xmin
       otimista por provider. (resolução de conflitos via UI: pendente)
-- [ ] Importador de catálogo ThumbsPlus (`.tpdb8` JET + SQLite): thumbs, keywords,
-      anotações, galerias, campos de usuário.
+- [x] **Importador de catálogo ThumbsPlus** (`.tpdb8` JET 4.0 via JetDatabaseReader
+      gerenciado — sem OLE DB): volumes, árvore de pastas, arquivos, thumbnails
+      (base64 → blob + pHash + cor média na importação), rating, keywords,
+      anotações, galerias, campos de usuário e buscas salvas (SQL legado).
+      Validado E2E: 177.905 arquivos + thumbs em ~12 min contra LocalDB
+      (`_setup/import-e2e`). Variante SQLite do ThumbsPlus: pendente.
 - [ ] API de plug-ins pública (formatos + passos de batch + storage + provedores de IA).
 - [x] Manutenção: "Limpar catálogo" remove entradas sem arquivo físico
       (verify missing). (compactar/reindex por provider: pendente)
@@ -391,8 +395,8 @@ aceite ao iniciar cada fase.
 - **Concorrência**: multi-instância simultânea exige versionamento otimista em
   todas as tabelas mutáveis, fila de tarefas com locking (`FOR UPDATE`/`UPDLOCK`)
   e tratamento de deadlock/retry — projetar desde o schema inicial, não depois.
-- `.tpdb8` é Access JET — importador exigirá OLE DB/ACE ou leitura via mdbtools;
-  priorizar o formato SQLite do ThumbsPlus se JET for inviável.
+- `.tpdb8` é Access JET 4.0 — resolvido com `JetDatabaseReader` (leitor 100%
+  gerenciado, sem OLE DB/ACE). Resta a variante SQLite (`.tpdb8s`?) do ThumbsPlus.
 - HEIC/AVIF/JXL dependem de codecs (WIC extensions ou DLLs bundled) — resolver licenciamento.
 - **Providers de nuvem**: OAuth por serviço, rate limits, mudanças de API — manter
   cada provider isolado atrás da VFS para falhas não derrubarem o catálogo.

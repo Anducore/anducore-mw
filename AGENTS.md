@@ -61,6 +61,7 @@ src/
                         (rowversion SqlServer / xmin Npgsql)
   MediaWorks.Storage/   providers VFS (LocalStorageProvider)
   MediaWorks.Services/  TaskQueue, ScanService, ThumbnailService (SkiaSharp + aHash),
+                        ThumbsPlusImportService (JetDatabaseReader — .tpdb8 JET 4.0),
                         UpdateService (GitHub Releases), CatalogService (settings)
   MediaWorks.App/       WPF + WPF-UI: shell (menu, toolbar, árvore, grid, detalhes,
                         status, janela de tarefas), dialogs, MVVM próprio
@@ -79,9 +80,12 @@ dotnet run --project src/MediaWorks.App
 
 ## Estado atual
 
-Fase 0 (fundação) praticamente concluída; início da Fase 1 (scan + thumbnails
-funcionais). Ver roadmap em `PROJETO.md`.
+Funcionalmente completo até a Fase 8 parcial: catálogo completo, volumes remotos
+FTP/SFTP, mapa GPS, mapa de providers SQL Server/PostgreSQL/Oracle/MySQL,
+importador ThumbsPlus (.tpdb8 validado E2E com 178k arquivos), release
+v0.1.0-beta publicada com auto-update Velopack. Repo: `Anducore/anducore-mw`.
+Ver roadmap em `PROJETO.md`.
 
-**Atenção — ambiente:** o app exige um engine de banco client/server. Nesta máquina
-não há LocalDB/SQL Server instalado — instalar LocalDB (ou PostgreSQL) para rodar
-o app com catálogo real. Testes unitários não dependem de banco (EF InMemory).
+**Ambiente:** LocalDB v16 instalado (`(localdb)\MSSQLLocalDB`), catálogo padrão
+`MediaWorks`. Repo em `C:\dev\Anducore\MW`. WSL disponível para testar
+PostgreSQL/MySQL/Oracle. Testes unitários não dependem de banco (EF InMemory).

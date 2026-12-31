@@ -7,6 +7,7 @@ using MediaWorks.Core.Storage;
 using MediaWorks.Core.Tasks;
 using MediaWorks.Data;
 using MediaWorks.Services;
+using MediaWorks.Services.Import;
 using MediaWorks.Services.Scanning;
 using MediaWorks.Services.Updates;
 using TaskStatus = MediaWorks.Core.Entities.TaskStatus;
@@ -39,6 +40,7 @@ public class MainViewModel : ObservableObject
         _queue = queue;
 
         ScanFolderCommand = new RelayCommand(_ => ScanFolder(), _ => _catalog.IsOpen);
+        ImportThumbsPlusCommand = new RelayCommand(_ => ImportThumbsPlus(), _ => _catalog.IsOpen);
         NewCatalogCommand = new RelayCommand(p => NewCatalogRequested?.Invoke(this, EventArgs.Empty));
         OpenCatalogCommand = new RelayCommand(p => NewCatalogRequested?.Invoke(this, EventArgs.Empty));
         ShowTasksCommand = new RelayCommand(_ => ShowTasksRequested?.Invoke(this, EventArgs.Empty));
@@ -220,6 +222,7 @@ public class MainViewModel : ObservableObject
     public ObservableCollection<TaskItem> RunningTasks { get; } = new();
 
     public RelayCommand ScanFolderCommand { get; }
+    public RelayCommand ImportThumbsPlusCommand { get; }
     public RelayCommand NewCatalogCommand { get; }
     public RelayCommand OpenCatalogCommand { get; }
     public RelayCommand ShowTasksCommand { get; }
@@ -750,6 +753,33 @@ public class MainViewModel : ObservableObject
                 });
             }
         });
+    }
+
+    /// <summary>Importa um catálogo ThumbsPlus (.tpdb8) para o catálogo aberto.</summary>
+    private void ImportThumbsPlus()
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Importar catálogo ThumbsPlus",
+            Filter = "Catálogo ThumbsPlus (*.tpdb8;*.tpdb;*.mdb)|*.tpdb8;*.tpdb;*.mdb|Todos os arquivos|*.*"
+        };
+        if (dlg.ShowDialog() != true) return;
+
+        var importTask = new ThumbsPlusImportService()
+            .EnqueueImport(_queue, _catalog.Options!, dlg.FileName);
+        _queue.Enqueue("Concluir importação", TaskKind.Other, 0, async (t, ct) =>
+        {
+            while (importTask.Status is TaskStatus.Queued or TaskStatus.Running)
+                await Task.Delay(1000, ct);
+            await Application.Current.Dispatcher.InvokeAsync(async () =>
+            {
+                await LoadNavAsync();
+                StatusLeft = importTask.Status == TaskStatus.Completed
+                    ? "Catálogo ThumbsPlus importado"
+                    : $"Importação terminou: {importTask.Status}";
+            });
+        });
+        StatusLeft = "Importação ThumbsPlus enfileirada — acompanhe em Tarefas";
     }
 
     /// <summary>Apaga os thumbs dos arquivos da aba (ou seleção) e regera na fila.</summary>
