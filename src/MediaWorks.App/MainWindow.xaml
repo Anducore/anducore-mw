@@ -4,6 +4,7 @@
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:vm="clr-namespace:MediaWorks.App.ViewModels"
         xmlns:conv="clr-namespace:MediaWorks.App.Converters"
+        xmlns:ctrl="clr-namespace:MediaWorks.App.Controls"
         Title="MediaWorks" Width="1500" Height="940" MinWidth="900" MinHeight="600"
         ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica"
         Background="{StaticResource BgBrush}">
@@ -302,6 +303,10 @@
                                  SelectionMode="Extended"
                                  BorderThickness="0" Background="Transparent"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.CanContentScroll="True"
+                                 VirtualizingPanel.IsVirtualizing="True"
+                                 VirtualizingPanel.VirtualizationMode="Recycling"
+                                 VirtualizingPanel.ScrollUnit="Pixel"
                                  SelectionChanged="OnFilesSelectionChanged"
                                  MouseDoubleClick="OnFileDoubleClick">
                             <ListBox.ContextMenu>
@@ -344,7 +349,7 @@
                             </ListBox.ContextMenu>
                             <ListBox.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <WrapPanel/>
+                                    <ctrl:VirtualizingWrapPanel/>
                                 </ItemsPanelTemplate>
                             </ListBox.ItemsPanel>
                             <ListBox.ItemTemplate>
