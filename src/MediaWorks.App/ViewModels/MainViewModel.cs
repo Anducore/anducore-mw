@@ -243,7 +243,8 @@ public class MainViewModel : ObservableObject
             new NavNode { Name = "Keywords", Icon = "🏷" },
             new NavNode { Name = "Favoritas", Icon = "★", Special = "favorites" },
             galNode,
-            new NavNode { Name = "Timeline", Icon = "🗓" },
+            new NavNode { Name = "Timeline", Icon = "🗓", IsLazy = true, Special = "timeline",
+                Children = { new NavNode { Name = "…" } } },
             new NavNode { Name = "Mapa", Icon = "🗺" },
         } };
         NavRoot.Add(org);
@@ -264,7 +265,16 @@ public class MainViewModel : ObservableObject
         if (!node.IsLazy || !_catalog.IsOpen) return;
         node.IsLazy = false;
         node.Children.Clear();
-        if (node.FolderId is long fid)
+        if (node.Special == "timeline")
+        {
+            var years = await _catalog.GetTimelineYearsAsync();
+            foreach (var (y, c) in years.OrderByDescending(t => t.Year))
+                node.Children.Add(new NavNode
+                { Name = $"{y} ({c})", Icon = "🗓", Special = $"year:{y}" });
+            if (node.Children.Count == 0)
+                node.Children.Add(new NavNode { Name = "(vazio)" });
+        }
+        else if (node.FolderId is long fid)
         {
             var children = await _catalog.GetChildFoldersAsync(fid);
             foreach (var c in children) node.Children.Add(FolderNode(c));
@@ -281,6 +291,16 @@ public class MainViewModel : ObservableObject
     public async Task SelectNodeAsync(NavNode node)
     {
         if (!_catalog.IsOpen) return;
+        if (node.Special?.StartsWith("year:") == true &&
+            int.TryParse(node.Special[5..], out var year))
+        {
+            var tab = new TabViewModel { Title = $"🗓 {year}" };
+            Tabs.Add(tab);
+            var yearFiles = await _catalog.GetFilesByYearAsync(year);
+            foreach (var f in yearFiles) tab.Files.Add(new FileCard { Item = f });
+            ActiveTab = tab;
+            return;
+        }
         if (node.Special == "favorites")
         {
             var tab = new TabViewModel { Title = "★ Favoritas" };

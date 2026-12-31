@@ -70,22 +70,19 @@ public class ScanService
             ct.ThrowIfCancellationRequested();
             var (abs, rel, parentId) = queue.Dequeue();
 
-            CatalogFolder? folder = null;
-            if (rel.Length > 0)
+            // Pasta correspondente (inclui a raiz "", nomeada com o label do volume)
+            if (!folders.TryGetValue(rel, out var folder))
             {
-                if (!folders.TryGetValue(rel, out folder))
+                folder = new CatalogFolder
                 {
-                    folder = new CatalogFolder
-                    {
-                        VolumeId = volume.Id,
-                        ParentFolderId = parentId,
-                        Name = Path.GetFileName(abs),
-                        RelativePath = rel
-                    };
-                    ctx.Folders.Add(folder);
-                    await ctx.SaveChangesAsync(ct);
-                    folders[rel] = folder;
-                }
+                    VolumeId = volume.Id,
+                    ParentFolderId = parentId,
+                    Name = rel.Length > 0 ? Path.GetFileName(abs) : volume.Label,
+                    RelativePath = rel
+                };
+                ctx.Folders.Add(folder);
+                await ctx.SaveChangesAsync(ct);
+                folders[rel] = folder;
             }
 
             var dirEntries = new List<StorageEntry>();
@@ -95,45 +92,42 @@ public class ScanService
 
             // Upsert de arquivos da pasta
             var fileIds = new List<long>();
-            if (folder is not null)
+            var existing = await ctx.Files
+                .Where(f => f.FolderId == folder.Id)
+                .ToDictionaryAsync(f => f.Name, ct);
+            foreach (var fe in fileEntries)
             {
-                var existing = await ctx.Files
-                    .Where(f => f.FolderId == folder.Id)
-                    .ToDictionaryAsync(f => f.Name, ct);
-                foreach (var fe in fileEntries)
+                if (existing.TryGetValue(fe.Name, out var fi))
                 {
-                    if (existing.TryGetValue(fe.Name, out var fi))
-                    {
-                        fi.Size = fe.Size;
-                        fi.ModifiedUtc = fe.ModifiedUtc;
-                        fi.Kind = FileKindClassifier.Classify(fe.Name);
-                        fi.Extension = Path.GetExtension(fe.Name).TrimStart('.').ToLowerInvariant();
-                    }
-                    else
-                    {
-                        fi = new FileItem
-                        {
-                            FolderId = folder.Id,
-                            Name = fe.Name,
-                            Extension = Path.GetExtension(fe.Name).TrimStart('.').ToLowerInvariant(),
-                            Kind = FileKindClassifier.Classify(fe.Name),
-                            Size = fe.Size,
-                            CreatedUtc = fe.CreatedUtc,
-                            ModifiedUtc = fe.ModifiedUtc
-                        };
-                        ctx.Files.Add(fi);
-                    }
-                    fileIds.Add(fi.Id);
+                    fi.Size = fe.Size;
+                    fi.ModifiedUtc = fe.ModifiedUtc;
+                    fi.Kind = FileKindClassifier.Classify(fe.Name);
+                    fi.Extension = Path.GetExtension(fe.Name).TrimStart('.').ToLowerInvariant();
                 }
-                await ctx.SaveChangesAsync(ct);
+                else
+                {
+                    fi = new FileItem
+                    {
+                        FolderId = folder.Id,
+                        Name = fe.Name,
+                        Extension = Path.GetExtension(fe.Name).TrimStart('.').ToLowerInvariant(),
+                        Kind = FileKindClassifier.Classify(fe.Name),
+                        Size = fe.Size,
+                        CreatedUtc = fe.CreatedUtc,
+                        ModifiedUtc = fe.ModifiedUtc
+                    };
+                    ctx.Files.Add(fi);
+                }
+                fileIds.Add(fi.Id);
+            }
+            await ctx.SaveChangesAsync(ct);
 
-                // Remove do catálogo arquivos que sumiram do disco
-                var gone = existing.Values.Where(f => !fileEntries.Any(e => e.Name == f.Name)).ToList();
-                if (gone.Count > 0)
-                {
-                    ctx.Files.RemoveRange(gone);
-                    await ctx.SaveChangesAsync(ct);
-                }
+            // Remove do catálogo arquivos que sumiram do disco
+            var gone = existing.Values.Where(f => !fileEntries.Any(e => e.Name == f.Name)).ToList();
+            if (gone.Count > 0)
+            {
+                ctx.Files.RemoveRange(gone);
+                await ctx.SaveChangesAsync(ct);
             }
 
             scanned += fileEntries.Count;
@@ -144,7 +138,7 @@ public class ScanService
             foreach (var d in dirEntries)
             {
                 var childRel = string.IsNullOrEmpty(rel) ? d.Name : rel + "/" + d.Name;
-                queue.Enqueue((d.Path, childRel, folder?.Id));
+                queue.Enqueue((d.Path, childRel, folder.Id));
             }
         }
 

@@ -109,7 +109,7 @@ Cada item vira requisito do MediaWorks.
 | Vetores | SkiaSharp (SVG), WPF/Win2D para WMF/EMF | EMF/WMF legados + SVG moderno. |
 | Metadados | MetadataExtractor / escrita XMP própria | EXIF, IPTC, XMP; sidecars `.xmp` para formatos sem embed. |
 | Testes | xUnit + Testcontainers (SQL Server/PostgreSQL reais) ou EF Core InMemory | Testar no dialect real evita falsos positivos. |
-| Distribuição/update | **Velopack** + GitHub Releases | Instalador, delta updates, canais stable/beta — presente desde as builds de teste. |
+| Distribuição/update | **Velopack** + GitHub Releases | Instalador **por usuário** (`%LocalAppData%`, sem admin) — o instalador oferecerá "somente eu" vs "todos os usuários"; delta updates, canais stable/beta — presente desde as builds de teste. |
 
 **Decisão (dono do produto):** WPF + biblioteca Fluent (**WPF UI** / ModernWpf) —
 maior maturidade e versatilidade para as muitas interfaces do projeto; Mica e temas

@@ -159,6 +159,32 @@ public class CatalogService
         await ctx.SaveChangesAsync(ct);
     }
 
+    /// <summary>Anos com arquivos catalogados (nó "Timeline").</summary>
+    public async Task<List<(int Year, int Count)>> GetTimelineYearsAsync(
+        CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        await using var ctx = CreateContext();
+        return await ctx.Files
+            .GroupBy(f => f.CreatedUtc.Year)
+            .Select(g => new ValueTuple<int, int>(g.Key, g.Count()))
+            .ToListAsync(ct);
+    }
+
+    /// <summary>Arquivos criados em um ano (aba da Timeline).</summary>
+    public async Task<List<FileItem>> GetFilesByYearAsync(int year,
+        CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        await using var ctx = CreateContext();
+        return await ctx.Files
+            .Include(f => f.Folder).ThenInclude(f => f.Volume)
+            .Where(f => f.CreatedUtc.Year == year)
+            .OrderBy(f => f.CreatedUtc)
+            .Take(2000)
+            .ToListAsync(ct);
+    }
+
     /// <summary>Arquivos com rating ≥ mínimo (nó "Favoritas").</summary>
     public async Task<List<FileItem>> GetFavoritesAsync(byte minRating = 4,
         CancellationToken ct = default)
