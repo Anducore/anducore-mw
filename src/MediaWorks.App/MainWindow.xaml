@@ -102,6 +102,15 @@
                     <MenuItem Header="Escala de cinza" Command="{Binding FilterCommand}" CommandParameter="grayscale"/>
                     <MenuItem Header="Sépia" Command="{Binding FilterCommand}" CommandParameter="sepia"/>
                     <MenuItem Header="Inverter cores" Command="{Binding FilterCommand}" CommandParameter="invert"/>
+                    <Separator/>
+                    <MenuItem Header="Níveis automáticos" Command="{Binding FilterCommand}" CommandParameter="autolevels"/>
+                    <MenuItem Header="Mais brilho" Command="{Binding FilterCommand}" CommandParameter="brighten"/>
+                    <MenuItem Header="Menos brilho" Command="{Binding FilterCommand}" CommandParameter="darken"/>
+                    <MenuItem Header="Mais contraste" Command="{Binding FilterCommand}" CommandParameter="contrastup"/>
+                    <MenuItem Header="Menos contraste" Command="{Binding FilterCommand}" CommandParameter="contrastdown"/>
+                    <Separator/>
+                    <MenuItem Header="Nitidez" Command="{Binding FilterCommand}" CommandParameter="sharpen"/>
+                    <MenuItem Header="Desfoque" Command="{Binding FilterCommand}" CommandParameter="blur"/>
                 </MenuItem>
                 <Separator/>
                 <MenuItem Header="Renomear em lote…" Command="{Binding BatchRenameCommand}"

@@ -168,19 +168,87 @@ public class ImageEditService
                     0,0,-1,0,255,
                     0,0,0,1,0,
                 }),
+                // brilho/contraste em passos fixos (±32 / ×1.25)
+                "brighten" => TranslateMatrix(32f),
+                "darken" => TranslateMatrix(-32f),
+                "contrastup" => ContrastMatrix(1.25f),
+                "contrastdown" => ContrastMatrix(0.8f),
                 _ => null,
             };
-            if (cm is null) return false;
-            using (cm)
+            if (cm is not null)
             {
-                using var paint = new SKPaint { ColorFilter = cm };
-                using var canvas = new SKCanvas(bmp);
-                canvas.DrawPaint(paint);
+                using (cm)
+                {
+                    using var paint = new SKPaint { ColorFilter = cm };
+                    using var canvas = new SKCanvas(bmp);
+                    canvas.DrawPaint(paint);
+                }
             }
+            else if (filter is "sharpen" or "blur")
+            {
+                using var imf = filter == "sharpen"
+                    ? SKImageFilter.CreateMatrixConvolution(
+                        new SKSizeI(3, 3), new float[]
+                        { 0, -1, 0, -1, 5, -1, 0, -1, 0 },
+                        gain: 1f, bias: 0f,
+                        new SKPointI(1, 1), SKShaderTileMode.Clamp, false)
+                    : SKImageFilter.CreateBlur(2f, 2f);
+                using var srcBmp = bmp.Copy();
+                using var paint = new SKPaint { ImageFilter = imf };
+                using var canvas = new SKCanvas(bmp);
+                canvas.Clear(SKColors.Transparent);
+                canvas.DrawBitmap(srcBmp, 0, 0, paint);
+            }
+            else if (filter == "autolevels")
+            {
+                AutoLevels(bmp);
+            }
+            else return false;
             await EncodeAndWriteAsync(storage, file, bmp, FormatFor(file.Extension), ct);
         }
         await RefreshCatalogAsync(ctx, storage, file, ct);
         return true;
+    }
+
+    /// <summary>Matriz de translação RGB (brilho).</summary>
+    private static SKColorFilter TranslateMatrix(float t)
+        => SKColorFilter.CreateColorMatrix(new float[]
+        {
+            1,0,0,0,t,  0,1,0,0,t,  0,0,1,0,t,  0,0,0,1,0,
+        });
+
+    /// <summary>Matriz de contraste (escala em torno de 128).</summary>
+    private static SKColorFilter ContrastMatrix(float c)
+    {
+        var t = 128f * (1f - c);
+        return SKColorFilter.CreateColorMatrix(new float[]
+        {
+            c,0,0,0,t,  0,c,0,0,t,  0,0,c,0,t,  0,0,0,1,0,
+        });
+    }
+
+    /// <summary>Alongamento de histograma por canal (auto-levels).</summary>
+    private static void AutoLevels(SKBitmap bmp)
+    {
+        var px = bmp.Pixels;
+        byte minR = 255, minG = 255, minB = 255, maxR = 0, maxG = 0, maxB = 0;
+        foreach (var p in px)
+        {
+            if (p.Red < minR) minR = p.Red; if (p.Red > maxR) maxR = p.Red;
+            if (p.Green < minG) minG = p.Green; if (p.Green > maxG) maxG = p.Green;
+            if (p.Blue < minB) minB = p.Blue; if (p.Blue > maxB) maxB = p.Blue;
+        }
+        if (maxR <= minR && maxG <= minG && maxB <= minB) return; // imagem plana
+        for (var i = 0; i < px.Length; i++)
+        {
+            var p = px[i];
+            px[i] = new SKColor(
+                Stretch(p.Red, minR, maxR), Stretch(p.Green, minG, maxG),
+                Stretch(p.Blue, minB, maxB), p.Alpha);
+        }
+        bmp.Pixels = px;
+        static byte Stretch(byte v, byte min, byte max)
+            => max <= min ? v : (byte)Math.Clamp((v - min) * 255 / (max - min), 0, 255);
     }
 
     // ---------- internos ----------

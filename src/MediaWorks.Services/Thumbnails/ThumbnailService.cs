@@ -24,14 +24,22 @@ public class ThumbnailService
             if (file.Kind == FileKind.Font)
                 return await TryFontSpecimenAsync(ctx, file, bytes);
 
-            if (file.Kind == FileKind.Vector &&
-                file.Extension.Equals("svg", StringComparison.OrdinalIgnoreCase))
+            if (file.Kind == FileKind.Vector)
             {
-                using var svg = SvgThumbnailService.Render(bytes, MaxSide);
-                if (svg is null) return null;
-                file.Width = svg.Width;
-                file.Height = svg.Height;
-                return await EncodeThumbAsync(ctx, file, svg);
+                var ext = file.Extension.ToLowerInvariant();
+                using SKBitmap? vec = ext switch
+                {
+                    "svg" => SvgThumbnailService.Render(bytes, MaxSide),
+                    "svgz" => SvgThumbnailService.Render(
+                        DecompressGzip(bytes), MaxSide),
+                    "wmf" or "emf" when OperatingSystem.IsWindows()
+                        => MetafileThumbnailService.Render(bytes, MaxSide),
+                    _ => null,
+                };
+                if (vec is null) return null;
+                file.Width = vec.Width;
+                file.Height = vec.Height;
+                return await EncodeThumbAsync(ctx, file, vec);
             }
 
             if (file.Kind == FileKind.Model3D)
@@ -61,6 +69,19 @@ public class ThumbnailService
         {
             return null; // formato não decodável por este gerador — fica sem thumb
         }
+    }
+
+    private static byte[] DecompressGzip(byte[] bytes)
+    {
+        try
+        {
+            using var gz = new System.IO.Compression.GZipStream(
+                new MemoryStream(bytes), System.IO.Compression.CompressionMode.Decompress);
+            using var ms = new MemoryStream();
+            gz.CopyTo(ms);
+            return ms.ToArray();
+        }
+        catch { return bytes; } // .svgz sem gzip — tenta como texto mesmo
     }
 
     private async Task<Thumbnail?> EncodeThumbAsync(

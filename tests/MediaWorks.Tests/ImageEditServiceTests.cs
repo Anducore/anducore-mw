@@ -158,4 +158,49 @@ public class ImageEditServiceTests : IDisposable
         await using var ctx = Ctx();
         Assert.False(await _svc.ApplyFilterAsync(ctx, _storage, file, "neon"));
     }
+
+    [Theory]
+    [InlineData("autolevels")]
+    [InlineData("sharpen")]
+    [InlineData("blur")]
+    [InlineData("brighten")]
+    [InlineData("darken")]
+    [InlineData("contrastup")]
+    [InlineData("contrastdown")]
+    public async Task Filter_NovosFiltrosPreservamDimensoes(string filter)
+    {
+        var file = await SeedAsync(); // 40x20
+        await using var ctx = Ctx();
+
+        Assert.True(await _svc.ApplyFilterAsync(ctx, _storage, file, filter));
+        var reloaded = SKBitmap.Decode(Path.Combine(_dir, "foto.png"));
+        Assert.Equal(40, reloaded.Width);
+        Assert.Equal(20, reloaded.Height);
+    }
+
+    [Fact]
+    public async Task Filter_AutoLevelsExpandeContraste()
+    {
+        var file = await SeedAsync();
+        await using var ctx = Ctx();
+
+        // imagem de faixa estreita: metade 100, metade 140
+        using (var bmp = new SKBitmap(40, 20))
+        {
+            using (var canvas = new SKCanvas(bmp))
+            {
+                canvas.Clear(new SKColor(100, 100, 100));
+                canvas.DrawRect(20, 0, 20, 20,
+                    new SKPaint { Color = new SKColor(140, 140, 140) });
+            }
+            using var img = SKImage.FromBitmap(bmp);
+            using var data = img.Encode(SKEncodedImageFormat.Png, 90);
+            await File.WriteAllBytesAsync(Path.Combine(_dir, "foto.png"), data.ToArray());
+        }
+
+        Assert.True(await _svc.ApplyFilterAsync(ctx, _storage, file, "autolevels"));
+        var depois = SKBitmap.Decode(Path.Combine(_dir, "foto.png")).Pixels;
+        Assert.Equal(0, depois.Min(p => p.Red));
+        Assert.Equal(255, depois.Max(p => p.Red));
+    }
 }
