@@ -278,9 +278,16 @@ public class MainViewModel : ObservableObject
     public string SortMode
     {
         get => _sortMode;
-        set { if (Set(ref _sortMode, value)) ApplySort(); }
+        set
+        {
+            if (Set(ref _sortMode, value))
+            {
+                Infrastructure.AppSettings.Set("sortMode", value);
+                ApplySort();
+            }
+        }
     }
-    private string _sortMode = "Nome";
+    private string _sortMode = Infrastructure.AppSettings.Get("sortMode") ?? "Nome";
 
     /// <summary>Cards selecionados no grid (mantido pelo code-behind).</summary>
     public List<FileCard> SelectedFiles { get; set; } = new();

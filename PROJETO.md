@@ -307,15 +307,18 @@ aceite ao iniciar cada fase.
       preview 3D interativo.
 - [x] Fontes TTF/OTF/TTC: thumbnail = specimen renderizado (AaBb + família).
       (preview de charset, instalar/remover: pendente)
-- [ ] ZIP como pasta navegável.
+- [x] ZIP como pasta navegável (duplo-clique abre aba com thumbs extraídos).
 - [ ] Arquitetura de plug-ins de decodificação.
 
 ### Fase 4 — Busca avançada e duplicatas
 - [x] aHash 64-bit nos thumbnails + busca de duplicatas quase idênticas
       (distância de Hamming) — dHash e exatas pendentes.
-- [ ] Similaridade visual por métricas (cor/layout), ordenar por semelhança.
-- [x] Buscas salvas (nó "Búsquedas"); smart galleries dinâmicas: pendente.
-- [ ] Mídia offline: catalogar volumes removíveis, busca offline, prompt de montagem.
+- [x] Similaridade visual: pHash (imagens parecidas) e cor dominante
+      (AvgColor nos thumbs), aba de resultados ordenada por semelhança.
+- [x] Buscas salvas (nó "Búsquedas", critérios em JSON); **galerias
+      inteligentes** dinâmicas por regra (kind/rating/keyword/nome).
+- [x] Mídia offline: volumes offline marcados na árvore, thumbs navegáveis
+      offline, prompt "conecte a mídia" com Repetir/Cancelar.
 
 ### Fase 5 — Edição e batch
 - [ ] Ferramentas de edição: crop, cor/níveis, filtros.
@@ -328,33 +331,39 @@ aceite ao iniciar cada fase.
       (padrão `*`/`#` estilo ThumbsPlus) — via fila de tarefas.
 
 ### Fase 6 — Saída
-- [x] Slideshow em tela cheia (F11). (transições/loop configurável: pendente)
+- [x] Slideshow em tela cheia (F11) com intervalo e ordem aleatória
+      configuráveis.
 - [ ] Impressão: layouts N-upp, molduras, legendas, catálogo com header/footer.
 - [x] Contact sheets + impressão (PrintDialog, grid N-upp com rodapé).
 - [x] Export de galeria web estática (HTML5 responsivo: index.html +
       thumbs + imagens, com rating/keywords).
-- [ ] Papel de parede; menu de contexto e Share do Windows.
+- [x] Papel de parede (menu de contexto). (Share do Windows: pendente)
 
 ### Fase 7 — Aquisição e utilitários
-- [ ] TWAIN scanning.
-- [ ] Screen/window capture com auto-save no catálogo.
+- [x] Aquisição via scanner/câmera (WIA COM; TWAIN: pendente).
+- [x] Screen capture com auto-save na pasta catalogada.
 - [x] Watch folders: FileSystemWatcher por volume local com debounce →
       re-scan automático (Opções, default ligado).
-- [ ] CLI (`mediaworks.exe scan|thumb|export ...`).
-- [x] Timeline (anos lazy no árbol). Visão de mapa (GPS): pendente.
+- [x] CLI headless: `mediaworks.exe scan|thumb|stats|find|export`.
+- [x] Timeline (anos lazy na árvore) + **mapa GPS interativo**
+      (WebView2 + Leaflet/OpenStreetMap, marcadores do catálogo).
 
 ### Fase 8 — Nuvem, rede e ecossistema
-- [ ] **Storage providers de nuvem**: OneDrive, Google Drive, SharePoint, FTP, SFTP
-      (WebDAV/S3 a seguir) — autenticação OAuth, navegação, thumbnails sob demanda,
-      cache local, tratamento de offline.
-- [ ] **Providers de banco adicionais**: Oracle e MySQL/MariaDB (SQL Server/LocalDB
-      e PostgreSQL já na base) — seleção na criação do catálogo + migração entre providers.
-- [ ] **Concorrência multi-instância**: versionamento otimista, resolução de
-      conflitos, presença/bloqueios — mesmo PC e via rede.
+- [ ] **Storage providers de nuvem**: OneDrive, Google Drive, SharePoint
+      (WebDAV/S3 a seguir) — autenticação OAuth: depende de registro de apps.
+      (**FTP e SFTP prontos**: providers VFS, scan, credenciais DPAPI,
+      thumbs sob demanda, viewer via stream.)
+- [x] **Providers de banco adicionais**: Oracle (`Oracle.EntityFrameworkCore`) e
+      MySQL/MariaDB (Pomelo) ligados na fábrica e na UI de novo catálogo.
+      (teste de integração real e migração entre providers: pendente)
+- [x] **Concorrência multi-instância**: heartbeat de sessão por catálogo
+      (tabela CatalogSessions + contador na status bar) + rowversion/xmin
+      otimista por provider. (resolução de conflitos via UI: pendente)
 - [ ] Importador de catálogo ThumbsPlus (`.tpdb8` JET + SQLite): thumbs, keywords,
       anotações, galerias, campos de usuário.
 - [ ] API de plug-ins pública (formatos + passos de batch + storage + provedores de IA).
-- [ ] Manutenção do catálogo: compactar, verificar, re-sincronizar, orphans.
+- [x] Manutenção: "Limpar catálogo" remove entradas sem arquivo físico
+      (verify missing). (compactar/reindex por provider: pendente)
 - [ ] i18n: pt-BR + en-US.
 
 ### Fase 9 — Polish e release
