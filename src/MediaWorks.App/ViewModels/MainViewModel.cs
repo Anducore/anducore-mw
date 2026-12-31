@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Windows;
 using MediaWorks.App.Infrastructure;
 using MediaWorks.Core.Entities;
@@ -73,6 +74,8 @@ public class MainViewModel : ObservableObject
             _ => _catalog.IsOpen);
         SlideshowCommand = new RelayCommand(_ => SlideshowRequested?.Invoke(this, EventArgs.Empty),
             _ => ActiveTab?.Files.Count > 0);
+        ExportGalleryCommand = new RelayCommand(_ => ExportWebGallery(),
+            _ => _catalog.IsOpen && ActiveTab is { Files.Count: > 0 });
         RotateCommand = new RelayCommand(p => EnqueueRotate(p),
             _ => SelectedCount > 0 && _catalog.IsOpen);
         ConvertFormatCommand = new RelayCommand(_ => ConvertRequested?.Invoke(this, EventArgs.Empty),
@@ -130,6 +133,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand SetFlagCommand { get; }
     public RelayCommand DuplicatesCommand { get; }
     public RelayCommand SlideshowCommand { get; }
+    public RelayCommand ExportGalleryCommand { get; }
     public RelayCommand RotateCommand { get; }
     public RelayCommand ConvertFormatCommand { get; }
     public RelayCommand ResizeCommand { get; }
@@ -268,7 +272,15 @@ public class MainViewModel : ObservableObject
         if (galNode.Children.Count == 0)
             galNode.Children.Add(new NavNode { Name = "(nenhuma — Organizar ▸ Galerias…)" });
 
-                var searches = await _catalog.GetSavedSearchesAsync();
+                var keywords = await _catalog.GetKeywordsAsync();
+        var kwNode = new NavNode { Name = "Keywords", Icon = "🏷" };
+        foreach (var k in keywords)
+            kwNode.Children.Add(new NavNode
+            { Name = k.Name, Icon = "🏷", Special = $"kw:{k.Name}" });
+        if (kwNode.Children.Count == 0)
+            kwNode.Children.Add(new NavNode { Name = "(ninguna)" });
+
+        var searches = await _catalog.GetSavedSearchesAsync();
         var searchNode = new NavNode { Name = "Búsquedas", Icon = "🔎" };
         foreach (var s in searches)
             searchNode.Children.Add(new NavNode
@@ -278,7 +290,7 @@ public class MainViewModel : ObservableObject
 
         var org = new NavNode { Name = "Organização", Icon = "🗂", Children =
         {
-            new NavNode { Name = "Keywords", Icon = "🏷" },
+            kwNode,
             new NavNode { Name = "Favoritas", Icon = "★", Special = "favorites" },
             galNode,
             searchNode,
@@ -330,6 +342,15 @@ public class MainViewModel : ObservableObject
     public async Task SelectNodeAsync(NavNode node)
     {
         if (!_catalog.IsOpen) return;
+        if (node.Special?.StartsWith("kw:") == true)
+        {
+            var tab = new TabViewModel { Title = $"🏷 {node.Special[3..]}" };
+            Tabs.Add(tab);
+            var kwFiles = await _catalog.GetFilesByKeywordAsync(node.Special[3..]);
+            foreach (var f in kwFiles) tab.Files.Add(new FileCard { Item = f });
+            ActiveTab = tab;
+            return;
+        }
         if (node.Special?.StartsWith("search:") == true &&
             long.TryParse(node.Special[7..], out var searchId))
         {
@@ -404,6 +425,33 @@ public class MainViewModel : ObservableObject
             if (scanTask.Status == TaskStatus.Completed)
                 await scan.GenerateMissingAsync(storage, t, ct);
         });
+    }
+
+    private void ExportWebGallery()
+    {
+        if (ActiveTab is null) return;
+        var dlg = new Microsoft.Win32.OpenFolderDialog
+        { Title = "Pasta de destino da galeria web" };
+        if (dlg.ShowDialog() != true) return;
+
+        var cards = SelectedFiles.Count > 0 ? SelectedFiles.ToList() : ActiveTab.Files.ToList();
+        var storage = _catalog.LocalStorage;
+        var files = cards.Select(c => (
+            c.Item,
+            (byte[]?)c.Item.Thumbnail?.Data,
+            (Func<CancellationToken, Task<Stream>>)(ct =>
+                storage.OpenReadAsync(FileOpsService.AbsolutePath(c.Item), ct)))).ToList();
+        var title = ActiveTab.Title ?? "Galeria MediaWorks";
+        var outDir = dlg.FolderName;
+
+        _queue.Enqueue($"Exportar galeria web ({files.Count} itens)", TaskKind.Export,
+            files.Count, async (t, ct) =>
+            {
+                var index = await new WebGalleryService().ExportAsync(files, outDir, title, ct);
+                t.DoneItems = files.Count;
+                t.Detail = index;
+            });
+        StatusLeft = "Galeria web enfileirada para exportação";
     }
 
     public async Task CreateCatalogAsync(CatalogProvider provider, string connectionString)

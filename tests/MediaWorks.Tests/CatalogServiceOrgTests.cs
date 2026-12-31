@@ -197,6 +197,21 @@ public class CatalogServiceOrgTests
     }
 
     [Fact]
+    public async Task ArquivosPorKeyword()
+    {
+        var (svc, options) = NewService();
+        var id1 = await SeedFileAsync(options, "a.jpg");
+        var id2 = await SeedFileAsync(options, "b.jpg");
+        await svc.AddKeywordsAsync([id1], ["praia"]);
+        await svc.AddKeywordsAsync([id2], ["montanha"]);
+
+        var praia = await svc.GetFilesByKeywordAsync("praia");
+        Assert.Single(praia);
+        Assert.Equal("a.jpg", praia[0].Name);
+        Assert.Empty(await svc.GetFilesByKeywordAsync("inexistente"));
+    }
+
+    [Fact]
     public async Task OperacoesSemCatalogoNaoFalham()
     {
         var svc = new CatalogService(new DbContextOptionsBuilder<CatalogContext>()

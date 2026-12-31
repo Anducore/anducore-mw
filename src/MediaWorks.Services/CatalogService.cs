@@ -179,6 +179,7 @@ public class CatalogService
         await using var ctx = CreateContext();
         return await ctx.Files
             .Include(f => f.Folder).ThenInclude(f => f.Volume)
+            .Include(f => f.Thumbnail)
             .Where(f => f.CreatedUtc.Year == year)
             .OrderBy(f => f.CreatedUtc)
             .Take(2000)
@@ -193,6 +194,7 @@ public class CatalogService
         await using var ctx = CreateContext();
         return await ctx.Files
             .Include(f => f.Folder).ThenInclude(f => f.Volume)
+            .Include(f => f.Thumbnail)
             .Where(f => f.Rating >= minRating)
             .OrderByDescending(f => f.Rating).ThenBy(f => f.Name)
             .ToListAsync(ct);
@@ -433,9 +435,25 @@ public class CatalogService
         var items = await ctx.GalleryItems
             .Where(gi => gi.GalleryId == galleryId)
             .Include(gi => gi.FileItem).ThenInclude(f => f.Folder).ThenInclude(f => f.Volume)
+            .Include(gi => gi.FileItem.Thumbnail)
             .OrderBy(gi => gi.SortOrder)
             .ToListAsync(ct);
         return items.Select(gi => gi.FileItem).ToList();
+    }
+
+    /// <summary>Arquivos con una keyword concreta (nodo del árbol).</summary>
+    public async Task<List<FileItem>> GetFilesByKeywordAsync(string keyword,
+        CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        var kw = keyword.Trim().ToLowerInvariant();
+        await using var ctx = CreateContext();
+        return await ctx.Files
+            .Include(f => f.Folder).ThenInclude(f => f.Volume)
+            .Include(f => f.Thumbnail)
+            .Where(f => f.FileKeywords.Any(fk => fk.Keyword.Name == kw))
+            .OrderBy(f => f.Name)
+            .ToListAsync(ct);
     }
 
     /// <summary>Busca global: nome/extensão do arquivo, keywords e anotações.</summary>
@@ -447,6 +465,7 @@ public class CatalogService
         await using var ctx = CreateContext();
         var files = await ctx.Files
             .Include(f => f.Folder).ThenInclude(f => f.Volume)
+            .Include(f => f.Thumbnail)
             .Where(f => f.Name.Contains(term)
                 || f.FileKeywords.Any(fk => fk.Keyword.Name.Contains(term))
                 || ctx.Annotations.Any(a => a.FileItemId == f.Id && a.Text.Contains(term)))
