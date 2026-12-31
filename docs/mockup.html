@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>MediaWorks — Mockup de Interface</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:"Segoe UI",sans-serif; }
+  body { width:1600px; height:1000px; background:#1b1b1b; color:#e8e8e8; overflow:hidden;
+         display:flex; flex-direction:column; }
+
+  /* ===== Title bar ===== */
+  .titlebar { height:44px; display:flex; align-items:center; gap:10px; padding:0 14px;
+              background:#202020; border-bottom:1px solid #2c2c2c; flex:0 0 auto; }
+  .logo { width:22px; height:22px; border-radius:6px;
+          background:linear-gradient(135deg,#4cc2ff,#0067c0); display:flex;
+          align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#fff; }
+  .appname { font-size:13px; font-weight:600; }
+  .appname span { color:#7d7d7d; font-weight:400; }
+  .winbtns { margin-left:auto; display:flex; gap:22px; color:#9a9a9a; font-size:13px; }
+
+  /* ===== Command bar ===== */
+  .commandbar { height:46px; display:flex; align-items:center; gap:8px; padding:0 14px;
+                background:#252525; border-bottom:1px solid #2e2e2e; flex:0 0 auto; }
+  .cbtn { display:flex; align-items:center; gap:6px; padding:6px 11px; border-radius:6px;
+          font-size:12.5px; color:#d4d4d4; background:transparent; }
+  .cbtn:hover { background:#333; }
+  .cbtn.primary { background:#0067c0; color:#fff; }
+  .csep { width:1px; height:22px; background:#3a3a3a; margin:0 4px; }
+  .crumb { margin-left:10px; font-size:12.5px; color:#a8a8a8; }
+  .crumb b { color:#e8e8e8; font-weight:600; }
+  .search { margin-left:auto; width:330px; height:30px; border-radius:6px; background:#2d2d2d;
+            border:1px solid #3d3d3d; display:flex; align-items:center; gap:8px;
+            padding:0 10px; font-size:12.5px; color:#8f8f8f; }
+
+  .main { display:flex; flex:1; min-height:0; }
+
+  /* ===== Navigation pane ===== */
+  .nav { width:230px; background:#202020; border-right:1px solid #2c2c2c; padding:10px 8px;
+         display:flex; flex-direction:column; gap:2px; flex:0 0 auto; overflow:hidden; }
+  .nav h4 { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:#767676;
+            padding:12px 10px 5px; }
+  .navitem { display:flex; align-items:center; gap:9px; padding:7px 10px; border-radius:6px;
+             font-size:12.8px; color:#cfcfcf; }
+  .navitem.active { background:#2f2f2f; color:#fff; }
+  .navitem.active::before { content:""; width:3px; height:15px; border-radius:2px;
+             background:#4cc2ff; margin-left:-10px; margin-right:7px; }
+  .navitem .count { margin-left:auto; font-size:11px; color:#6f6f6f; }
+  .navitem svg, .gridcard svg { flex:0 0 auto; }
+
+  /* ===== Center ===== */
+  .center { flex:1; display:flex; flex-direction:column; background:#232323; min-width:0; }
+  .tabs { height:38px; display:flex; align-items:flex-end; gap:4px; padding:0 10px;
+          border-bottom:1px solid #2e2e2e; flex:0 0 auto; }
+  .tab { padding:8px 16px; font-size:12.5px; color:#9a9a9a; border-radius:7px 7px 0 0; }
+  .tab.active { background:#2b2b2b; color:#fff; border:1px solid #3a3a3a; border-bottom:none;
+                position:relative; }
+  .tab.active::after { content:""; position:absolute; left:10%; right:10%; bottom:-1px;
+                height:2px; background:#4cc2ff; border-radius:2px; }
+
+  .gridtools { height:40px; display:flex; align-items:center; gap:12px; padding:0 14px;
+               border-bottom:1px solid #2a2a2a; font-size:12px; color:#8f8f8f; flex:0 0 auto; }
+  .pill { padding:4px 11px; border-radius:12px; background:#2e2e2e; font-size:11.5px; }
+  .pill.on { background:#0a3a5c; color:#7fd0ff; }
+  .zoom { margin-left:auto; display:flex; align-items:center; gap:8px; }
+  .ztrack { width:110px; height:3px; border-radius:2px; background:#3d3d3d; position:relative; }
+  .ztrack::after { content:""; position:absolute; left:0; top:0; bottom:0; width:58%;
+                   background:#4cc2ff; border-radius:2px; }
+  .zdot { position:absolute; left:56%; top:50%; width:11px; height:11px; border-radius:50%;
+          background:#fff; transform:translate(-50%,-50%); }
+
+  .grid { flex:1; padding:14px; display:grid; gap:12px;
+          grid-template-columns:repeat(auto-fill,minmax(148px,1fr));
+          grid-auto-rows:172px; align-content:start; overflow:hidden; }
+  .card { background:#2a2a2a; border:1px solid #333; border-radius:9px; overflow:hidden;
+          display:flex; flex-direction:column; }
+  .card.sel { border-color:#4cc2ff; box-shadow:0 0 0 1px #4cc2ff; }
+  .thumb { flex:1; position:relative; display:flex; align-items:center; justify-content:center; }
+  .thumb .badge { position:absolute; top:6px; right:6px; font-size:9.5px; padding:2px 7px;
+                  border-radius:9px; background:rgba(0,0,0,.55); color:#fff; letter-spacing:.04em; }
+  .thumb .stars { position:absolute; bottom:5px; left:7px; font-size:10px; color:#ffd75e;
+                  letter-spacing:1px; }
+  .caption { padding:6px 9px; font-size:11px; color:#c9c9c9; white-space:nowrap;
+             overflow:hidden; text-overflow:ellipsis; }
+  .caption small { display:block; color:#6f6f6f; font-size:10px; margin-top:1px; }
+
+  /* ===== Details pane ===== */
+  .details { width:300px; background:#202020; border-left:1px solid #2c2c2c;
+             display:flex; flex-direction:column; flex:0 0 auto; overflow:hidden; }
+  .dhead { padding:12px 14px 8px; font-size:11px; text-transform:uppercase;
+           letter-spacing:.08em; color:#767676; }
+  .preview { margin:0 14px; height:170px; border-radius:9px; overflow:hidden;
+             position:relative; display:flex; align-items:center; justify-content:center; }
+  .dsection { padding:12px 14px; border-top:1px solid #2a2a2a; }
+  .dsection h5 { font-size:11px; color:#8f8f8f; margin-bottom:8px; font-weight:600; }
+  .krow { display:flex; justify-content:space-between; font-size:12px; padding:3px 0; }
+  .krow span:first-child { color:#7d7d7d; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { font-size:11px; padding:4px 10px; border-radius:11px; background:#2d3d4a;
+          color:#8fd2ff; }
+  .chip.add { background:#2b2b2b; color:#8f8f8f; border:1px dashed #4a4a4a; }
+  .histo { height:52px; display:flex; align-items:flex-end; gap:3px; }
+  .histo i { flex:1; border-radius:2px 2px 0 0;
+             background:linear-gradient(180deg,#4cc2ff,#1a5f9e); }
+
+  /* ===== Status bar ===== */
+  .statusbar { height:28px; display:flex; align-items:center; gap:18px; padding:0 14px;
+               background:#1e1e1e; border-top:1px solid #2c2c2c; font-size:11.5px;
+               color:#8f8f8f; flex:0 0 auto; }
+  .statusbar .task { display:flex; align-items:center; gap:7px; color:#7fd0ff; }
+  .spin { width:11px; height:11px; border-radius:50%; border:2px solid #1a5f9e;
+          border-top-color:#7fd0ff; }
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="logo">MW</div>
+  <div class="appname">MediaWorks <span>— Catálogo: Fotos.mwdb (LocalDB)</span></div>
+  <div class="winbtns">— ▢ ✕</div>
+</div>
+
+<div class="commandbar">
+  <div class="cbtn">◀</div><div class="cbtn">▶</div>
+  <div class="csep"></div>
+  <div class="cbtn primary">＋ Digitalizar pasta</div>
+  <div class="cbtn">⟳ Re-thumbnail</div>
+  <div class="cbtn">⚙ Batch</div>
+  <div class="cbtn">⧉ Exportar galeria</div>
+  <div class="crumb">Este PC ▸ Imagens ▸ <b>Viagem Japão 2024</b></div>
+  <div class="search">🔎&nbsp; Buscar nome, keyword, conteúdo…</div>
+</div>
+
+<div class="main">
+
+  <!-- NAV -->
+  <div class="nav">
+    <h4>Navegação</h4>
+    <div class="navitem">📁 Este PC <span class="count">12.482</span></div>
+    <div class="navitem active">📂 Imagens <span class="count">8.301</span></div>
+    <div class="navitem">💽 HD Externo (offline) <span class="count">3.977</span></div>
+    <h4>Nuvem</h4>
+    <div class="navitem">☁ OneDrive <span class="count">1.240</span></div>
+    <div class="navitem">☁ Google Drive</div>
+    <div class="navitem">🌐 NAS · SFTP <span class="count">204</span></div>
+    <h4>Organização</h4>
+    <div class="navitem">🏷 Keywords <span class="count">86</span></div>
+    <div class="navitem">★ Favoritas <span class="count">312</span></div>
+    <div class="navitem">🖼 Galerias <span class="count">14</span></div>
+    <div class="navitem">🗓 Timeline</div>
+    <div class="navitem">🗺 Mapa</div>
+    <h4>Sistema</h4>
+    <div class="navitem">⏳ Tarefas <span class="count">3</span></div>
+    <div class="navitem">🔍 Buscas salvas</div>
+  </div>
+
+  <!-- CENTER -->
+  <div class="center">
+    <div class="tabs">
+      <div class="tab">Fotos 2024</div>
+      <div class="tab active">Viagem Japão 2024</div>
+      <div class="tab">Busca: “torre”</div>
+      <div class="tab">＋</div>
+    </div>
+    <div class="gridtools">
+      <span class="pill on">Todos</span><span class="pill">Imagens</span>
+      <span class="pill">Vídeos</span><span class="pill">3D</span><span class="pill">Fontes</span>
+      <span style="margin-left:8px">Ordenar: Data ▾</span>
+      <div class="zoom">🔍<div class="ztrack"><div class="zdot"></div></div>192px</div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <!-- DETAILS -->
+  <div class="details">
+    <div class="dhead">Detalhes</div>
+    <div class="preview" id="preview">
+      <span style="font-size:34px;opacity:.9">🗼</span>
+      <span class="badge" style="position:absolute;top:8px;right:8px;font-size:9.5px;
+        padding:2px 7px;border-radius:9px;background:rgba(0,0,0,.55)">RAW</span>
+    </div>
+    <div class="dsection">
+      <h5>IMG_4521.CR3</h5>
+      <div class="krow"><span>Dimensões</span><span>8192 × 5464</span></div>
+      <div class="krow"><span>Tamanho</span><span>28,4 MB</span></div>
+      <div class="krow"><span>Data</span><span>14/03/2024 18:42</span></div>
+      <div class="krow"><span>Câmera</span><span>Canon EOS R6</span></div>
+      <div class="krow"><span>Lente</span><span>RF 24-105mm f/4L</span></div>
+      <div class="krow"><span>Exposição</span><span>f/8 · 1/250 · ISO 100</span></div>
+      <div class="krow"><span>Volume</span><span>Este PC</span></div>
+    </div>
+    <div class="dsection">
+      <h5>Keywords</h5>
+      <div class="chips">
+        <span class="chip">viagem</span><span class="chip">japão</span>
+        <span class="chip">arquitetura</span><span class="chip">noite</span>
+        <span class="chip add">＋ adicionar</span>
+      </div>
+    </div>
+    <div class="dsection">
+      <h5>Histograma</h5>
+      <div class="histo">
+        <i style="height:22%"></i><i style="height:34%"></i><i style="height:58%"></i>
+        <i style="height:80%"></i><i style="height:64%"></i><i style="height:45%"></i>
+        <i style="height:70%"></i><i style="height:92%"></i><i style="height:60%"></i>
+        <i style="height:38%"></i><i style="height:26%"></i><i style="height:18%"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="statusbar">
+  <span>1.240 itens · 184 selecionados</span>
+  <span class="task"><span class="spin"></span>Gerando thumbnails — 327 restantes</span>
+  <span class="task"><span class="spin"></span>Batch “Web 1080p” — 62%</span>
+  <span style="margin-left:auto">Catálogo: LocalDB · 2 instâncias conectadas</span>
+  <span style="color:#5fbf77">● Atualização v0.3.0-beta disponível</span>
+</div>
+
+<script>
+const thumbs = [
+  ["🗼","#2b3a55,#0e1626","IMG_4521.CR3","RAW",5],
+  ["⛩","#5a2b3a,#26101a","IMG_4522.CR3","RAW",4],
+  ["🏯","#2b4a3a,#0f2019","IMG_4540.jpg","JPG",5],
+  ["🌸","#5a4a2b,#241c0f","IMG_4555.jpg","JPG",3],
+  ["🎬","#3a2b55,#150f26","trem.mp4","MP4",4],
+  ["🗻","#2b3f5a,#0f1a26","fuji.dng","RAW",5],
+  ["🏮","#5a332b,#261310","gion.heic","HEIC",4],
+  ["🎞","#444,#1a1a1a","corte.mkv","MKV",2],
+  ["🧊","#2b505a,#0f2226","drone.avif","AVIF",4],
+  ["🗾","#365a2b,#152610","mapa.svg","SVG",3],
+  ["📦","#4a2b55,#1e0f26","castelo.glb","3D",4],
+  ["🔤","#55502b,#262410","NotoSansJP.ttf","FONT",5],
+  ["🌃","#2b3555,#101527","shibuya.CR3","RAW",5],
+  ["🍜","#5a452b,#241a10","ramen.jpg","JPG",4],
+  ["🚄","#2b4a55,#0f1f26","shinkansen.mp4","MP4",5],
+  ["🎋","#3a5a2b,#172410","bambu.webp","WEBP",4],
+  ["🗼","#55352b,#261410","skyline.dng","RAW",3],
+  ["🏯","#2b5550,#0f2623","osaka.jpg","JPG",4],
+  ["⛩","#5a2b45,#26101d","fushimi.heic","HEIC",5],
+  ["🌸","#5a2b2b,#261010","hanami.jpg","JPG",4],
+  ["📦","#2b3a55,#0e1626","ponte.stl","3D",3],
+  ["🎬","#443355,#1a1226","timelapse.webm","WEBM",4],
+];
+const grid = document.getElementById('grid');
+thumbs.forEach(([icon,c,nome,tag,st],i)=>{
+  const [c1,c2]=c.split(',');
+  grid.innerHTML += `
+    <div class="card ${i===0?'sel':''}">
+      <div class="thumb" style="background:linear-gradient(140deg,${c1},${c2})">
+        <span style="font-size:30px;opacity:.85">${icon}</span>
+        <span class="badge">${tag}</span>
+        <span class="stars">${'★'.repeat(st)}${'☆'.repeat(5-st)}</span>
+      </div>
+      <div class="caption">${nome}<small>8192×5464 · ${i%3?'Este PC':'OneDrive'}</small></div>
+    </div>`;
+});
+document.getElementById('preview').style.background =
+  'linear-gradient(140deg,#2b3a55,#0e1626)';
+</script>
+</body>
+</html>
