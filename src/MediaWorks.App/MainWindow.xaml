@@ -138,6 +138,7 @@
                 <MenuItem Header="Encontrar duplicatas" Command="{Binding DuplicatesCommand}"/>
                 <MenuItem Header="Encontrar similares" Command="{Binding SimilarCommand}"/>
                 <MenuItem Header="Encontrar cores similares" Command="{Binding SimilarColorCommand}"/>
+                <MenuItem Header="Mapa (GPS)…" Command="{Binding MapCommand}"/>
                 <Separator/>
                 <MenuItem Header="Capturar tela para pasta" Command="{Binding CaptureScreenCommand}"/>
                 <MenuItem Header="Adquirir do scanner/câmera…" Command="{Binding AcquireScannerCommand}"/>

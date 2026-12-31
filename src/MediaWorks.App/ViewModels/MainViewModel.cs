@@ -93,6 +93,8 @@ public class MainViewModel : ObservableObject
             _ => SelectedFile is not null && _catalog.IsOpen);
         SimilarColorCommand = new RelayCommand(async _ => await FindSimilarByColor(),
             _ => SelectedFile is not null && _catalog.IsOpen);
+        MapCommand = new RelayCommand(async _ => await OpenMapAsync(),
+            _ => _catalog.IsOpen);
         OpenInMapCommand = new RelayCommand(_ =>
         {
             if (SelectedFile?.Gps is not { } g) return;
@@ -232,6 +234,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand AcquireScannerCommand { get; }
     public RelayCommand SimilarCommand { get; }
     public RelayCommand SimilarColorCommand { get; }
+    public RelayCommand MapCommand { get; }
     public RelayCommand OpenInMapCommand { get; }
     public RelayCommand PropertiesCommand { get; }
     public RelayCommand RemoveFromGalleryCommand { get; }
@@ -477,7 +480,7 @@ public class MainViewModel : ObservableObject
             searchNode,
             new NavNode { Name = "Timeline", Icon = "🗓", IsLazy = true, Special = "timeline",
                 Children = { new NavNode { Name = "…" } } },
-            new NavNode { Name = "Mapa", Icon = "🗺" },
+            new NavNode { Name = "Mapa", Icon = "🗺", Special = "map" },
         } };
         NavRoot.Add(org);
         _ = SyncWatchersAsync();
@@ -598,6 +601,11 @@ public class MainViewModel : ObservableObject
             var yearFiles = await _catalog.GetFilesByYearAsync(year);
             foreach (var f in yearFiles) tab.AddFile(f);
             ActiveTab = tab;
+            return;
+        }
+        if (node.Special == "map")
+        {
+            await OpenMapAsync();
             return;
         }
         if (node.Special == "favorites")
@@ -1319,6 +1327,30 @@ public class MainViewModel : ObservableObject
         if (s is null) return null;
         try { return await s.OpenReadAsync(FileOpsService.AbsolutePath(item)); }
         catch { return null; }
+    }
+
+    /// <summary>Abre o mapa interativo (WebView2+Leaflet) com todos os arquivos com GPS.</summary>
+    private async Task OpenMapAsync()
+    {
+        if (_catalog.Options is null) return;
+        StatusLeft = "Carregando arquivos com GPS…";
+        var files = await _catalog.GetGpsFilesAsync();
+        var markers = new List<Views.MapWindow.Marker>();
+        foreach (var f in files)
+        {
+            var meta = f.MetadataJson is null ? null
+                : System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(f.MetadataJson);
+            if (meta is null) continue;
+            var g = GpsParser.FromMetadata(meta);
+            if (g is { } gps) markers.Add(new Views.MapWindow.Marker(gps.Lat, gps.Lon, f.Name));
+        }
+        if (markers.Count == 0)
+        {
+            StatusLeft = "Nenhum arquivo com coordenadas GPS no catálogo";
+            return;
+        }
+        StatusLeft = $"Mapa: {markers.Count} arquivos com GPS";
+        new Views.MapWindow(markers) { Owner = Application.Current.MainWindow }.Show();
     }
 
     /// <summary>Enfileira regeneração de thumbnails da seleção.</summary>

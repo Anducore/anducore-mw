@@ -871,6 +871,17 @@ public class CatalogService
         return await q.OrderBy(f => f.Name).Take(2000).ToListAsync(ct);
     }
 
+    /// <summary>Arquivos com metadados GPS (para o mapa interativo).</summary>
+    public async Task<List<FileItem>> GetGpsFilesAsync(CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        await using var ctx = CatalogContextFactory.Create(Options);
+        return await ctx.Files
+            .Include(f => f.Folder).ThenInclude(f => f.Volume)
+            .Where(f => f.MetadataJson != null && f.MetadataJson.Contains("GPS Latitude"))
+            .ToListAsync(ct);
+    }
+
     public async Task<List<FileItem>> GetFilesAsync(long folderId, CancellationToken ct = default)
     {
         if (Options is null) return [];
