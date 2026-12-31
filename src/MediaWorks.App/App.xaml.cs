@@ -10,6 +10,12 @@ public partial class App : Application
 {
     private TaskQueue? _queue;
 
+    public App()
+    {
+        // Velopack: processa args de instalação/atalhos antes de qualquer UI.
+        Velopack.VelopackApp.Build().Run();
+    }
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);

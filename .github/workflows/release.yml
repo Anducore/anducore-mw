@@ -26,7 +26,17 @@ jobs:
             --self-contained true -o artifacts/app `
             -p:PublishSingleFile=false -p:IncludeNativeLibrariesForSelfExtract=true
 
-      - name: Zip artifacts
+      - name: Pack (Velopack)
+        run: |
+          dotnet tool update -g vpk
+          $ver = "${GITHUB_REF_NAME}".TrimStart('v')
+          $prere = "${GITHUB_REF_NAME}" -match '-beta|-alpha|-rc'
+          $channel = $(if ($prere) { 'beta' } else { 'win' })
+          vpk pack -u MediaWorks -v $ver -p artifacts/app -o artifacts/releases `
+            --packTitle "MediaWorks" --packAuthors "Anducore" `
+            --mainExe "MediaWorks.exe" --channel $channel
+
+      - name: Zip artifacts (portable, sem instalador)
         run: |
           $tag = "${GITHUB_REF_NAME}"
           Compress-Archive -Path artifacts/app/* `
@@ -35,6 +45,8 @@ jobs:
       - name: GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: artifacts/MediaWorks-*.zip
+          files: |
+            artifacts/MediaWorks-*-win-x64.zip
+            artifacts/releases/*
           generate_release_notes: true
           prerelease: ${{ contains(github.ref_name, '-beta') || contains(github.ref_name, '-alpha') || contains(github.ref_name, '-rc') }}

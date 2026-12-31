@@ -44,11 +44,13 @@ public class MainViewModel : ObservableObject
         AboutCommand = new RelayCommand(_ => AboutRequested?.Invoke(this, EventArgs.Empty));
         OptionsCommand = new RelayCommand(_ => OptionsRequested?.Invoke(this, EventArgs.Empty));
         CheckUpdatesCommand = new RelayCommand(async _ => await CheckUpdatesAsync(true));
-        OpenUpdateCommand = new RelayCommand(_ =>
+        OpenUpdateCommand = new RelayCommand(async _ =>
         {
-            if (_update is not null)
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
-                    _update.PageUrl) { UseShellExecute = true });
+            if (_update is null) return;
+            if (await Infrastructure.VelopackUpdater.TryApplyAsync(_update.IsPrerelease))
+                return; // aplicando — app reinicia
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                _update.PageUrl) { UseShellExecute = true });
         });
         CloseTabCommand = new RelayCommand(p => CloseTab(p as TabViewModel));
         RenameFileCommand = new RelayCommand(_ => RenameRequested?.Invoke(this, EventArgs.Empty),
