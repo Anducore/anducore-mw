@@ -164,7 +164,7 @@ public class ScanService
             .Where(f => f.Thumbnail == null &&
                    (f.Kind == FileKind.Image || f.Kind == FileKind.Raw ||
                     f.Kind == FileKind.Video || f.Kind == FileKind.Document ||
-                    f.Kind == FileKind.Vector))
+                    f.Kind == FileKind.Vector || f.Kind == FileKind.Font))
             .OrderBy(f => f.Id)
             .ToListAsync(ct);
 

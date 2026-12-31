@@ -441,6 +441,15 @@ public class CatalogService
         return items.Select(gi => gi.FileItem).ToList();
     }
 
+    /// <summary>Pasta catalogada por id (com Volume carregado).</summary>
+    public async Task<CatalogFolder?> GetFolderAsync(long folderId, CancellationToken ct = default)
+    {
+        if (Options is null) return null;
+        await using var ctx = CreateContext();
+        return await ctx.Folders.Include(f => f.Volume)
+            .FirstOrDefaultAsync(f => f.Id == folderId, ct);
+    }
+
     /// <summary>Arquivos con una keyword concreta (nodo del árbol).</summary>
     public async Task<List<FileItem>> GetFilesByKeywordAsync(string keyword,
         CancellationToken ct = default)

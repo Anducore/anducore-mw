@@ -21,6 +21,9 @@ public class ThumbnailService
             await source.CopyToAsync(ms, ct);
             var bytes = ms.ToArray();
 
+            if (file.Kind == FileKind.Font)
+                return await TryFontSpecimenAsync(ctx, file, bytes);
+
             using var bitmap = SKBitmap.Decode(bytes);
             if (bitmap is null) return null;
 
@@ -55,6 +58,70 @@ public class ThumbnailService
         {
             return null; // formato não decodável por este gerador — fica sem thumb
         }
+    }
+
+    /// <summary>Renderiza um specimen ("AaBb" + nome) para arquivos de fonte.</summary>
+    private static Task<Thumbnail?> TryFontSpecimenAsync(
+        CatalogContext ctx, FileItem file, byte[] bytes)
+    {
+        using var data = SKData.CreateCopy(bytes);
+        using var typeface = SKTypeface.FromData(data);
+        if (typeface is null) return Task.FromResult<Thumbnail?>(null);
+
+        const int w = MaxSide, h = MaxSide;
+        using var surface = SKSurface.Create(new SKImageInfo(w, h));
+        var canvas = surface.Canvas;
+        canvas.Clear(new SKColor(0x25, 0x25, 0x26));
+
+        using var paint = new SKPaint { Color = SKColors.White, IsAntialias = true };
+
+        var family = typeface.FamilyName ?? file.Name;
+        using (var font = new SKFont(typeface, 22))
+        {
+            using var namePaint = new SKPaint { Color = new SKColor(0x99, 0x99, 0x99) };
+            canvas.DrawText(Truncate(font, family, w - 24), 12, 30, SKTextAlign.Left,
+                font, namePaint);
+        }
+
+        using (var font = new SKFont(typeface, 64))
+            canvas.DrawText("AaBb", 12, 118, SKTextAlign.Left, font, paint);
+
+        using (var font = new SKFont(typeface, 26))
+            canvas.DrawText("CcDdEeFf 0123456789", 12, 168, SKTextAlign.Left, font, paint);
+
+        using (var font = new SKFont(typeface, 18))
+        {
+            using var lorem = new SKPaint { Color = new SKColor(0xBB, 0xBB, 0xBB) };
+            canvas.DrawText(Truncate(font,
+                "The quick brown fox jumps over the lazy dog", w - 24),
+                12, 210, SKTextAlign.Left, font, lorem);
+            canvas.DrawText(Truncate(font,
+                "Rápido cão marrom 0123456789", w - 24),
+                12, 238, SKTextAlign.Left, font, lorem);
+        }
+
+        using var image = surface.Snapshot();
+        using var encoded = image.Encode(SKEncodedImageFormat.Jpeg, 85);
+
+        var thumb = file.Thumbnail ?? new Thumbnail { FileItem = file };
+        thumb.Width = w;
+        thumb.Height = h;
+        thumb.Data = encoded.ToArray();
+        thumb.MimeType = "image/jpeg";
+        thumb.CreatedUtc = DateTime.UtcNow;
+        if (file.Thumbnail is null)
+            ctx.Thumbnails.Add(thumb);
+        file.MetadataJson ??= System.Text.Json.JsonSerializer.Serialize(
+            new Dictionary<string, string> { ["Font.Family"] = family });
+        return Task.FromResult<Thumbnail?>(thumb);
+    }
+
+    private static string Truncate(SKFont font, string text, float maxWidth)
+    {
+        if (font.MeasureText(text) <= maxWidth) return text;
+        while (text.Length > 4 && font.MeasureText(text + "…") > maxWidth)
+            text = text[..^1];
+        return text + "…";
     }
 
     /// <summary>Extrai EXIF/IPTC/XMP via MetadataExtractor → FileItem.MetadataJson.</summary>

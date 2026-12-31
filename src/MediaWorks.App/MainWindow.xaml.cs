@@ -43,6 +43,20 @@ public partial class MainWindow
     private void OnSelectAllClick(object sender, RoutedEventArgs e)
         => FilesGrid.SelectAll();
 
+    private void OnFilesDragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop)
+            ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private async void OnFilesDrop(object sender, DragEventArgs e)
+    {
+        if (Vm is null) return;
+        if (e.Data.GetData(DataFormats.FileDrop) is string[] paths)
+            await Vm.ImportDroppedAsync(paths);
+    }
+
     private void DetailsPanelChanged(object sender, RoutedEventArgs e)
     {
         if (!IsInitialized) return; // dispara durante o load do XAML

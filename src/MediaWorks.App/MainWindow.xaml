@@ -313,7 +313,9 @@
                                  VirtualizingPanel.VirtualizationMode="Recycling"
                                  VirtualizingPanel.ScrollUnit="Pixel"
                                  SelectionChanged="OnFilesSelectionChanged"
-                                 MouseDoubleClick="OnFileDoubleClick">
+                                 MouseDoubleClick="OnFileDoubleClick"
+                                 AllowDrop="True"
+                                 DragOver="OnFilesDragOver" Drop="OnFilesDrop">
                             <ListBox.ContextMenu>
                                 <ContextMenu>
                                     <MenuItem Header="Abrir no visualizador" FontWeight="SemiBold"

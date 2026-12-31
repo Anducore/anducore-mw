@@ -80,3 +80,42 @@ public class ThumbnailServiceTests
         Assert.Equal(64, ThumbnailService.HammingDistance(0, ulong.MaxValue));
     }
 }
+
+public class FontThumbnailTests
+{
+    [Fact]
+    public async Task FonteGeraSpecimen()
+    {
+        var fontsDir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Fonts");
+        var ttf = Directory.Exists(fontsDir)
+            ? Directory.EnumerateFiles(fontsDir, "*.ttf").FirstOrDefault() : null;
+        if (ttf is null) return; // sem fontes no ambiente
+
+        var options = new DbContextOptionsBuilder<MediaWorks.Data.CatalogContext>()
+            .UseInMemoryDatabase($"font_{Guid.NewGuid():N}").Options;
+        await using var ctx = new MediaWorks.Data.CatalogContext(options);
+        var file = new MediaWorks.Core.Entities.FileItem
+        {
+            Name = Path.GetFileName(ttf), Extension = ".ttf",
+            Kind = MediaWorks.Core.Entities.FileKind.Font,
+            Folder = new MediaWorks.Core.Entities.CatalogFolder
+            {
+                Name = "f", RelativePath = "f",
+                Volume = new MediaWorks.Core.Entities.CatalogVolume
+                { Kind = MediaWorks.Core.Entities.VolumeKind.Local, Label = "v",
+                  RootPath = "/x", SerialOrEndpoint = "s" }
+            }
+        };
+        ctx.Files.Add(file);
+        await ctx.SaveChangesAsync();
+
+        var svc = new MediaWorks.Services.Thumbnails.ThumbnailService();
+        await using var src = File.OpenRead(ttf);
+        var thumb = await svc.GenerateAsync(ctx, file, src);
+
+        Assert.NotNull(thumb);
+        Assert.True(thumb!.Data.Length > 500); // JPEG renderizado
+        Assert.Equal(256, thumb.Width);
+    }
+}

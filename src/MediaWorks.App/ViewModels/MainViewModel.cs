@@ -427,6 +427,66 @@ public class MainViewModel : ObservableObject
         });
     }
 
+    /// <summary>Importa arquivos soltos do Explorer na pasta da aba ativa.</summary>
+    public async Task ImportDroppedAsync(string[] paths)
+    {
+        if (ActiveTab?.FolderId is not long folderId)
+        {
+            StatusLeft = "Solte os arquivos sobre uma aba de pasta para importar";
+            return;
+        }
+        var folder = await _catalog.GetFolderAsync(folderId);
+        if (folder is null) return;
+        var destDir = Path.Combine(
+            folder.Volume.RootPath,
+            folder.RelativePath.Replace('/', Path.DirectorySeparatorChar));
+
+        var files = paths.Where(File.Exists).ToList();
+        var dirs = paths.Where(Directory.Exists).ToList();
+        var copied = 0;
+        foreach (var src in files)
+        {
+            var dest = Path.Combine(destDir, Path.GetFileName(src));
+            if (File.Exists(dest)) continue;
+            try { File.Copy(src, dest); copied++; }
+            catch (Exception ex) { StatusLeft = $"Falha ao copiar: {ex.Message}"; }
+        }
+        foreach (var dir in dirs) // copia recursiva simples
+            copied += CopyDir(dir, Path.Combine(destDir, Path.GetFileName(dir)));
+
+        if (copied == 0)
+        {
+            StatusLeft = "Nenhum arquivo novo para importar";
+            return;
+        }
+        StatusLeft = $"{copied} arquivo(s) copiados — re-digitalizando…";
+        var scan = new ScanService(_catalog.Options!);
+        var storage = _catalog.LocalStorage;
+        var scanTask = scan.EnqueueScan(_queue, storage, folder.Volume.RootPath);
+        _queue.Enqueue("Gerar thumbnails", TaskKind.Thumbnails, 0, async (t, ct) =>
+        {
+            while (scanTask.Status is TaskStatus.Queued or TaskStatus.Running)
+                await Task.Delay(500, ct);
+            if (scanTask.Status == TaskStatus.Completed)
+                await scan.GenerateMissingAsync(storage, t, ct);
+        });
+    }
+
+    private static int CopyDir(string src, string dest)
+    {
+        var n = 0;
+        Directory.CreateDirectory(dest);
+        foreach (var f in Directory.EnumerateFiles(src))
+        {
+            var d = Path.Combine(dest, Path.GetFileName(f));
+            if (File.Exists(d)) continue;
+            File.Copy(f, d); n++;
+        }
+        foreach (var sub in Directory.EnumerateDirectories(src))
+            n += CopyDir(sub, Path.Combine(dest, Path.GetFileName(sub)));
+        return n;
+    }
+
     private void ExportWebGallery()
     {
         if (ActiveTab is null) return;
