@@ -53,9 +53,11 @@ public sealed class OnnxAiProvider : IAiProvider, IDisposable
                 return true;
             try
             {
-                var img = Path.Combine(_dir, "image_encoder.onnx");
-                var txt = Path.Combine(_dir, "text_encoder.onnx");
-                if (!File.Exists(img) || !File.Exists(txt)) { _failed = true; return false; }
+                // aceita os nomes comuns de export CLIP (image/text_encoder,
+                // vision/text_model, variantes quantizadas, model.onnx fundido)
+                var img = FindModel("image_encoder", "vision_model");
+                var txt = FindModel("text_encoder", "text_model");
+                if (img is null || txt is null) { _failed = true; return false; }
                 _image ??= new InferenceSession(img);
                 _text ??= new InferenceSession(txt);
                 _tokenizer ??= ClipTokenizer.FromDirectory(_dir);
@@ -63,6 +65,18 @@ public sealed class OnnxAiProvider : IAiProvider, IDisposable
             }
             catch { _failed = true; return false; }
         }
+    }
+
+    private string? FindModel(params string[] bases)
+    {
+        foreach (var b in bases)
+        {
+            var exact = Path.Combine(_dir, b + ".onnx");
+            if (File.Exists(exact)) return exact;
+            var variant = Directory.EnumerateFiles(_dir, b + "*.onnx").FirstOrDefault();
+            if (variant is not null) return variant;
+        }
+        return null;
     }
 
     public async Task<float[]?> EmbedImageAsync(byte[] imageBytes, CancellationToken ct = default)
@@ -85,10 +99,21 @@ public sealed class OnnxAiProvider : IAiProvider, IDisposable
         return await Task.Run(() =>
         {
             var ids = _tokenizer!.Encode(text);
-            var tensor = new DenseTensor<long>(
-                ids.Select(i => (long)i).ToArray(), [1, ids.Length]);
-            var input = _text!.InputMetadata.Keys.First();
-            using var results = _text.Run([NamedOnnxValue.CreateFromTensor(input, tensor)]);
+            var inputs = new List<NamedOnnxValue>();
+            foreach (var (name, meta) in _text!.InputMetadata)
+            {
+                if (meta.ElementType != typeof(long) && meta.ElementType != typeof(int))
+                    continue;
+                var n = meta.Dimensions.Length > 1 && meta.Dimensions[1] > 0
+                    ? meta.Dimensions[1] : ids.Length;
+                var data = name.Contains("mask", StringComparison.OrdinalIgnoreCase)
+                    ? Enumerable.Repeat(1L, n).ToArray()
+                    : ids.Select(i => (long)i).Concat(Enumerable.Repeat(0L, Math.Max(0, n - ids.Length)))
+                        .Take(n).ToArray();
+                inputs.Add(NamedOnnxValue.CreateFromTensor(name,
+                    new DenseTensor<long>(data, [1, n])));
+            }
+            using var results = _text.Run(inputs);
             return VectorMath.NormalizeL2(results.First().AsTensor<float>().ToArray());
         }, ct);
     }

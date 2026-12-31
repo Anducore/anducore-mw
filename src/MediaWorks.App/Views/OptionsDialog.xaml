@@ -63,7 +63,7 @@
                      ToolTip="Nome do modelo (ex.: gpt-4o-mini, llava)"/>
             <PasswordBox x:Name="AiApiKeyBox" Margin="0,6,0,0" IsEnabled="False"
                      ToolTip="Chave de API (guardada criptografada — DPAPI)"/>
-            <TextBlock Text="Quando um provedor estiver ativo: auto-tag, busca por conteúdo e filtro NSFW."
+            <TextBlock Text="Quando um provedor estiver ativo: auto-tag, busca por conteúdo e filtro NSFW. ONNX: pasta com image_encoder.onnx + text_encoder.onnx + vocab.json + merges.txt (ex.: clip-vit-base-patch32 do HuggingFace; aceita vision_model*.onnx/text_model*.onnx)."
                        FontSize="11" Margin="0,6,0,0"
                        Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
             <TextBlock x:Name="CatalogText" Margin="0,14,0,0" FontSize="11"
