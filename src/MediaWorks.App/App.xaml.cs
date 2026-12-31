@@ -99,8 +99,9 @@ public partial class App : Application
         {
             if (vm.ActiveTab is not { } tab || tab.Files.Count == 0) return;
             var start = vm.SelectedFile is { } sel ? tab.Files.IndexOf(sel) : 0;
-            new SlideshowWindow(tab.Files.ToList(), Math.Max(0, start),
-                Infrastructure.AppSettings.Get("slideshowSeconds", 4),
+            var secs = int.TryParse(Infrastructure.AppSettings.Get("slideshowSeconds"),
+                out var s4) ? s4 : 4;
+            new SlideshowWindow(tab.Files.ToList(), Math.Max(0, start), secs,
                 Infrastructure.AppSettings.Get("slideshowShuffle", false)).Show();
         };
         vm.GalleriesRequested += async (_, _) =>

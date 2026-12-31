@@ -393,3 +393,28 @@ public class AdvancedSearchTests
         Assert.Equal(3, todos.Count);
     }
 }
+
+public class GpsParseTests
+{
+    [Fact]
+    public void ParseDmsConverteParaDecimal()
+    {
+        var meta = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(
+            """{"GPS.GPS Latitude":"35° 41' 22.63\"","GPS.GPS Latitude Ref":"North","GPS.GPS Longitude":"139° 41' 30.00\"","GPS.GPS Longitude Ref":"East"}""")!;
+        var g = GpsParser.FromMetadata(meta);
+        Assert.NotNull(g);
+        Assert.Equal(35.6896, g!.Value.Lat, 3);
+        Assert.Equal(139.6917, g.Value.Lon, 3);
+    }
+
+    [Fact]
+    public void ParseDmsSulNegativo()
+    {
+        var meta = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(
+            """{"GPS.GPS Latitude":"22° 54' 10.00\"","GPS.GPS Latitude Ref":"S","GPS.GPS Longitude":"43° 12' 34.00\"","GPS.GPS Longitude Ref":"W"}""")!;
+        var g = GpsParser.FromMetadata(meta);
+        Assert.NotNull(g);
+        Assert.True(g!.Value.Lat < 0);
+        Assert.True(g.Value.Lon < 0);
+    }
+}

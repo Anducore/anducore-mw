@@ -61,6 +61,22 @@ public class FileCard : ObservableObject
         }
     }
 
+    private (double Lat, double Lon)? _gps;
+    private bool _gpsParsed;
+
+    /// <summary>Coordenadas GPS decimais (EXIF), ou null.</summary>
+    public (double Lat, double Lon)? Gps
+    {
+        get
+        {
+            if (!_gpsParsed) { _gps = TryParseGps(); _gpsParsed = true; }
+            return _gps;
+        }
+    }
+
+    private (double Lat, double Lon)? TryParseGps()
+        => Services.GpsParser.FromMetadata(Meta);
+
     public bool IsSelected
     {
         get => _isSelected;

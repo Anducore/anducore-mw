@@ -609,6 +609,17 @@ public class CatalogService
             .ToList();
     }
 
+    /// <summary>Nº de arquivos por pasta (para contadores da árvore de navegação).</summary>
+    public async Task<Dictionary<long, int>> GetFolderCountsAsync(CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        await using var ctx = CreateContext();
+        return await ctx.Files
+            .GroupBy(f => f.FolderId)
+            .Select(g => new { g.Key, C = g.Count() })
+            .ToDictionaryAsync(x => x.Key, x => x.C, ct);
+    }
+
     // ---------- Sessões multi-instância ----------
 
     /// <summary>Registra esta instância no catálogo; retorna o id da sessão.</summary>

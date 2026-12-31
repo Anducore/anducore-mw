@@ -35,7 +35,8 @@ public partial class OptionsDialog
         XmpBox.Checked += (_, _) => AppSettings.Set("writeXmpSidecars", true);
         XmpBox.Unchecked += (_, _) => AppSettings.Set("writeXmpSidecars", false);
         for (var i = 1; i <= 15; i++) SlideSecsBox.Items.Add($"{i}s");
-        SlideSecsBox.Text = $"{AppSettings.Get("slideshowSeconds", 4)}s";
+        SlideSecsBox.Text =
+            $"{(int.TryParse(AppSettings.Get("slideshowSeconds"), out var ss) ? ss : 4)}s";
         SlideShuffleBox.IsChecked = AppSettings.Get("slideshowShuffle", false);
         SlideSecsBox.SelectionChanged += (_, _) =>
         {

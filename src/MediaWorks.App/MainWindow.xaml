@@ -378,6 +378,9 @@
                                     <MenuItem Header="Abrir local no Explorer" CommandParameter="{Binding}"
                                               Command="{Binding PlacementTarget.DataContext.OpenInExplorerCommand,
                                                   RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <MenuItem Header="Abrir no mapa (GPS)"
+                                              Command="{Binding PlacementTarget.DataContext.OpenInMapCommand,
+                                                  RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <Separator/>
                                     <MenuItem Header="Avaliação">
                                         <MenuItem Header="☆☆☆☆☆" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="0"/>

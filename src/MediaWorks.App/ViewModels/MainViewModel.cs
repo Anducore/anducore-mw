@@ -20,6 +20,7 @@ public class MainViewModel : ObservableObject
     private string? _sessionId;
     private System.Windows.Threading.DispatcherTimer? _heartbeat;
     private string _sessionsText = "";
+    private Dictionary<long, int> _folderCounts = [];
     private ReleaseInfo? _update;
     private FileCard? _selectedFile;
     private Infrastructure.WatchFolderService? _watchers;
@@ -89,6 +90,17 @@ public class MainViewModel : ObservableObject
             _ => SelectedFile is not null && _catalog.IsOpen);
         SimilarColorCommand = new RelayCommand(async _ => await FindSimilarByColor(),
             _ => SelectedFile is not null && _catalog.IsOpen);
+        OpenInMapCommand = new RelayCommand(_ =>
+        {
+            if (SelectedFile?.Gps is not { } g) return;
+            var lat = g.Lat.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var lon = g.Lon.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = $"https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=15/{lat}/{lon}",
+                UseShellExecute = true
+            });
+        }, _ => SelectedFile?.Gps is not null);
         PropertiesCommand = new RelayCommand(_ =>
         {
             if (SelectedFile is null) return;
@@ -212,6 +224,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand AcquireScannerCommand { get; }
     public RelayCommand SimilarCommand { get; }
     public RelayCommand SimilarColorCommand { get; }
+    public RelayCommand OpenInMapCommand { get; }
     public RelayCommand PropertiesCommand { get; }
     public RelayCommand RemoveFromGalleryCommand { get; }
     public RelayCommand RegenThumbsCommand { get; }
@@ -391,6 +404,7 @@ public class MainViewModel : ObservableObject
         if (!_catalog.IsOpen) { BuildEmptyNav(); return; }
 
         var volumes = await _catalog.GetVolumesAsync();
+        _folderCounts = await _catalog.GetFolderCountsAsync();
         var estePc = new NavNode { Name = "Este PC", Icon = "🖥" };
         foreach (var v in volumes)
         {
@@ -460,6 +474,7 @@ public class MainViewModel : ObservableObject
         Name = f.Name,
         Icon = "📁",
         FolderId = f.Id,
+        Count = _folderCounts.TryGetValue(f.Id, out var c) && c > 0 ? (long)c : null,
         IsLazy = true,
         Children = { new NavNode { Name = "…" } }
     };
