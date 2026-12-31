@@ -298,8 +298,10 @@ aceite ao iniciar cada fase.
 
 ### Fase 3 — Formatos avançados
 - [ ] RAW (LibRaw), PSD, JPEG2000, AVIF, HEIC, JXL, ICO, TIFF multipage.
-- [x] Vetores: **SVG** via Svg.Skia (render direto no pipeline de thumbs).
-      (WMF/EMF e PDF preview: pendente — shell thumbs já cobre PDF parcial)
+- [x] Vetores: **SVG/SVGZ** via Svg.Skia e **WMF/EMF** via GDI+
+      (MetafileThumbnailService) — direto no pipeline de thumbs.
+- [x] **PDF preview** via PDFium (Docnet.Core): primeira página renderizada
+      nativamente — não depende de handler de thumbnail instalado no Windows.
 - [ ] Vídeo/áudio via FFmpeg (thumbnail em timestamp configurável + preview);
       containers/codecs modernos além do alcance do DirectShow.
 - [x] **Formatos 3D** (STL binário/ascii, OBJ): thumbnail via renderizador
@@ -322,7 +324,9 @@ aceite ao iniciar cada fase.
       offline, prompt "conecte a mídia" com Repetir/Cancelar.
 
 ### Fase 5 — Edição e batch
-- [ ] Ferramentas de edição: crop, cor/níveis, filtros.
+- [x] Ferramentas de edição: crop (viewer), rotação, conversão, redimensionar,
+      marca d'água, renomear — e filtros: cinza/sépia/inverter, auto-levels,
+      brilho/contraste ±, nitidez, desfoque.
       _(rotate 90/180/270, convert JPEG/PNG/WebP/BMP e resize com proporção_
       _já funcionam em lote via fila de tarefas; JPEG lossless pendente)_
 - [ ] **Batch engine**: passos composáveis, sets nomeados, set chamando set,

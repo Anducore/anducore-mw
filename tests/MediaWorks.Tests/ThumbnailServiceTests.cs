@@ -141,3 +141,36 @@ public class SvgThumbnailTests
         Assert.Null(bmp);
     }
 }
+
+public class PdfThumbnailTests
+{
+    [Fact]
+    public void RenderizaPrimeiraPaginaPdf()
+    {
+        var pdf = "%PDF-1.4\n" +
+            "1 0 obj <</Type/Catalog/Pages 2 0 R>> endobj\n" +
+            "2 0 obj <</Type/Pages/Kids[3 0 R]/Count 1>> endobj\n" +
+            "3 0 obj <</Type/Page/Parent 2 0 R/MediaBox[0 0 200 100]" +
+            "/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>> endobj\n" +
+            "4 0 obj <</Length 44>>stream\n" +
+            "BT /F1 24 Tf 20 50 Td (Ola) Tj ET\n" +
+            "endstream endobj\n" +
+            "5 0 obj <</Type/Font/Subtype/Type1/BaseFont/Helvetica>> endobj\n" +
+            "trailer <</Root 1 0 R>>\n%%EOF";
+        var bmp = MediaWorks.Services.Thumbnails.PdfThumbnailService.Render(
+            System.Text.Encoding.ASCII.GetBytes(pdf), 256);
+        Assert.NotNull(bmp);
+        Assert.True(bmp!.Width >= 200);
+        // texto "Ola" deve produzir pixels escuros na página branca
+        Assert.Contains(bmp.Pixels, p => p.Red < 100);
+        bmp.Dispose();
+    }
+
+    [Fact]
+    public void PdfInvalidoRetornaNull()
+    {
+        var bmp = MediaWorks.Services.Thumbnails.PdfThumbnailService.Render(
+            "não é pdf"u8.ToArray(), 256);
+        Assert.Null(bmp);
+    }
+}

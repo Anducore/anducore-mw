@@ -51,6 +51,13 @@ public class ThumbnailService
                 return await EncodeThumbAsync(ctx, file, bitmap3d);
             }
 
+            if (file.Extension.Equals("pdf", StringComparison.OrdinalIgnoreCase))
+            {
+                using var pdf = PdfThumbnailService.Render(bytes, MaxSide);
+                if (pdf is null) return null;
+                return await EncodeThumbAsync(ctx, file, pdf);
+            }
+
             using var bitmap = SKBitmap.Decode(bytes);
             if (bitmap is null) return null;
 
