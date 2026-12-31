@@ -327,28 +327,58 @@ public class CatalogService
     {
         if (Options is null) return [];
         await using var ctx = CreateContext();
-        var thumbs = await ctx.Thumbnails
+        // fase 1: só ids+hashes (nunca carrega blobs — catálogos grandes explodiriam RAM)
+        var pairs = await ctx.Thumbnails
             .Where(t => t.PHash != null)
-            .Include(t => t.FileItem).ThenInclude(f => f.Folder).ThenInclude(f => f.Volume)
+            .Select(t => new { t.FileItemId, PHash = t.PHash!.Value })
             .ToListAsync(ct);
 
-        var visited = new HashSet<long>();
-        var result = new List<FileItem>();
-        for (var i = 0; i < thumbs.Count; i++)
+        // union-find lock-free: checagem O(n²) paralela, grupos = componentes
+        // conectados (determinístico — o agrupamento greedy não paraleliza)
+        var parent = new int[pairs.Count];
+        for (var i = 0; i < parent.Length; i++) parent[i] = i;
+
+        int Find(int x)
         {
-            if (!visited.Add(thumbs[i].FileItemId)) continue;
-            var group = new List<FileItem> { thumbs[i].FileItem };
-            for (var j = i + 1; j < thumbs.Count; j++)
-            {
-                if (visited.Contains(thumbs[j].FileItemId)) continue;
-                if (Hamming(thumbs[i].PHash!.Value, thumbs[j].PHash!.Value) <= maxDistance)
-                {
-                    visited.Add(thumbs[j].FileItemId);
-                    group.Add(thumbs[j].FileItem);
-                }
-            }
-            if (group.Count > 1) result.AddRange(group);
+            while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x]; }
+            return x;
         }
+        void Union(int a, int b)
+        {
+            while (true)
+            {
+                var ra = Find(a); var rb = Find(b);
+                if (ra == rb) return;
+                var lo = Math.Min(ra, rb); var hi = Math.Max(ra, rb);
+                if (System.Threading.Interlocked.CompareExchange(
+                        ref parent[hi], lo, hi) == hi) return;
+            }
+        }
+
+        System.Threading.Tasks.Parallel.For(0, pairs.Count, i =>
+        {
+            for (var j = i + 1; j < pairs.Count; j++)
+                if (Hamming(pairs[i].PHash, pairs[j].PHash) <= maxDistance)
+                    Union(i, j);
+        });
+
+        var groups = new Dictionary<int, List<long>>();
+        for (var i = 0; i < pairs.Count; i++)
+        {
+            var r = Find(i);
+            if (!groups.TryGetValue(r, out var g)) groups[r] = g = [];
+            g.Add(pairs[i].FileItemId);
+        }
+
+        // fase 2: carrega só os FileItems casados (em blocos — limite de parâmetros)
+        var ids = groups.Values.Where(g => g.Count > 1).SelectMany(g => g).ToHashSet();
+        var result = new List<FileItem>();
+        foreach (var chunk in ids.Chunk(900))
+            result.AddRange(await ctx.Files
+                .Where(f => chunk.Contains(f.Id))
+                .Include(f => f.Folder).ThenInclude(f => f.Volume)
+                .Include(f => f.Thumbnail)
+                .ToListAsync(ct));
         return result;
 
         static int Hamming(ulong a, ulong b)
@@ -683,19 +713,19 @@ public class CatalogService
     {
         if (Options is null) return [];
         await using var ctx = CreateContext();
-        var src = await ctx.Thumbnails.FirstOrDefaultAsync(t => t.FileItemId == fileId, ct);
-        if (src?.PHash is not ulong hash) return [];
-        var thumbs = await ctx.Thumbnails
+        var hash = await ctx.Thumbnails.Where(t => t.FileItemId == fileId)
+            .Select(t => t.PHash).FirstOrDefaultAsync(ct);
+        if (hash is not ulong h) return [];
+        var pairs = await ctx.Thumbnails
             .Where(t => t.PHash != null && t.FileItemId != fileId)
-            .Include(t => t.FileItem).ThenInclude(f => f.Folder).ThenInclude(f => f.Volume)
+            .Select(t => new { t.FileItemId, PHash = t.PHash!.Value })
             .ToListAsync(ct);
-        return thumbs
-            .Select(t => (t.FileItem, d: Hamming(hash, t.PHash!.Value)))
+        var ranked = pairs
+            .Select(p => (p.FileItemId, d: Hamming(h, p.PHash)))
             .Where(x => x.d <= maxDistance)
-            .OrderBy(x => x.d)
-            .Take(limit)
-            .Select(x => x.FileItem)
-            .ToList();
+            .OrderBy(x => x.d).Take(limit).ToList();
+        return await LoadFilesRankedAsync(ctx, ranked.Select(x => x.FileItemId),
+            ranked.ToDictionary(x => x.FileItemId, x => x.d), ct);
     }
 
     /// <summary>Nº de arquivos por pasta (para contadores da árvore de navegação).</summary>
@@ -770,19 +800,34 @@ public class CatalogService
     {
         if (Options is null) return [];
         await using var ctx = CreateContext();
-        var src = await ctx.Thumbnails.FirstOrDefaultAsync(t => t.FileItemId == fileId, ct);
-        if (src?.AvgColor is not int color) return [];
-        var thumbs = await ctx.Thumbnails
+        var color = await ctx.Thumbnails.Where(t => t.FileItemId == fileId)
+            .Select(t => t.AvgColor).FirstOrDefaultAsync(ct);
+        if (color is not int c) return [];
+        var pairs = await ctx.Thumbnails
             .Where(t => t.AvgColor != null && t.FileItemId != fileId)
-            .Include(t => t.FileItem).ThenInclude(f => f.Folder).ThenInclude(f => f.Volume)
+            .Select(t => new { t.FileItemId, AvgColor = t.AvgColor!.Value })
             .ToListAsync(ct);
-        return thumbs
-            .Select(t => (t.FileItem, d: ColorDistance(color, t.AvgColor!.Value)))
+        var ranked = pairs
+            .Select(p => (p.FileItemId, d: ColorDistance(c, p.AvgColor)))
             .Where(x => x.d <= maxDistance)
-            .OrderBy(x => x.d)
-            .Take(limit)
-            .Select(x => x.FileItem)
-            .ToList();
+            .OrderBy(x => x.d).Take(limit).ToList();
+        return await LoadFilesRankedAsync(ctx, ranked.Select(x => x.FileItemId),
+            ranked.ToDictionary(x => x.FileItemId, x => x.d), ct);
+    }
+
+    /// <summary>Carrega FileItems (Folder/Volume/Thumbnail) por ids, na ordem do rank.</summary>
+    private static async Task<List<FileItem>> LoadFilesRankedAsync(
+        CatalogContext ctx, IEnumerable<long> ids, Dictionary<long, int> rank,
+        CancellationToken ct)
+    {
+        var files = new List<FileItem>();
+        foreach (var chunk in ids.ToHashSet().Chunk(900))
+            files.AddRange(await ctx.Files
+                .Where(f => chunk.Contains(f.Id))
+                .Include(f => f.Folder).ThenInclude(f => f.Volume)
+                .Include(f => f.Thumbnail)
+                .ToListAsync(ct));
+        return files.OrderBy(f => rank.GetValueOrDefault(f.Id)).ToList();
     }
 
     /// <summary>Busca semântica: arquivos cujo embedding de IA é mais próximo
@@ -794,19 +839,30 @@ public class CatalogService
         await using var ctx = CreateContext();
         var candidates = await ctx.Files
             .Where(f => f.EmbeddingJson != null)
-            .Include(f => f.Folder).ThenInclude(f => f.Volume)
-            .Include(f => f.Thumbnail)
+            .Select(f => new { f.Id, f.EmbeddingJson })
             .ToListAsync(ct);
-        var results = new List<(FileItem, float)>();
+        var scored = new List<(long Id, float Score)>();
         foreach (var f in candidates)
         {
             float[]? emb = null;
             try { emb = System.Text.Json.JsonSerializer.Deserialize<float[]>(f.EmbeddingJson!); }
             catch { }
             if (emb is { Length: > 0 })
-                results.Add((f, Services.Ai.VectorMath.Cosine(query, emb)));
+                scored.Add((f.Id, Services.Ai.VectorMath.Cosine(query, emb)));
         }
-        return results.OrderByDescending(r => r.Item2).Take(top).ToList();
+        var topIds = scored.OrderByDescending(x => x.Score).Take(top)
+            .Select(x => x.Id).ToList();
+        var files = new List<FileItem>();
+        foreach (var chunk in topIds.Chunk(900))
+            files.AddRange(await ctx.Files
+                .Where(f => chunk.Contains(f.Id))
+                .Include(f => f.Folder).ThenInclude(f => f.Volume)
+                .Include(f => f.Thumbnail)
+                .ToListAsync(ct));
+        var byId = files.ToDictionary(f => f.Id);
+        var scoreOf = scored.ToDictionary(x => x.Id, x => x.Score);
+        return topIds.Where(byId.ContainsKey)
+            .Select(id => (byId[id], scoreOf[id])).ToList();
     }
 
     /// <summary>Distância euclidiana RGB entre cores empacotadas em 0xRRGGBB.</summary>
