@@ -383,7 +383,9 @@ aceite ao iniciar cada fase.
       de texto). Chave de API protegida por DPAPI (`ProtectedSecrets`).
       Fila: auto-tag/keywords, "Gerar embeddings" (`FileItem.EmbeddingJson`),
       score NSFW em metadados; busca semântica por texto (cosseno) via menu
-      Ferramentas. (faces e filtros visuais avançados: pendente)
+      Ferramentas. Validado E2E com `Xenova/clip-vit-base-patch32` quantizado
+      (aceita image/text_encoder.onnx ou vision/text_model*.onnx + vocab.json +
+      merges.txt na pasta do modelo). (faces e filtros visuais: pendente)
 - [ ] Companheiro mobile/web leve para consulta do catálogo (avaliar).
 
 ---
