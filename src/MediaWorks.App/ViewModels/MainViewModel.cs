@@ -2066,13 +2066,16 @@ public class MainViewModel : ObservableObject
             Strings.Get("K_Encontrar_duplicatas"),
             Strings.Get("M_Tolerancia_duplicatas"), "8");
         if (!int.TryParse(input, out var dist)) return;
-        var dups = await _catalog.FindDuplicatesAsync(Math.Clamp(dist, 0, 64));
+        var d = Math.Clamp(dist, 0, 64);
+        StatusLeft = Strings.Get("M_Comparando_hashes");
+        var dups = await _catalog.FindDuplicatesAsync(d);
         var tab = new TabViewModel { Title = string.Format(Strings.Get("M_Tab_duplicatas"), dups.Count) };
         Tabs.Add(tab);
         foreach (var f in dups) tab.AddFile(f);
         ActiveTab = tab;
-        if (dups.Count == 0)
-            StatusLeft = Strings.Get("M_Nenhuma_duplicata");
+        StatusLeft = dups.Count == 0
+            ? Strings.Get("M_Nenhuma_duplicata")
+            : string.Format(Strings.Get("M_Tab_duplicatas"), dups.Count);
     }
 
     private void RefreshCards(Action<FileCard> mutate)

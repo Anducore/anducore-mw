@@ -322,21 +322,27 @@ public class CatalogService
     /// e retorna os que têm duplicatas.
     /// </summary>
     public async Task<List<FileItem>> FindDuplicatesAsync(int maxDistance = 8,
-        CancellationToken ct = default)
+        CancellationToken ct = default, Core.Tasks.TaskItem? task = null)
     {
         if (Options is null) return [];
         await using var ctx = CreateContext();
         // fase 1: só ids+hashes (nunca carrega blobs — catálogos grandes explodiriam RAM)
         // PHash == all-1 = thumbnail uniforme (sólido) → casaria com tudo
-        var pairs = await ctx.Thumbnails
+        var rows = await ctx.Thumbnails
             .Where(t => t.PHash != null && t.PHash != ulong.MaxValue)
             .Select(t => new { t.FileItemId, PHash = t.PHash!.Value })
             .ToListAsync(ct);
 
+        // arrays planos: inner loop sem dereference de objeto (~3-5x mais rápido)
+        var n = rows.Count;
+        var hashes = new ulong[n];
+        var idsArr = new long[n];
+        for (var i = 0; i < n; i++) { hashes[i] = rows[i].PHash; idsArr[i] = rows[i].FileItemId; }
+
         // union-find lock-free: checagem O(n²) paralela, grupos = componentes
         // conectados (determinístico — o agrupamento greedy não paraleliza)
-        var parent = new int[pairs.Count];
-        for (var i = 0; i < parent.Length; i++) parent[i] = i;
+        var parent = new int[n];
+        for (var i = 0; i < n; i++) parent[i] = i;
 
         int Find(int x)
         {
@@ -355,19 +361,22 @@ public class CatalogService
             }
         }
 
-        System.Threading.Tasks.Parallel.For(0, pairs.Count, i =>
+        var progress = task is null ? null : new ProgressReporter(n, task);
+        System.Threading.Tasks.Parallel.For(0, n, i =>
         {
-            for (var j = i + 1; j < pairs.Count; j++)
-                if (Hamming(pairs[i].PHash, pairs[j].PHash) <= maxDistance)
+            var hi = hashes[i];
+            for (var j = i + 1; j < n; j++)
+                if (Hamming(hi, hashes[j]) <= maxDistance)
                     Union(i, j);
+            progress?.Tick();
         });
 
         var groups = new Dictionary<int, List<long>>();
-        for (var i = 0; i < pairs.Count; i++)
+        for (var i = 0; i < n; i++)
         {
             var r = Find(i);
             if (!groups.TryGetValue(r, out var g)) groups[r] = g = [];
-            g.Add(pairs[i].FileItemId);
+            g.Add(idsArr[i]);
         }
 
         // fase 2: carrega só os FileItems casados (em blocos — limite de parâmetros)
@@ -382,11 +391,21 @@ public class CatalogService
         return result;
 
         static int Hamming(ulong a, ulong b)
+            => System.Numerics.BitOperations.PopCount(a ^ b);
+    }
+
+    /// <summary>Progresso leve do O(n²) de duplicatas (1 tick por linha externa).</summary>
+    private sealed class ProgressReporter
+    {
+        private readonly int _total;
+        private readonly Core.Tasks.TaskItem _task;
+        private int _done;
+        public ProgressReporter(int total, Core.Tasks.TaskItem task)
+        { _total = total; _task = task; }
+        public void Tick()
         {
-            var x = a ^ b;
-            var n = 0;
-            while (x != 0) { n += (int)(x & 1); x >>= 1; }
-            return n;
+            var d = System.Threading.Interlocked.Increment(ref _done);
+            if (d % 512 == 0) _task.Detail = $"comparando {d:N0}/{_total:N0}";
         }
     }
 
@@ -876,12 +895,7 @@ public class CatalogService
     }
 
     private static int Hamming(ulong a, ulong b)
-    {
-        var x = a ^ b;
-        var d = 0;
-        while (x != 0) { d += (int)(x & 1); x >>= 1; }
-        return d;
-    }
+        => System.Numerics.BitOperations.PopCount(a ^ b);
 
     /// <summary>Arquivos completos por ids (folder/volume, keywords, anotação).</summary>
     public async Task<List<FileItem>> GetFileEntitiesAsync(IEnumerable<long> ids,
