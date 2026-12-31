@@ -781,6 +781,30 @@ public class CatalogService
             .ToList();
     }
 
+    /// <summary>Busca semântica: arquivos cujo embedding de IA é mais próximo
+    /// do vetor de consulta (imagem ou texto). Requer embeddings gerados.</summary>
+    public async Task<List<(FileItem File, float Score)>> SemanticSearchAsync(
+        float[] query, int top = 60, CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        await using var ctx = CreateContext();
+        var candidates = await ctx.Files
+            .Where(f => f.EmbeddingJson != null)
+            .Include(f => f.Folder).ThenInclude(f => f.Volume)
+            .Include(f => f.Thumbnail)
+            .ToListAsync(ct);
+        var results = new List<(FileItem, float)>();
+        foreach (var f in candidates)
+        {
+            float[]? emb = null;
+            try { emb = System.Text.Json.JsonSerializer.Deserialize<float[]>(f.EmbeddingJson!); }
+            catch { }
+            if (emb is { Length: > 0 })
+                results.Add((f, Services.Ai.VectorMath.Cosine(query, emb)));
+        }
+        return results.OrderByDescending(r => r.Item2).Take(top).ToList();
+    }
+
     /// <summary>Distância euclidiana RGB entre cores empacotadas em 0xRRGGBB.</summary>
     public static int ColorDistance(int a, int b)
     {

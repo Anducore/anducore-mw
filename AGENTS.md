@@ -62,6 +62,8 @@ src/
   MediaWorks.Storage/   providers VFS (LocalStorageProvider)
   MediaWorks.Services/  TaskQueue, ScanService, ThumbnailService (SkiaSharp + aHash),
                         ThumbsPlusImportService (JetDatabaseReader — .tpdb8 JET 4.0),
+                        Ai/ (OnnxAiProvider CLIP + ClipTokenizer BPE, ExternalApiAiProvider
+                        OpenAI-compat, AiBatchService, ProtectedSecrets DPAPI),
                         UpdateService (GitHub Releases), CatalogService (settings)
   MediaWorks.App/       WPF + WPF-UI: shell (menu, toolbar, árvore, grid, detalhes,
                         status, janela de tarefas), dialogs, MVVM próprio

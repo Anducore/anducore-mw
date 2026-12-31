@@ -138,6 +138,8 @@
                 <Separator/>
                 <MenuItem Header="Guardar búsqueda" Command="{Binding SaveSearchCommand}"/>
                 <MenuItem Header="Campos de usuario…" Command="{Binding FieldsCommand}"/>
+                <Separator/>
+                <MenuItem Header="Sugerir keywords (IA)…" Command="{Binding AiTagCommand}"/>
             </MenuItem>
             <MenuItem Header="_Ferramentas">
                 <MenuItem Header="Encontrar duplicatas" Command="{Binding DuplicatesCommand}"/>
@@ -145,6 +147,10 @@
                 <MenuItem Header="Encontrar cores similares" Command="{Binding SimilarColorCommand}"/>
                 <MenuItem Header="Mapa (GPS)…" Command="{Binding MapCommand}"/>
                 <MenuItem Header="Limpar catálogo (remover ausentes)…" Command="{Binding CleanupMissingCommand}"/>
+                <Separator/>
+                <MenuItem Header="Busca semântica (IA)…" Command="{Binding SemanticSearchCommand}"/>
+                <MenuItem Header="Gerar embeddings (IA)" Command="{Binding AiEmbedCommand}"/>
+                <MenuItem Header="Score NSFW (IA)" Command="{Binding AiNsfwCommand}"/>
                 <Separator/>
                 <MenuItem Header="Capturar tela para pasta" Command="{Binding CaptureScreenCommand}"/>
                 <MenuItem Header="Adquirir do scanner/câmera…" Command="{Binding AcquireScannerCommand}"/>

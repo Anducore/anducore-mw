@@ -6,7 +6,10 @@ using MediaWorks.Core.Entities;
 using MediaWorks.Core.Storage;
 using MediaWorks.Core.Tasks;
 using MediaWorks.Data;
+using MediaWorks.Core.AI;
 using MediaWorks.Services;
+using MediaWorks.Services.Ai;
+using MediaWorks.Services.Ai.Onnx;
 using MediaWorks.Services.Import;
 using MediaWorks.Services.Scanning;
 using MediaWorks.Services.Updates;
@@ -41,6 +44,11 @@ public class MainViewModel : ObservableObject
 
         ScanFolderCommand = new RelayCommand(_ => ScanFolder(), _ => _catalog.IsOpen);
         ImportThumbsPlusCommand = new RelayCommand(_ => ImportThumbsPlus(), _ => _catalog.IsOpen);
+        AiTagCommand = new RelayCommand(_ => EnqueueAiTags(), _ => _catalog.IsOpen);
+        AiEmbedCommand = new RelayCommand(_ => EnqueueAiEmbeddings(), _ => _catalog.IsOpen);
+        AiNsfwCommand = new RelayCommand(_ => EnqueueAiNsfw(), _ => _catalog.IsOpen);
+        SemanticSearchCommand = new RelayCommand(async _ => await SemanticSearchUiAsync(),
+            _ => _catalog.IsOpen);
         NewCatalogCommand = new RelayCommand(p => NewCatalogRequested?.Invoke(this, EventArgs.Empty));
         OpenCatalogCommand = new RelayCommand(p => NewCatalogRequested?.Invoke(this, EventArgs.Empty));
         ShowTasksCommand = new RelayCommand(_ => ShowTasksRequested?.Invoke(this, EventArgs.Empty));
@@ -223,6 +231,10 @@ public class MainViewModel : ObservableObject
 
     public RelayCommand ScanFolderCommand { get; }
     public RelayCommand ImportThumbsPlusCommand { get; }
+    public RelayCommand AiTagCommand { get; }
+    public RelayCommand AiEmbedCommand { get; }
+    public RelayCommand AiNsfwCommand { get; }
+    public RelayCommand SemanticSearchCommand { get; }
     public RelayCommand NewCatalogCommand { get; }
     public RelayCommand OpenCatalogCommand { get; }
     public RelayCommand ShowTasksCommand { get; }
@@ -780,6 +792,126 @@ public class MainViewModel : ObservableObject
             });
         });
         StatusLeft = "Importação ThumbsPlus enfileirada — acompanhe em Tarefas";
+    }
+
+    // ---- IA (opt-in — nenhum provider ativo por padrão) ----
+
+    /// <summary>Resolve o provider de IA configurado; null + erro se inativo.</summary>
+    private IAiProvider? ResolveAiProvider(out string? error)
+    {
+        error = null;
+        switch (AppSettings.Get("aiProvider"))
+        {
+            case "onnx":
+            {
+                var dir = AppSettings.Get("aiModelDir") ?? "";
+                var p = new OnnxAiProvider(dir);
+                if (p.IsAvailableAsync().Result) return p;
+                error = $"Modelo ONNX não encontrado em '{dir}'. "
+                      + "Configure a pasta do modelo em Opções.";
+                p.Dispose();
+                return null;
+            }
+            case "api":
+            {
+                var ep = AppSettings.Get("aiEndpoint") ?? "";
+                if (ep.Length == 0)
+                { error = "Endpoint da API não configurado (Opções)."; return null; }
+                var key = ProtectedSecrets.Unseal(AppSettings.Get("aiApiKey"));
+                return new ExternalApiAiProvider(ep, key, AppSettings.Get("aiModel"));
+            }
+            default:
+                error = "IA desativada — ative um provider em Ferramentas → Opções.";
+                return null;
+        }
+    }
+
+    /// <summary>Bytes para IA: prefere o thumbnail do catálogo (pequeno, já local).</summary>
+    private async Task<byte[]?> ReadForAiAsync(FileItem item)
+    {
+        if (item.Thumbnail?.Data is { Length: > 0 } d) return d;
+        await using var s = await OpenFileStreamAsync(item);
+        if (s is null) return null;
+        var ms = new MemoryStream();
+        await s.CopyToAsync(ms);
+        return ms.ToArray();
+    }
+
+    private List<long> SelectedOrTabIds() =>
+        (SelectedFiles.Count > 0 ? SelectedFiles : ActiveTab?.Files.ToList() ?? [])
+            .Select(c => c.Item.Id).ToList();
+
+    private void EnqueueAiBatch(IAiProvider provider, string name,
+        List<long> ids, Func<AiBatchService, long, CancellationToken, Task> op)
+    {
+        var batch = new AiBatchService(_catalog.Options!, provider, ReadForAiAsync);
+        _queue.Enqueue($"{name} ({ids.Count} arquivos)", TaskKind.Batch, ids.Count,
+            async (t, ct) =>
+            {
+                foreach (var id in ids)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    try { await op(batch, id, ct); } catch { /* arquivo indisponível */ }
+                    t.DoneItems++;
+                    t.Detail = $"{t.DoneItems}/{ids.Count}";
+                }
+                await Application.Current.Dispatcher.InvokeAsync(RefreshActiveTab);
+            });
+    }
+
+    private void EnqueueAiTags()
+    {
+        var provider = ResolveAiProvider(out var err);
+        if (provider is null) { StatusLeft = err; return; }
+        var ids = SelectedOrTabIds();
+        if (ids.Count == 0) return;
+        EnqueueAiBatch(provider, "Auto-tag IA", ids,
+            (b, id, ct) => b.AutoTagAsync(_catalog, id, ct));
+        StatusLeft = "Auto-tag IA enfileirado";
+    }
+
+    private void EnqueueAiEmbeddings()
+    {
+        var provider = ResolveAiProvider(out var err);
+        if (provider is null) { StatusLeft = err; return; }
+        var ids = SelectedOrTabIds();
+        if (ids.Count == 0) return;
+        EnqueueAiBatch(provider, "Embeddings IA", ids,
+            async (b, id, ct) => await b.EmbedFileAsync(id, ct));
+        StatusLeft = "Geração de embeddings enfileirada";
+    }
+
+    private void EnqueueAiNsfw()
+    {
+        var provider = ResolveAiProvider(out var err);
+        if (provider is null) { StatusLeft = err; return; }
+        var ids = SelectedOrTabIds();
+        if (ids.Count == 0) return;
+        EnqueueAiBatch(provider, "Score NSFW (IA)", ids,
+            async (b, id, ct) => await b.NsfwScanAsync(id, ct));
+        StatusLeft = "Varredura NSFW enfileirada";
+    }
+
+    /// <summary>Busca semântica: descreve a imagem → embedding → top por cosseno.</summary>
+    private async Task SemanticSearchUiAsync()
+    {
+        var provider = ResolveAiProvider(out var err);
+        if (provider is null) { StatusLeft = err; return; }
+        var text = MediaWorks.App.Views.InputDialog.Show(
+            "Busca semântica (IA)",
+            "Descreva o conteúdo procurado (ex.: \"gato preto na janela\"):", "");
+        if (string.IsNullOrWhiteSpace(text)) return;
+        var emb = await provider.EmbedTextAsync(text);
+        if (emb is null)
+        { StatusLeft = "Provider não oferece embedding de texto"; return; }
+        var hits = await _catalog.SemanticSearchAsync(emb);
+        var tab = new TabViewModel { Title = $"◈ {text}" };
+        Tabs.Add(tab);
+        foreach (var (f, _) in hits) tab.AddFile(f);
+        ActiveTab = tab;
+        StatusLeft = hits.Count > 0
+            ? $"{hits.Count} resultado(s) por similaridade semântica"
+            : "Nenhum embedding encontrado — rode 'Gerar embeddings (IA)' antes";
     }
 
     /// <summary>Apaga os thumbs dos arquivos da aba (ou seleção) e regera na fila.</summary>

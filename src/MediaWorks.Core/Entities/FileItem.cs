@@ -40,6 +40,8 @@ public class FileItem
     public sbyte Flag { get; set; }
     /// <summary>Metadados extraídos (EXIF/IPTC/XMP) em JSON.</summary>
     public string? MetadataJson { get; set; }
+    /// <summary>Embedding de IA (JSON de floats) — busca semântica. Só com IA ativa.</summary>
+    public string? EmbeddingJson { get; set; }
 
     public Thumbnail? Thumbnail { get; set; }
     public Annotation? Annotation { get; set; }

@@ -376,10 +376,14 @@ aceite ao iniciar cada fase.
 - [ ] Telemetria opt-in de crash; documentação de usuário; site do produto.
 
 ### Fase 10 — Extras (pós-1.0)
-- [ ] **Provedores de IA (opt-in)**: framework plugável — auto-tag, busca de imagem
-      por conteúdo, detecção de faces, filtros por critérios visuais, detecção de
-      conteúdo sensível/NSFW. Modelos locais (ONNX) e APIs externas configuráveis;
-      desligado por padrão.
+- [x] **Provedores de IA (opt-in, desligados por padrão)**: `OnnxAiProvider`
+      (CLIP-style ONNX local — embeddings imagem/texto via BPE próprio, auto-tag
+      e NSFW zero-shot; pasta do modelo configurável) + `ExternalApiAiProvider`
+      (API compatível OpenAI/LM Studio/Ollama — tags e NSFW via visão, embeddings
+      de texto). Chave de API protegida por DPAPI (`ProtectedSecrets`).
+      Fila: auto-tag/keywords, "Gerar embeddings" (`FileItem.EmbeddingJson`),
+      score NSFW em metadados; busca semântica por texto (cosseno) via menu
+      Ferramentas. (faces e filtros visuais avançados: pendente)
 - [ ] Companheiro mobile/web leve para consulta do catálogo (avaliar).
 
 ---
