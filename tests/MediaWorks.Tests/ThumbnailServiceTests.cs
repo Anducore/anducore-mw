@@ -189,3 +189,28 @@ public class RawThumbnailTests
         bmp.Dispose();
     }
 }
+
+public class MagickThumbnailTests
+{
+    [Theory]
+    [InlineData("Psd")]
+    [InlineData("Avif")]
+    [InlineData("Jp2")]
+    public void RenderizaFormatoEspecial(string fmt)
+    {
+        // gera o arquivo com o próprio ImageMagick e lê de volta
+        ImageMagick.MagickFormat format = Enum.Parse<ImageMagick.MagickFormat>(fmt);
+        using var mi = new ImageMagick.MagickImage(
+            ImageMagick.MagickColors.Tomato, 24, 12);
+        mi.Format = format;
+        var bytes = mi.ToByteArray();
+
+        using var bmp = MediaWorks.Services.Thumbnails.MagickThumbnailService
+            .Render(bytes, 256);
+        Assert.NotNull(bmp);
+        Assert.Equal(256, bmp!.Width);
+        Assert.Equal(128, bmp.Height);
+        var p = bmp.GetPixel(10, 10);
+        Assert.True(p.Red > 150, $"pixel esperava tomate, veio {p}");
+    }
+}

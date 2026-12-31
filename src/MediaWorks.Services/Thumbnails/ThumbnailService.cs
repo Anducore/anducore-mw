@@ -68,7 +68,8 @@ public class ThumbnailService
                 return await EncodeThumbAsync(ctx, file, pdf);
             }
 
-            using var bitmap = SKBitmap.Decode(bytes);
+            using var bitmap = SKBitmap.Decode(bytes)
+                ?? MagickThumbnailService.Render(bytes, MaxSide); // PSD/AVIF/JP2…
             if (bitmap is null) return null;
 
             ExtractMetadata(file, bytes);

@@ -300,7 +300,10 @@ aceite ao iniciar cada fase.
 - [x] **RAW** via LibRaw (Sdcb.LibRaw + runtime win64): CR2/CR3/NEF/ARW/
       DNG/RAF/ORF/RW2… — preview JPEG embutido (rápido) + fallback demosaic
       completo; EXIF extraído por MetadataExtractor. Validado com DNG real.
-      (PSD/JPEG2000/AVIF/HEIC/JXL/ICO/TIFF multipage: WIC ou pendente)
+- [x] **PSD, AVIF, HEIC, JPEG2000, JXL, TIFF multipage, ICO** via
+      `MagickThumbnailService` (ImageMagick Q8-x64): fallback quando
+      SkiaSharp/WIC não decodificam — maior quadro para multipage/ICO.
+      Testado: PSD/AVIF/JP2 gerados e relidos com pixel conferido.
 - [x] Vetores: **SVG/SVGZ** via Svg.Skia e **WMF/EMF** via GDI+
       (MetafileThumbnailService) — direto no pipeline de thumbs.
 - [x] **PDF preview** via PDFium (Docnet.Core): primeira página renderizada
