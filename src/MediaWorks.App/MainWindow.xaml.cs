@@ -29,8 +29,15 @@ public partial class MainWindow
 
     private void OnFilesSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (Vm is not null)
-            Vm.SelectedCount = FilesGrid.SelectedItems.Count;
+        if (Vm is null) return;
+        Vm.SelectedCount = FilesGrid.SelectedItems.Count;
+        Vm.SelectedFiles = FilesGrid.SelectedItems.Cast<FileCard>().ToList();
+    }
+
+    private void OnFileDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (FilesGrid.SelectedItem is FileCard card && Vm is not null)
+            Vm.OpenViewerCommand.Execute(card);
     }
 
     private void OnSelectAllClick(object sender, RoutedEventArgs e)
@@ -38,6 +45,7 @@ public partial class MainWindow
 
     private void DetailsPanelChanged(object sender, RoutedEventArgs e)
     {
+        if (!IsInitialized) return; // dispara durante o load do XAML
         var visible = sender is MenuItem mi && mi.IsChecked;
         DetailsCol.Width = visible ? new GridLength(300) : new GridLength(0);
     }

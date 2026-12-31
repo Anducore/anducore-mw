@@ -52,6 +52,14 @@ public class FileSizeConverter : IValueConverter
     public object ConvertBack(object v, Type t, object p, CultureInfo c) => Binding.DoNothing;
 }
 
+/// <summary>double → GridLength proporcional (altura do thumb = largura × fator).</summary>
+public class ThumbHeightConverter : IValueConverter
+{
+    public object Convert(object value, Type t, object p, CultureInfo c)
+        => value is double d ? new GridLength(d * 0.74) : new GridLength(118);
+    public object ConvertBack(object v, Type t, object p, CultureInfo c) => Binding.DoNothing;
+}
+
 /// <summary>int == 0 → Visible, senão Collapsed (estado vazio).</summary>
 public class ZeroToVisibilityConverter : IValueConverter
 {

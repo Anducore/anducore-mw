@@ -5,7 +5,7 @@
         xmlns:conv="clr-namespace:MediaWorks.App.Converters"
         Title="Tarefas em segundo plano" Width="480" Height="420"
         WindowStartupLocation="CenterOwner" ResizeMode="CanResizeWithGrip"
-        WindowBackdropType="Mica">
+        ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica">
     <Grid Margin="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>

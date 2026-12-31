@@ -41,6 +41,15 @@ public class MainViewModel : ObservableObject
                     _update.PageUrl) { UseShellExecute = true });
         });
         CloseTabCommand = new RelayCommand(p => CloseTab(p as TabViewModel));
+        RenameFileCommand = new RelayCommand(_ => RenameRequested?.Invoke(this, EventArgs.Empty),
+            _ => SelectedFile is not null && _catalog.IsOpen);
+        DeleteFilesCommand = new RelayCommand(async _ => await DeleteSelectedAsync(),
+            _ => SelectedCount > 0 && _catalog.IsOpen);
+        OpenViewerCommand = new RelayCommand(p =>
+        {
+            if (p is FileCard card)
+                OpenViewerRequested?.Invoke(this, card);
+        });
 
         _queue.Changed += (_, _) => Application.Current.Dispatcher.Invoke(RefreshTasks);
         RefreshTasks();
@@ -50,6 +59,8 @@ public class MainViewModel : ObservableObject
     public event EventHandler? NewCatalogRequested;
     public event EventHandler? ShowTasksRequested;
     public event EventHandler? AboutRequested;
+    public event EventHandler? RenameRequested;
+    public event EventHandler<FileCard>? OpenViewerRequested;
 
     public ObservableCollection<NavNode> NavRoot { get; } = new();
     public ObservableCollection<TabViewModel> Tabs { get; } = new();
@@ -63,6 +74,16 @@ public class MainViewModel : ObservableObject
     public RelayCommand CheckUpdatesCommand { get; }
     public RelayCommand OpenUpdateCommand { get; }
     public RelayCommand CloseTabCommand { get; }
+    public RelayCommand RenameFileCommand { get; }
+    public RelayCommand DeleteFilesCommand { get; }
+    public RelayCommand OpenViewerCommand { get; }
+
+    /// <summary>Cards selecionados no grid (mantido pelo code-behind).</summary>
+    public List<FileCard> SelectedFiles { get; set; } = new();
+
+    /// <summary>Largura dos cards do grid (slider de zoom).</summary>
+    public double ThumbSize { get => _thumbSize; set => Set(ref _thumbSize, value); }
+    private double _thumbSize = 160;
 
     public FileCard? SelectedFile
     {
@@ -254,6 +275,37 @@ public class MainViewModel : ObservableObject
             t.Status is TaskStatus.Running or TaskStatus.Queued or TaskStatus.Paused))
             RunningTasks.Add(t);
         Raise(nameof(TasksSummary));
+        UpdateStatus();
+    }
+
+    /// <summary>Renomeia o arquivo selecionado (chamado pelo diálogo).</summary>
+    public async Task RenameSelectedAsync(string newName)
+    {
+        if (SelectedFile is null || _catalog.Options is null) return;
+        var ops = new FileOpsService(_catalog.Options);
+        await ops.RenameAsync(_catalog.LocalStorage, SelectedFile.Item.Id, newName);
+        SelectedFile.Item.Name = newName;
+        if (ActiveTab is not null)
+        {
+            var idx = ActiveTab.Files.IndexOf(SelectedFile);
+            ActiveTab.Files[idx] = new FileCard { Item = SelectedFile.Item };
+        }
+    }
+
+    /// <summary>Exclui os arquivos selecionados (disco + catálogo).</summary>
+    public async Task DeleteSelectedAsync()
+    {
+        if (_catalog.Options is null || SelectedFiles.Count == 0) return;
+        var confirm = MessageBox.Show(
+            $"Excluir {SelectedFiles.Count} arquivo(s) do disco e do catálogo?",
+            "Excluir arquivos", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (confirm != MessageBoxResult.Yes) return;
+        var ops = new FileOpsService(_catalog.Options);
+        var ids = SelectedFiles.Select(c => c.Item.Id).ToList();
+        var removed = await ops.DeleteAsync(_catalog.LocalStorage, ids);
+        if (ActiveTab is not null)
+            foreach (var c in SelectedFiles.ToList())
+                ActiveTab.Files.Remove(c);
         UpdateStatus();
     }
 

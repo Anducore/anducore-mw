@@ -59,4 +59,32 @@ public class LocalStorageProvider : IStorageProvider
     public Task<Stream> OpenReadAsync(string path, CancellationToken ct = default)
         => Task.FromResult<Stream>(new FileStream(
             path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, FileOptions.Asynchronous));
+
+    public bool CanWrite => true;
+
+    public Task CreateDirectoryAsync(string path, CancellationToken ct = default)
+    {
+        Directory.CreateDirectory(path);
+        return Task.CompletedTask;
+    }
+
+    public Task MoveAsync(string sourcePath, string destPath, CancellationToken ct = default)
+    {
+        if (Directory.Exists(sourcePath)) Directory.Move(sourcePath, destPath);
+        else File.Move(sourcePath, destPath);
+        return Task.CompletedTask;
+    }
+
+    public Task CopyAsync(string sourcePath, string destPath, CancellationToken ct = default)
+    {
+        File.Copy(sourcePath, destPath, overwrite: false);
+        return Task.CompletedTask;
+    }
+
+    public Task DeleteAsync(string path, CancellationToken ct = default)
+    {
+        if (Directory.Exists(path)) Directory.Delete(path, recursive: true);
+        else File.Delete(path);
+        return Task.CompletedTask;
+    }
 }

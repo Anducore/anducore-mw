@@ -24,6 +24,19 @@ public partial class App : Application
             new TasksWindow(_queue) { Owner = window }.Show();
         vm.AboutRequested += (_, _) =>
             new AboutDialog { Owner = window }.ShowDialog();
+        vm.RenameRequested += async (_, _) =>
+        {
+            if (vm.SelectedFile is null) return;
+            var dlg = new RenameDialog(vm.SelectedFile.Name) { Owner = window };
+            if (dlg.ShowDialog() == true)
+                await vm.RenameSelectedAsync(dlg.NewName);
+        };
+        vm.OpenViewerRequested += (_, card) =>
+        {
+            var items = vm.ActiveTab?.Files.ToList() ?? [card];
+            var viewer = new ViewerWindow(items, items.IndexOf(card)) { Owner = window };
+            viewer.Show();
+        };
         window.Show();
     }
 
