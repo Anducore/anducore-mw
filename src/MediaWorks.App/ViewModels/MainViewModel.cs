@@ -82,6 +82,8 @@ public class MainViewModel : ObservableObject
             _ => ActiveTab?.Files.Count > 0);
         ExportGalleryCommand = new RelayCommand(_ => ExportWebGallery(),
             _ => _catalog.IsOpen && ActiveTab is { Files.Count: > 0 });
+        SimilarCommand = new RelayCommand(async _ => await FindSimilar(),
+            _ => SelectedFile is not null && _catalog.IsOpen);
         RemoveFromGalleryCommand = new RelayCommand(async _ => await RemoveFromGallery(),
             _ => _catalog.IsOpen && ActiveTab?.GalleryId is not null && SelectedCount > 0);
         SaveAsGalleryCommand = new RelayCommand(async _ => await SaveAsGallery(),
@@ -178,6 +180,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand DuplicatesCommand { get; }
     public RelayCommand SlideshowCommand { get; }
     public RelayCommand ExportGalleryCommand { get; }
+    public RelayCommand SimilarCommand { get; }
     public RelayCommand RemoveFromGalleryCommand { get; }
     public RelayCommand SaveAsGalleryCommand { get; }
     public RelayCommand InvertSelectionCommand { get; }
@@ -631,6 +634,20 @@ public class MainViewModel : ObservableObject
             await EnqueueRescan(folder.Volume.RootPath);
         }
         catch (Exception ex) { StatusLeft = $"Falha ao colar: {ex.Message}"; }
+    }
+
+    /// <summary>Abre aba com arquivos visualmente similares ao selecionado.</summary>
+    private async Task FindSimilar()
+    {
+        if (SelectedFile is null) return;
+        var tab = new TabViewModel { Title = $"≈ Similares: {SelectedFile.Name}" };
+        Tabs.Add(tab);
+        var files = await _catalog.FindSimilarAsync(SelectedFile.Item.Id);
+        foreach (var f in files) tab.Files.Add(new FileCard { Item = f });
+        ActiveTab = tab;
+        StatusLeft = files.Count == 0
+            ? "Nenhum similar encontrado (sem pHash?)"
+            : $"{files.Count} similar(es)";
     }
 
     /// <summary>Importa arquivos soltos do Explorer na pasta da aba ativa.</summary>

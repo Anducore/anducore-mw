@@ -232,6 +232,27 @@ public class CatalogServiceOrgTests
     }
 
     [Fact]
+    public async Task SimilaresOrdenadosPorDistancia()
+    {
+        var (svc, options) = NewService();
+        var id1 = await SeedFileAsync(options, "ref.jpg");
+        var id2 = await SeedFileAsync(options, "perto.jpg");
+        var id3 = await SeedFileAsync(options, "longe.jpg");
+
+        await using (var ctx = new CatalogContext(options))
+        {
+            ctx.Thumbnails.Add(new Thumbnail { FileItemId = id1, Width = 1, Height = 1, PHash = 0xFF00FF00FF00FF00 });
+            ctx.Thumbnails.Add(new Thumbnail { FileItemId = id2, Width = 1, Height = 1, PHash = 0xFF00FF00FF00FF03 }); // 2 bits
+            ctx.Thumbnails.Add(new Thumbnail { FileItemId = id3, Width = 1, Height = 1, PHash = 0x00FF00FF00FF00FF }); // distante
+            await ctx.SaveChangesAsync();
+        }
+
+        var sims = await svc.FindSimilarAsync(id1, maxDistance: 8);
+        Assert.Single(sims);
+        Assert.Equal("perto.jpg", sims[0].Name);
+    }
+
+    [Fact]
     public async Task OperacoesSemCatalogoNaoFalham()
     {
         var svc = new CatalogService(new DbContextOptionsBuilder<CatalogContext>()

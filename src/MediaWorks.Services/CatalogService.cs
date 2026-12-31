@@ -542,6 +542,35 @@ public class CatalogService
         await ctx.SaveChangesAsync(ct);
     }
 
+    /// <summary>Arquivos ordenados por similaridade visual (distância de pHash).</summary>
+    public async Task<List<FileItem>> FindSimilarAsync(long fileId, int maxDistance = 24,
+        int limit = 200, CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        await using var ctx = CreateContext();
+        var src = await ctx.Thumbnails.FirstOrDefaultAsync(t => t.FileItemId == fileId, ct);
+        if (src?.PHash is not ulong hash) return [];
+        var thumbs = await ctx.Thumbnails
+            .Where(t => t.PHash != null && t.FileItemId != fileId)
+            .Include(t => t.FileItem).ThenInclude(f => f.Folder).ThenInclude(f => f.Volume)
+            .ToListAsync(ct);
+        return thumbs
+            .Select(t => (t.FileItem, d: Hamming(hash, t.PHash!.Value)))
+            .Where(x => x.d <= maxDistance)
+            .OrderBy(x => x.d)
+            .Take(limit)
+            .Select(x => x.FileItem)
+            .ToList();
+    }
+
+    private static int Hamming(ulong a, ulong b)
+    {
+        var x = a ^ b;
+        var d = 0;
+        while (x != 0) { d += (int)(x & 1); x >>= 1; }
+        return d;
+    }
+
     /// <summary>Arquivos completos por ids (folder/volume, keywords, anotação).</summary>
     public async Task<List<FileItem>> GetFileEntitiesAsync(IEnumerable<long> ids,
         CancellationToken ct = default)

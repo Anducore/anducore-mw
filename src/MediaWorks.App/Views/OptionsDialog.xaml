@@ -35,6 +35,20 @@
             <CheckBox x:Name="XmpBox" Margin="0,6,0,0"
                       Content="Escrever sidecars .xmp ao editar rating/keywords"
                       Foreground="{DynamicResource TextBrush}"/>
+            <Separator Margin="0,14"/>
+            <TextBlock Text="Inteligência Artificial (opcional — desativada por padrão)"
+                       FontWeight="SemiBold" Margin="0,8,0,0"
+                       Foreground="{DynamicResource TextBrush}"/>
+            <ComboBox x:Name="AiBox" Margin="0,8,0,0" SelectedIndex="0">
+                <ComboBoxItem Content="Nenhum (IA desativada)" Tag="none"/>
+                <ComboBoxItem Content="Modelo local (ONNX) — em breve" Tag="onnx"/>
+                <ComboBoxItem Content="API externa — em breve" Tag="api"/>
+            </ComboBox>
+            <TextBox x:Name="AiEndpointBox" Margin="0,6,0,0" IsEnabled="False"
+                     ToolTip="Endpoint da API (ex.: http://localhost:5000)"/>
+            <TextBlock Text="Quando um provedor estiver ativo: auto-tag, busca por conteúdo e filtro NSFW."
+                       FontSize="11" Margin="0,6,0,0"
+                       Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
             <TextBlock x:Name="CatalogText" Margin="0,14,0,0" FontSize="11"
                        Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
         </StackPanel>

@@ -126,6 +126,7 @@
             </MenuItem>
             <MenuItem Header="_Ferramentas">
                 <MenuItem Header="Encontrar duplicatas" Command="{Binding DuplicatesCommand}"/>
+                <MenuItem Header="Encontrar similares" Command="{Binding SimilarCommand}"/>
                 <Separator/>
                 <MenuItem Header="Verificar atualizações" Command="{Binding CheckUpdatesCommand}"/>
                 <Separator/>
@@ -355,6 +356,9 @@
                                 <ContextMenu>
                                     <MenuItem Header="Abrir no visualizador" FontWeight="SemiBold"
                                               Command="{Binding PlacementTarget.DataContext.OpenViewerCommand,
+                                                  RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <MenuItem Header="Encontrar similares"
+                                              Command="{Binding PlacementTarget.DataContext.SimilarCommand,
                                                   RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <MenuItem Header="Abrir local no Explorer" CommandParameter="{Binding}"
                                               Command="{Binding PlacementTarget.DataContext.OpenInExplorerCommand,
