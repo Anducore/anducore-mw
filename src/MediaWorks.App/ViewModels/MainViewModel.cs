@@ -84,6 +84,8 @@ public class MainViewModel : ObservableObject
             _ => _catalog.IsOpen && ActiveTab is { Files.Count: > 0 });
         SimilarCommand = new RelayCommand(async _ => await FindSimilar(),
             _ => SelectedFile is not null && _catalog.IsOpen);
+        CaptureScreenCommand = new RelayCommand(async _ => await CaptureScreenAsync(),
+            _ => _catalog.IsOpen && ActiveTab?.FolderId is not null);
         RemoveFromGalleryCommand = new RelayCommand(async _ => await RemoveFromGallery(),
             _ => _catalog.IsOpen && ActiveTab?.GalleryId is not null && SelectedCount > 0);
         SaveAsGalleryCommand = new RelayCommand(async _ => await SaveAsGallery(),
@@ -180,6 +182,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand DuplicatesCommand { get; }
     public RelayCommand SlideshowCommand { get; }
     public RelayCommand ExportGalleryCommand { get; }
+    public RelayCommand CaptureScreenCommand { get; }
     public RelayCommand SimilarCommand { get; }
     public RelayCommand RemoveFromGalleryCommand { get; }
     public RelayCommand SaveAsGalleryCommand { get; }
@@ -350,10 +353,11 @@ public class MainViewModel : ObservableObject
         var estePc = new NavNode { Name = "Este PC", Icon = "🖥" };
         foreach (var v in volumes)
         {
+            var online = v.Kind != VolumeKind.Local || Directory.Exists(v.RootPath);
             var node = new NavNode
             {
-                Name = v.Label,
-                Icon = v.Kind == VolumeKind.Local ? "💽" : "☁",
+                Name = online ? v.Label : $"{v.Label} (offline)",
+                Icon = !online ? "📴" : v.Kind == VolumeKind.Local ? "💽" : "☁",
                 VolumeId = v.Id,
                 IsLazy = true,
             };
@@ -606,6 +610,33 @@ public class MainViewModel : ObservableObject
                 await Application.Current.Dispatcher.InvokeAsync(
                     async () => await RefreshActiveTab());
             });
+    }
+
+    /// <summary>Captura a tela inteira e salva PNG na pasta da aba ativa.</summary>
+    private async Task CaptureScreenAsync()
+    {
+        if (ActiveTab?.FolderId is not long folderId) return;
+        var folder = await _catalog.GetFolderAsync(folderId);
+        if (folder is null) return;
+        try
+        {
+            var x = (int)SystemParameters.VirtualScreenLeft;
+            var y = (int)SystemParameters.VirtualScreenTop;
+            var w = (int)SystemParameters.VirtualScreenWidth;
+            var h = (int)SystemParameters.VirtualScreenHeight;
+            using var bmp = new System.Drawing.Bitmap(w, h);
+            using (var g = System.Drawing.Graphics.FromImage(bmp))
+                g.CopyFromScreen(x, y, 0, 0, bmp.Size,
+                    System.Drawing.CopyPixelOperation.SourceCopy);
+            var dir = Path.Combine(
+                folder.Volume.RootPath,
+                folder.RelativePath.Replace('/', Path.DirectorySeparatorChar));
+            var name = $"capture_{DateTime.Now:yyyyMMdd_HHmmss}.png";
+            bmp.Save(Path.Combine(dir, name), System.Drawing.Imaging.ImageFormat.Png);
+            StatusLeft = $"Captura salva: {name}";
+            await EnqueueRescan(folder.Volume.RootPath);
+        }
+        catch (Exception ex) { StatusLeft = $"Falha ao capturar: {ex.Message}"; }
     }
 
     /// <summary>Cola imagem da área de transferência como PNG na pasta da aba.</summary>
