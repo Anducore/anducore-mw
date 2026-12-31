@@ -51,6 +51,7 @@
                 <MenuItem Header="Importar catálogo ThumbsPlus…" IsEnabled="False"/>
                 <Separator/>
                 <MenuItem Header="Exportar galeria web…" Command="{Binding ExportGalleryCommand}"/>
+                <MenuItem Header="Exportar catálogo (JSON)…" Command="{Binding ExportCatalogCommand}"/>
                 <Separator/>
                 <MenuItem Header="Imprimir…" Command="{Binding PrintCommand}" InputGestureText="Ctrl+P"/>
                 <MenuItem Header="Folha de contato…" Command="{Binding PrintCommand}"/>

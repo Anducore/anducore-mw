@@ -98,6 +98,8 @@ public class MainViewModel : ObservableObject
             _ => _catalog.IsOpen && ActiveTab?.FolderId is not null);
         RemoveFromGalleryCommand = new RelayCommand(async _ => await RemoveFromGallery(),
             _ => _catalog.IsOpen && ActiveTab?.GalleryId is not null && SelectedCount > 0);
+        ExportCatalogCommand = new RelayCommand(async _ => await ExportCatalogAsync(),
+            _ => _catalog.IsOpen);
         NewSmartGalleryCommand = new RelayCommand(async _ => await NewSmartGalleryAsync());
         SaveAsGalleryCommand = new RelayCommand(async _ => await SaveAsGallery(),
             _ => _catalog.IsOpen && ActiveTab is { Files.Count: > 0 });
@@ -205,6 +207,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand SimilarColorCommand { get; }
     public RelayCommand PropertiesCommand { get; }
     public RelayCommand RemoveFromGalleryCommand { get; }
+    public RelayCommand ExportCatalogCommand { get; }
     public RelayCommand NewSmartGalleryCommand { get; }
     public RelayCommand SaveAsGalleryCommand { get; }
     public RelayCommand InvertSelectionCommand { get; }
@@ -924,6 +927,24 @@ public class MainViewModel : ObservableObject
         if (g is null) return;
         StatusLeft = $"Galeria inteligente '{g.Name}' criada";
         await LoadNavAsync();
+    }
+
+    /// <summary>Exporta o catálogo inteiro para JSON (backup/portabilidade).</summary>
+    private async Task ExportCatalogAsync()
+    {
+        var dlg = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Exportar catálogo",
+            Filter = "JSON (*.json)|*.json",
+            FileName = $"mediaworks_catalog_{DateTime.Now:yyyyMMdd}.json"
+        };
+        if (dlg.ShowDialog() != true) return;
+        try
+        {
+            await new CatalogExportService(_catalog.Options).ExportJsonAsync(dlg.FileName);
+            StatusLeft = $"Catálogo exportado: {dlg.FileName}";
+        }
+        catch (Exception ex) { StatusLeft = $"Falha ao exportar: {ex.Message}"; }
     }
 
     private void ExportWebGallery()
