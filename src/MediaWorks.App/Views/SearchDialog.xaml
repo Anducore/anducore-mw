@@ -1,38 +1,39 @@
 <ui:FluentWindow x:Class="MediaWorks.App.Views.SearchDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MediaWorks.App.Localization"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         ExtendsContentIntoTitleBar="True"
         Width="460" SizeToContent="Height"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        Title="Busca avançada">
+        Title="{loc:Loc K_Busca_avancada_2}">
     <Grid Margin="20">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
         <StackPanel>
-            <TextBlock Text="Termo livre (nome, keyword, anotação)"/>
+            <TextBlock Text="{loc:Loc K_Termo_livre_nome_keyword_anotacao}"/>
             <TextBox x:Name="TermBox" Margin="0,3,8,8"/>
-            <TextBlock Text="Nome contém"/>
+            <TextBlock Text="{loc:Loc K_Nome_contem}"/>
             <TextBox x:Name="NameBox" Margin="0,3,8,8"/>
-            <TextBlock Text="Tipo de arquivo"/>
+            <TextBlock Text="{loc:Loc K_Tipo_de_arquivo}"/>
             <ComboBox x:Name="KindBox" Margin="0,3,8,8" SelectedIndex="0"/>
-            <TextBlock Text="Keyword exata"/>
+            <TextBlock Text="{loc:Loc K_Keyword_exata}"/>
             <TextBox x:Name="KeywordBox" Margin="0,3,8,8"/>
-            <TextBlock Text="Campo do catálogo"/>
+            <TextBlock Text="{loc:Loc K_Campo_do_catalogo}"/>
             <ComboBox x:Name="FieldBox" Margin="0,3,8,8"/>
         </StackPanel>
         <StackPanel Grid.Column="1">
-            <TextBlock Text="Valor do campo contém"/>
+            <TextBlock Text="{loc:Loc K_Valor_do_campo_contem}"/>
             <TextBox x:Name="FieldValueBox" Margin="0,3,8,8"/>
-            <TextBlock Text="Rating mínimo"/>
+            <TextBlock Text="{loc:Loc K_Rating_minimo}"/>
             <ComboBox x:Name="RatingBox" Margin="0,3,8,8" SelectedIndex="0">
                 <ComboBoxItem>Qualquer</ComboBoxItem>
                 <ComboBoxItem>★1+</ComboBoxItem><ComboBoxItem>★2+</ComboBoxItem>
                 <ComboBoxItem>★3+</ComboBoxItem><ComboBoxItem>★4+</ComboBoxItem>
                 <ComboBoxItem>★5</ComboBoxItem>
             </ComboBox>
-            <TextBlock Text="Color label"/>
+            <TextBlock Text="{loc:Loc K_Color_label}"/>
             <ComboBox x:Name="LabelBox" Margin="0,3,8,8" SelectedIndex="0">
                 <ComboBoxItem>Qualquer</ComboBoxItem>
                 <ComboBoxItem Tag="red">Vermelho</ComboBoxItem>
@@ -41,7 +42,7 @@
                 <ComboBoxItem Tag="blue">Azul</ComboBoxItem>
                 <ComboBoxItem Tag="purple">Roxo</ComboBoxItem>
             </ComboBox>
-            <TextBlock Text="Flag"/>
+            <TextBlock Text="{loc:Loc K_Flag}"/>
             <ComboBox x:Name="FlagBox" Margin="0,3,8,8" SelectedIndex="0">
                 <ComboBoxItem>Qualquer</ComboBoxItem>
                 <ComboBoxItem Tag="1">✓ Pick</ComboBoxItem>
@@ -52,21 +53,21 @@
                     <ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/>
                 </Grid.ColumnDefinitions>
                 <StackPanel>
-                    <TextBlock Text="Modificado de"/>
+                    <TextBlock Text="{loc:Loc K_Modificado_de}"/>
                     <DatePicker x:Name="FromPicker"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2">
-                    <TextBlock Text="até"/>
+                    <TextBlock Text="{loc:Loc K_ate}"/>
                     <DatePicker x:Name="ToPicker"/>
                 </StackPanel>
             </Grid>
         </StackPanel>
         <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal"
                     HorizontalAlignment="Right" Margin="0,14,0,0">
-            <Button Content="Salvar como busca…" Width="140" Margin="0,0,8,0"
+            <Button Content="{loc:Loc K_Salvar_como_busca}" Width="140" Margin="0,0,8,0"
                     Click="OnSaveClick"/>
-            <Button Content="Cancelar" Width="90" Margin="0,0,8,0" Click="OnCancelClick"/>
-            <Button Content="Buscar" Width="90" Click="OnSearchClick" IsDefault="True"/>
+            <Button Content="{loc:Loc K_Cancelar}" Width="90" Margin="0,0,8,0" Click="OnCancelClick"/>
+            <Button Content="{loc:Loc K_Buscar}" Width="90" Click="OnSearchClick" IsDefault="True"/>
         </StackPanel>
     </Grid>
 </ui:FluentWindow>

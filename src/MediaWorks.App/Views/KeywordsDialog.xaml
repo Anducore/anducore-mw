@@ -1,8 +1,9 @@
 <ui:FluentWindow x:Class="MediaWorks.App.Views.KeywordsDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MediaWorks.App.Localization"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-        Title="Keywords" Width="440" Height="220"
+        Title="{loc:Loc K_Keywords_2}" Width="440" Height="220"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica">
     <Grid Margin="20">
@@ -12,17 +13,17 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <TextBlock Text="Adicionar keywords (separadas por vírgula):" FontSize="13"/>
+        <TextBlock Text="{loc:Loc K_Adicionar_keywords_separadas_por_virgula}" FontSize="13"/>
         <TextBox x:Name="KwBox" Grid.Row="1" Margin="0,8" Height="32"
                  VerticalContentAlignment="Center" Padding="8,0"/>
         <StackPanel Grid.Row="2">
-            <TextBlock Text="Existentes no catálogo:" FontSize="11" Foreground="#FF8F8F8F"/>
+            <TextBlock Text="{loc:Loc K_Existentes_no_catalogo}" FontSize="11" Foreground="#FF8F8F8F"/>
             <TextBlock x:Name="ExistingText" FontSize="11" Foreground="#FF7FD0FF"
                        TextWrapping="Wrap" Margin="0,4,0,0"/>
         </StackPanel>
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="Cancelar" Width="90" Height="30" Margin="0,0,10,0" Click="OnCancel"/>
-            <Button Content="Aplicar" Width="90" Height="30" Click="OnOk" IsDefault="True"/>
+            <Button Content="{loc:Loc K_Cancelar}" Width="90" Height="30" Margin="0,0,10,0" Click="OnCancel"/>
+            <Button Content="{loc:Loc K_Aplicar}" Width="90" Height="30" Click="OnOk" IsDefault="True"/>
         </StackPanel>
     </Grid>
 </ui:FluentWindow>

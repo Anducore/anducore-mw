@@ -11,6 +11,13 @@ public partial class OptionsDialog
     {
         InitializeComponent();
         ThemeBox.SelectedIndex = ThemeService.IsLight ? 0 : 1;
+        LangBox.SelectedIndex = Localization.LocalizationService.Current == "en" ? 1 : 0;
+        LangBox.SelectionChanged += (_, _) =>
+        {
+            if (LangBox.SelectedItem is ComboBoxItem { Tag: string tag }
+                && tag != Localization.LocalizationService.Current)
+                Localization.LocalizationService.Set(tag);
+        };
         CheckUpdatesBox.IsChecked = AppSettings.Get("checkUpdatesOnStart", true);
         WatchBox.IsChecked = AppSettings.Get("watchFolders", true);
         XmpBox.IsChecked = AppSettings.Get("writeXmpSidecars", false);

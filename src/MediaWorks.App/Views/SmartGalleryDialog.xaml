@@ -1,11 +1,12 @@
 <ui:FluentWindow x:Class="MediaWorks.App.Views.SmartGalleryDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MediaWorks.App.Localization"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         ExtendsContentIntoTitleBar="True"
         Width="440" SizeToContent="Height"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        Title="Nova galeria inteligente">
+        Title="{loc:Loc K_Nova_galeria_inteligente_2}">
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
@@ -14,17 +15,17 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <TextBlock TextWrapping="Wrap" Margin="0,0,0,12"
-                   Text="A galeria se atualiza sozinha: todo arquivo que atender à regra entra nela."/>
+                   Text="{loc:Loc K_A_galeria_se_atualiza_sozinha_todo_arquivo_que_a}"/>
         <DockPanel Grid.Row="1" Margin="0,0,0,8">
-            <TextBlock Text="Nome" Width="110" VerticalAlignment="Center"/>
+            <TextBlock Text="{loc:Loc K_Nome}" Width="110" VerticalAlignment="Center"/>
             <TextBox x:Name="NameBox"/>
         </DockPanel>
         <DockPanel Grid.Row="2" Margin="0,0,0,8">
-            <TextBlock Text="Tipo de arquivo" Width="110" VerticalAlignment="Center"/>
+            <TextBlock Text="{loc:Loc K_Tipo_de_arquivo}" Width="110" VerticalAlignment="Center"/>
             <ComboBox x:Name="KindBox" SelectedIndex="0"/>
         </DockPanel>
         <DockPanel Grid.Row="3" Margin="0,0,0,8">
-            <TextBlock Text="Rating mínimo" Width="110" VerticalAlignment="Center"/>
+            <TextBlock Text="{loc:Loc K_Rating_minimo}" Width="110" VerticalAlignment="Center"/>
             <ComboBox x:Name="RatingBox" SelectedIndex="0">
                 <ComboBoxItem>Qualquer</ComboBoxItem>
                 <ComboBoxItem>★1+</ComboBoxItem><ComboBoxItem>★2+</ComboBoxItem>
@@ -33,17 +34,17 @@
             </ComboBox>
         </DockPanel>
         <DockPanel Grid.Row="4" Margin="0,0,0,8">
-            <TextBlock Text="Keyword" Width="110" VerticalAlignment="Center"/>
-            <TextBox x:Name="KeywordBox" ToolTip="Opcional — o arquivo deve ter esta keyword"/>
+            <TextBlock Text="{loc:Loc K_Keyword}" Width="110" VerticalAlignment="Center"/>
+            <TextBox x:Name="KeywordBox" ToolTip="{loc:Loc K_Opcional_o_arquivo_deve_ter_esta_keyword}"/>
         </DockPanel>
         <DockPanel Grid.Row="5" Margin="0,0,0,8">
-            <TextBlock Text="Nome contém" Width="110" VerticalAlignment="Center"/>
-            <TextBox x:Name="NameLikeBox" ToolTip="Opcional — trecho do nome do arquivo"/>
+            <TextBlock Text="{loc:Loc K_Nome_contem}" Width="110" VerticalAlignment="Center"/>
+            <TextBox x:Name="NameLikeBox" ToolTip="{loc:Loc K_Opcional_trecho_do_nome_do_arquivo}"/>
         </DockPanel>
         <StackPanel Grid.Row="6" Orientation="Horizontal"
                     HorizontalAlignment="Right" Margin="0,14,0,0">
-            <Button Content="Cancelar" Width="90" Margin="0,0,8,0" Click="OnCancelClick"/>
-            <Button Content="Criar" Width="90" Click="OnOkClick" IsDefault="True"/>
+            <Button Content="{loc:Loc K_Cancelar}" Width="90" Margin="0,0,8,0" Click="OnCancelClick"/>
+            <Button Content="{loc:Loc K_Criar}" Width="90" Click="OnOkClick" IsDefault="True"/>
         </StackPanel>
     </Grid>
 </ui:FluentWindow>

@@ -2,6 +2,8 @@ using System.Windows;
 using MediaWorks.App.ViewModels;
 using MediaWorks.Services;
 
+using MediaWorks.App.Localization;
+
 namespace MediaWorks.App.Views;
 
 public partial class NewCatalogDialog
@@ -18,8 +20,8 @@ public partial class NewCatalogDialog
         ProviderBox.SelectedIndex = 0;
         if (forMigration)
         {
-            Title = "Migrar catálogo";
-            CreateBtn.Content = "Migrar";
+            Title = Strings.Get("M_Migrar_catalogo");
+            CreateBtn.Content = Strings.Get("M_Migrar");
         }
     }
 
@@ -37,19 +39,19 @@ public partial class NewCatalogDialog
         CreateBtn.IsEnabled = false;
         StatusText.Foreground = System.Windows.Media.Brushes.Gray;
         StatusText.Text = _forMigration
-            ? $"Preparando catálogo destino em {opt.Label}…"
-            : $"Criando catálogo em {opt.Label}…";
+            ? string.Format(Strings.Get("M_Preparando_destino"), opt.Label)
+            : string.Format(Strings.Get("M_Criando_em"), opt.Label);
         try
         {
             if (_forMigration)
             {
                 await _vm.MigrateCatalogAsync(opt.Provider, ConnBox.Text.Trim());
-                StatusText.Text = "Migração enfileirada — acompanhe em Tarefas.";
+                StatusText.Text = Strings.Get("M_Migracao_enfileirada");
             }
             else
             {
                 await _vm.CreateCatalogAsync(opt.Provider, ConnBox.Text.Trim());
-                StatusText.Text = "Catálogo criado e aberto.";
+                StatusText.Text = Strings.Get("M_Catalogo_criado");
             }
             DialogResult = true;
             Close();
@@ -57,7 +59,7 @@ public partial class NewCatalogDialog
         catch (Exception ex)
         {
             StatusText.Foreground = System.Windows.Media.Brushes.OrangeRed;
-            StatusText.Text = $"Falha: {ex.Message}";
+            StatusText.Text = string.Format(Strings.Get("M_Falha"), ex.Message);
             CreateBtn.IsEnabled = true;
         }
     }

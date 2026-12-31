@@ -16,6 +16,8 @@ using MediaWorks.Services.Scanning;
 using MediaWorks.Services.Updates;
 using TaskStatus = MediaWorks.Core.Entities.TaskStatus;
 
+using MediaWorks.App.Localization;
+
 namespace MediaWorks.App.ViewModels;
 
 public class MainViewModel : ObservableObject
@@ -35,7 +37,7 @@ public class MainViewModel : ObservableObject
     private NavNode? _currentNode;
     private TabViewModel? _activeTab;
     private string _statusLeft = "";
-    private string _catalogStatus = "Sem catálogo";
+    private string _catalogStatus = Strings.Get("M_Sem_catalogo");
     private int _selectedCount;
 
     public MainViewModel(CatalogService catalog, ITaskQueue queue)
@@ -117,7 +119,7 @@ public class MainViewModel : ObservableObject
         {
             if (SelectedFile is null) return;
             Clipboard.SetText(FileOpsService.AbsolutePath(SelectedFile.Item));
-            StatusLeft = "Caminho copiado";
+            StatusLeft = Strings.Get("M_Caminho_copiado");
         }, _ => SelectedFile is not null);
         CleanupMissingCommand = new RelayCommand(_ => EnqueueCleanupMissing(),
             _ => _catalog.IsOpen);
@@ -408,25 +410,25 @@ public class MainViewModel : ObservableObject
     }
 
     public string TasksSummary => RunningTasks.Count == 0
-        ? "Nenhuma tarefa em execução"
-        : $"{RunningTasks.Count} tarefa(s) em execução ▸";
+        ? Strings.Get("M_Nenhuma_tarefa")
+        : string.Format(Strings.Get("M_Tarefas_execucao"), RunningTasks.Count);
 
     public bool CatalogIsOpen => _catalog.IsOpen;
     public string CatalogInfo => _catalog.Options is { } o
         ? $"Catálogo: {o.Provider} — {o.ConnectionString}"
-        : "Nenhum catálogo aberto.";
+        : Strings.Get("M_Nenhum_catalogo_aberto");
 
     private async Task InitAsync()
     {
         if (_catalog.Options is not null && await _catalog.OpenAsync(_catalog.Options))
         {
             await LoadNavAsync();
-            CatalogStatus = $"{_catalog.Options.Provider} · conectado";
+            CatalogStatus = string.Format(Strings.Get("M_Conectado"), _catalog.Options.Provider);
         }
         else
         {
             BuildEmptyNav();
-            CatalogStatus = "Sem catálogo — crie ou abra um catálogo em Arquivo";
+            CatalogStatus = Strings.Get("M_Sem_catalogo_longo");
         }
         RefreshRecentCatalogs();
         ScanFolderCommand.RaiseCanExecuteChanged();
@@ -462,7 +464,7 @@ public class MainViewModel : ObservableObject
         var storage = vol is null ? _catalog.LocalStorage
             : await _catalog.StorageForAsync(vol) ?? _catalog.LocalStorage;
         var scanTask = scan.EnqueueScan(_queue, storage, rootPath);
-        _queue.Enqueue("Gerar thumbnails", TaskKind.Thumbnails, 0, async (t, ct) =>
+        _queue.Enqueue(Strings.Get("M_Gerar_thumbnails"), TaskKind.Thumbnails, 0, async (t, ct) =>
         {
             while (scanTask.Status is TaskStatus.Queued or TaskStatus.Running)
                 await Task.Delay(500, ct);
@@ -476,7 +478,7 @@ public class MainViewModel : ObservableObject
                 });
             }
         });
-        StatusLeft = $"Mudanças detectadas — re-digitalizando {rootPath}";
+        StatusLeft = string.Format(Strings.Get("M_Mudancas_detectadas"), rootPath);
     }
 
     /// <summary>Recarrega a árvore de navegação a partir do catálogo.</summary>
@@ -494,7 +496,7 @@ public class MainViewModel : ObservableObject
             var online = v.Kind != VolumeKind.Local || Directory.Exists(v.RootPath);
             var node = new NavNode
             {
-                Name = online ? v.Label : $"{v.Label} (offline)",
+                Name = online ? v.Label : v.Label + " " + Strings.Get("M_Offline"),
                 Icon = !online ? "📴" : v.Kind == VolumeKind.Local ? "💽" : "☁",
                 VolumeId = v.Id,
                 IsLazy = true,
@@ -502,16 +504,16 @@ public class MainViewModel : ObservableObject
             foreach (var f in v.Folders)
                 node.Children.Add(FolderNode(f));
             if (node.Children.Count == 0 && v.Folders.Count == 0)
-                node.Children.Add(new NavNode { Name = "(vazio)" });
+                node.Children.Add(new NavNode { Name = Strings.Get("M_Vazio") });
             (v.Kind is VolumeKind.Local or VolumeKind.Removable or VolumeKind.Offline
                 ? estePc : nuvem).Children.Add(node);
         }
         if (estePc.Children.Count == 0)
-            estePc.Children.Add(new NavNode { Name = "(nenhum volume — digitalize uma pasta)" });
+            estePc.Children.Add(new NavNode { Name = Strings.Get("M_Nenhum_volume") });
         NavRoot.Add(estePc);
 
         if (nuvem.Children.Count == 0)
-            nuvem.Children.Add(new NavNode { Name = "(FTP/SFTP — Arquivo ▸ Digitalizar pasta remota)" });
+            nuvem.Children.Add(new NavNode { Name = Strings.Get("M_Dica_remota") });
         NavRoot.Add(nuvem);
 
         var galleries = await _catalog.GetGalleriesAsync();
@@ -522,7 +524,7 @@ public class MainViewModel : ObservableObject
                 Name = g.Name, Icon = g.RuleJson is null ? "🖼" : "⚡", GalleryId = g.Id
             });
         if (galNode.Children.Count == 0)
-            galNode.Children.Add(new NavNode { Name = "(nenhuma — Organizar ▸ Galerias…)" });
+            galNode.Children.Add(new NavNode { Name = Strings.Get("M_Dica_galerias") });
 
                 var keywords = await _catalog.GetKeywordsAsync();
         var kwNode = new NavNode { Name = "Keywords", Icon = "🏷" };
@@ -530,7 +532,7 @@ public class MainViewModel : ObservableObject
             kwNode.Children.Add(new NavNode
             { Name = k.Name, Icon = "🏷", Special = $"kw:{k.Name}" });
         if (kwNode.Children.Count == 0)
-            kwNode.Children.Add(new NavNode { Name = "(ninguna)" });
+            kwNode.Children.Add(new NavNode { Name = Strings.Get("M_Nenhuma") });
 
         var searches = await _catalog.GetSavedSearchesAsync();
         var searchNode = new NavNode { Name = "Búsquedas", Icon = "🔎" };
@@ -538,18 +540,18 @@ public class MainViewModel : ObservableObject
             searchNode.Children.Add(new NavNode
             { Name = s.Name, Icon = "🔎", Special = $"search:{s.Id}" });
         if (searchNode.Children.Count == 0)
-            searchNode.Children.Add(new NavNode { Name = "(guarda una búsqueda)" });
+            searchNode.Children.Add(new NavNode { Name = Strings.Get("M_Guarde_busca") });
 
-        var org = new NavNode { Name = "Organização", Icon = "🗂", Children =
+        var org = new NavNode { Name = Strings.Get("M_Organizacao"), Icon = "🗂", Children =
         {
             kwNode,
-            new NavNode { Name = "Favoritas", Icon = "★", Special = "favorites" },
+            new NavNode { Name = Strings.Get("M_Favoritas"), Icon = "★", Special = "favorites" },
             galNode,
             searchNode,
             new NavNode { Name = "Timeline", Icon = "🗓", IsLazy = true, Special = "timeline",
                 Children = { new NavNode { Name = "…" } } },
-            new NavNode { Name = "Mapa", Icon = "🗺", Special = "map" },
-            new NavNode { Name = "Rostos", Icon = "☺", Special = "faces" },
+            new NavNode { Name = Strings.Get("M_Mapa"), Icon = "🗺", Special = "map" },
+            new NavNode { Name = Strings.Get("M_Rostos"), Icon = "☺", Special = "faces" },
         } };
         NavRoot.Add(org);
         _ = SyncWatchersAsync();
@@ -578,14 +580,14 @@ public class MainViewModel : ObservableObject
                 node.Children.Add(new NavNode
                 { Name = $"{y} ({c})", Icon = "🗓", Special = $"year:{y}" });
             if (node.Children.Count == 0)
-                node.Children.Add(new NavNode { Name = "(vazio)" });
+                node.Children.Add(new NavNode { Name = Strings.Get("M_Vazio") });
         }
         else if (node.FolderId is long fid)
         {
             var children = await _catalog.GetChildFoldersAsync(fid);
             foreach (var c in children) node.Children.Add(FolderNode(c));
             if (node.Children.Count == 0)
-                node.Children.Add(new NavNode { Name = "(vazio)" });
+                node.Children.Add(new NavNode { Name = Strings.Get("M_Vazio") });
         }
         else if (node.VolumeId is not null)
         {
@@ -679,7 +681,7 @@ public class MainViewModel : ObservableObject
         }
         if (node.Special == "favorites")
         {
-            var tab = new TabViewModel { Title = "★ Favoritas" };
+            var tab = new TabViewModel { Title = "★ " + Strings.Get("M_Favoritas") };
             Tabs.Add(tab);
             var favs = await _catalog.GetFavoritesAsync();
             foreach (var f in favs) tab.AddFile(f);
@@ -688,7 +690,7 @@ public class MainViewModel : ObservableObject
         }
         if (node.Special == "faces")
         {
-            var tab = new TabViewModel { Title = "☺ Rostos" };
+            var tab = new TabViewModel { Title = "☺ " + Strings.Get("M_Rostos") };
             Tabs.Add(tab);
             var ff = await _catalog.GetFilesWithFacesAsync();
             foreach (var f in ff) tab.AddFile(f);
@@ -732,9 +734,9 @@ public class MainViewModel : ObservableObject
             while (!Directory.Exists(vol.RootPath))
             {
                 var r = System.Windows.MessageBox.Show(
-                    $"O volume \"{vol.Label}\" está offline\n({vol.RootPath}).\n\n" +
-                    "Conecte a mídia/disco e tente novamente?",
-                    "Volume offline", System.Windows.MessageBoxButton.YesNo,
+                    string.Format(Strings.Get("M_Volume_offline_msg"), vol.Label, vol.RootPath) +
+                    Strings.Get("M_Conecte_midia"),
+                    Strings.Get("M_Volume_offline"), System.Windows.MessageBoxButton.YesNo,
                     System.Windows.MessageBoxImage.Warning);
                 if (r != System.Windows.MessageBoxResult.Yes) return false;
             }
@@ -746,9 +748,9 @@ public class MainViewModel : ObservableObject
             var s = await _catalog.StorageForAsync(vol);
             if (s is not null && await s.IsAvailableAsync()) return true;
             var r = System.Windows.MessageBox.Show(
-                $"O volume remoto \"{vol.Label}\" não está acessível\n({vol.SerialOrEndpoint}).\n\n" +
-                "Verifique a conexão e tente novamente?",
-                "Volume remoto offline", System.Windows.MessageBoxButton.YesNo,
+                string.Format(Strings.Get("M_Volume_remoto_msg"), vol.Label, vol.SerialOrEndpoint) +
+                Strings.Get("M_Verifique_conexao"),
+                Strings.Get("M_Volume_remoto_offline"), System.Windows.MessageBoxButton.YesNo,
                 System.Windows.MessageBoxImage.Warning);
             if (r != System.Windows.MessageBoxResult.Yes) return false;
         }
@@ -766,7 +768,7 @@ public class MainViewModel : ObservableObject
     {
         var dlg = new Microsoft.Win32.OpenFolderDialog
         {
-            Title = "Digitalizar pasta para o catálogo"
+            Title = Strings.Get("M_Digitalizar_pasta_task")
         };
         if (dlg.ShowDialog() != true) return;
 
@@ -774,7 +776,7 @@ public class MainViewModel : ObservableObject
         var storage = _catalog.LocalStorage;
         var scanTask = scan.EnqueueScan(_queue, storage, dlg.FolderName);
         // thumbnails só começam quando o scan termina
-        _queue.Enqueue("Gerar thumbnails", TaskKind.Thumbnails, 0, async (t, ct) =>
+        _queue.Enqueue(Strings.Get("M_Gerar_thumbnails"), TaskKind.Thumbnails, 0, async (t, ct) =>
         {
             while (scanTask.Status is TaskStatus.Queued or TaskStatus.Running)
                 await Task.Delay(500, ct);
@@ -795,14 +797,14 @@ public class MainViewModel : ObservableObject
     {
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "Importar catálogo ThumbsPlus",
+            Title = Strings.Get("M_Importar_thumbsplus_task"),
             Filter = "Catálogo ThumbsPlus (*.tpdb8;*.tpdb;*.mdb)|*.tpdb8;*.tpdb;*.mdb|Todos os arquivos|*.*"
         };
         if (dlg.ShowDialog() != true) return;
 
         var importTask = new ThumbsPlusImportService()
             .EnqueueImport(_queue, _catalog.Options!, dlg.FileName);
-        _queue.Enqueue("Concluir importação", TaskKind.Other, 0, async (t, ct) =>
+        _queue.Enqueue(Strings.Get("M_Concluir_importacao"), TaskKind.Other, 0, async (t, ct) =>
         {
             while (importTask.Status is TaskStatus.Queued or TaskStatus.Running)
                 await Task.Delay(1000, ct);
@@ -810,11 +812,11 @@ public class MainViewModel : ObservableObject
             {
                 await LoadNavAsync();
                 StatusLeft = importTask.Status == TaskStatus.Completed
-                    ? "Catálogo ThumbsPlus importado"
-                    : $"Importação terminou: {importTask.Status}";
+                    ? Strings.Get("M_Importado_tp")
+                    : string.Format(Strings.Get("M_Importacao_terminou"), importTask.Status);
             });
         });
-        StatusLeft = "Importação ThumbsPlus enfileirada — acompanhe em Tarefas";
+        StatusLeft = Strings.Get("M_Importacao_enfileirada");
     }
 
     // ---- IA (opt-in — nenhum provider ativo por padrão) ----
@@ -830,8 +832,7 @@ public class MainViewModel : ObservableObject
                 var dir = AppSettings.Get("aiModelDir") ?? "";
                 var p = new OnnxAiProvider(dir);
                 if (p.IsAvailableAsync().Result) return p;
-                error = $"Modelo ONNX não encontrado em '{dir}'. "
-                      + "Configure a pasta do modelo em Opções.";
+                error = string.Format(Strings.Get("M_Modelo_onnx_ausente"), dir);
                 p.Dispose();
                 return null;
             }
@@ -839,12 +840,12 @@ public class MainViewModel : ObservableObject
             {
                 var ep = AppSettings.Get("aiEndpoint") ?? "";
                 if (ep.Length == 0)
-                { error = "Endpoint da API não configurado (Opções)."; return null; }
+                { error = Strings.Get("M_Endpoint_ausente"); return null; }
                 var key = ProtectedSecrets.Unseal(AppSettings.Get("aiApiKey"));
                 return new ExternalApiAiProvider(ep, key, AppSettings.Get("aiModel"));
             }
             default:
-                error = "IA desativada — ative um provider em Ferramentas → Opções.";
+                error = Strings.Get("M_Ia_desativada");
                 return null;
         }
     }
@@ -868,7 +869,7 @@ public class MainViewModel : ObservableObject
         List<long> ids, Func<AiBatchService, long, CancellationToken, Task> op)
     {
         var batch = new AiBatchService(_catalog.Options!, provider, ReadForAiAsync);
-        _queue.Enqueue($"{name} ({ids.Count} arquivos)", TaskKind.Batch, ids.Count,
+        _queue.Enqueue(string.Format(Strings.Get("M_Nome_arquivos"), name, ids.Count), TaskKind.Batch, ids.Count,
             async (t, ct) =>
             {
                 foreach (var id in ids)
@@ -888,9 +889,9 @@ public class MainViewModel : ObservableObject
         if (provider is null) { StatusLeft = err; return; }
         var ids = SelectedOrTabIds();
         if (ids.Count == 0) return;
-        EnqueueAiBatch(provider, "Auto-tag IA", ids,
+        EnqueueAiBatch(provider, Strings.Get("M_Autotag_task"), ids,
             (b, id, ct) => b.AutoTagAsync(_catalog, id, ct));
-        StatusLeft = "Auto-tag IA enfileirado";
+        StatusLeft = Strings.Get("M_Autotag_enfileirado");
     }
 
     private void EnqueueAiEmbeddings()
@@ -899,9 +900,9 @@ public class MainViewModel : ObservableObject
         if (provider is null) { StatusLeft = err; return; }
         var ids = SelectedOrTabIds();
         if (ids.Count == 0) return;
-        EnqueueAiBatch(provider, "Embeddings IA", ids,
+        EnqueueAiBatch(provider, Strings.Get("M_Embeddings_task"), ids,
             async (b, id, ct) => await b.EmbedFileAsync(id, ct));
-        StatusLeft = "Geração de embeddings enfileirada";
+        StatusLeft = Strings.Get("M_Embeddings_enfileirados");
     }
 
     private void EnqueueAiNsfw()
@@ -910,9 +911,9 @@ public class MainViewModel : ObservableObject
         if (provider is null) { StatusLeft = err; return; }
         var ids = SelectedOrTabIds();
         if (ids.Count == 0) return;
-        EnqueueAiBatch(provider, "Score NSFW (IA)", ids,
+        EnqueueAiBatch(provider, Strings.Get("M_Nsfw_task"), ids,
             async (b, id, ct) => await b.NsfwScanAsync(id, ct));
-        StatusLeft = "Varredura NSFW enfileirada";
+        StatusLeft = Strings.Get("M_Nsfw_enfileirada");
     }
 
     private void EnqueueAiFaces()
@@ -921,9 +922,9 @@ public class MainViewModel : ObservableObject
         if (provider is null) { StatusLeft = err; return; }
         var ids = SelectedOrTabIds();
         if (ids.Count == 0) return;
-        EnqueueAiBatch(provider, "Detecção de rostos (IA)", ids,
+        EnqueueAiBatch(provider, Strings.Get("M_Rostos_task"), ids,
             async (b, id, ct) => await b.DetectFacesAsync(id, ct));
-        StatusLeft = "Detecção de rostos enfileirada";
+        StatusLeft = Strings.Get("M_Rostos_enfileirada");
     }
 
     /// <summary>Busca semântica: descreve a imagem → embedding → top por cosseno.</summary>
@@ -932,20 +933,20 @@ public class MainViewModel : ObservableObject
         var provider = ResolveAiProvider(out var err);
         if (provider is null) { StatusLeft = err; return; }
         var text = MediaWorks.App.Views.InputDialog.Show(
-            "Busca semântica (IA)",
-            "Descreva o conteúdo procurado (ex.: \"gato preto na janela\"):", "");
+            Strings.Get("M_Busca_semantica"),
+            Strings.Get("M_Descreva_conteudo"), "");
         if (string.IsNullOrWhiteSpace(text)) return;
         var emb = await provider.EmbedTextAsync(text);
         if (emb is null)
-        { StatusLeft = "Provider não oferece embedding de texto"; return; }
+        { StatusLeft = Strings.Get("M_Sem_embedding_texto"); return; }
         var hits = await _catalog.SemanticSearchAsync(emb);
         var tab = new TabViewModel { Title = $"◈ {text}" };
         Tabs.Add(tab);
         foreach (var (f, _) in hits) tab.AddFile(f);
         ActiveTab = tab;
         StatusLeft = hits.Count > 0
-            ? $"{hits.Count} resultado(s) por similaridade semântica"
-            : "Nenhum embedding encontrado — rode 'Gerar embeddings (IA)' antes";
+            ? string.Format(Strings.Get("M_Resultados_semanticos"), hits.Count)
+            : Strings.Get("M_Sem_embeddings");
     }
 
     /// <summary>Apaga os thumbs dos arquivos da aba (ou seleção) e regera na fila.</summary>
@@ -956,7 +957,7 @@ public class MainViewModel : ObservableObject
             .Select(c => c.Item.Id).ToList();
         var storage = _catalog.LocalStorage;
         var scan = new ScanService(_catalog.Options!);
-        _queue.Enqueue($"Regenerar {ids.Count} thumbnail(s)", TaskKind.Thumbnails,
+        _queue.Enqueue(string.Format(Strings.Get("M_Regenerar_n"), ids.Count), TaskKind.Thumbnails,
             ids.Count, async (t, ct) =>
             {
                 await _catalog.DeleteThumbnailsAsync(ids, ct);
@@ -987,10 +988,10 @@ public class MainViewModel : ObservableObject
                 folder.RelativePath.Replace('/', Path.DirectorySeparatorChar));
             var name = $"capture_{DateTime.Now:yyyyMMdd_HHmmss}.png";
             bmp.Save(Path.Combine(dir, name), System.Drawing.Imaging.ImageFormat.Png);
-            StatusLeft = $"Captura salva: {name}";
+            StatusLeft = string.Format(Strings.Get("M_Captura_salva"), name);
             await EnqueueRescan(folder.Volume.RootPath);
         }
-        catch (Exception ex) { StatusLeft = $"Falha ao capturar: {ex.Message}"; }
+        catch (Exception ex) { StatusLeft = string.Format(Strings.Get("M_Falha_capturar"), ex.Message); }
     }
 
     /// <summary>Adquire imagem de scanner/câmera (WIA) na pasta da aba.</summary>
@@ -1005,11 +1006,11 @@ public class MainViewModel : ObservableObject
         try
         {
             var path = await Services.Acquisition.ScannerService.AcquireAsync(dir);
-            if (path is null) { StatusLeft = "Aquisição cancelada"; return; }
-            StatusLeft = $"Adquirido: {Path.GetFileName(path)}";
+            if (path is null) { StatusLeft = Strings.Get("M_Aquisicao_cancelada"); return; }
+            StatusLeft = string.Format(Strings.Get("M_Adquirido"), Path.GetFileName(path));
             await EnqueueRescan(folder.Volume.RootPath);
         }
-        catch (Exception ex) { StatusLeft = $"Falha na aquisição: {ex.Message}"; }
+        catch (Exception ex) { StatusLeft = string.Format(Strings.Get("M_Falha_aquisicao"), ex.Message); }
     }
 
     /// <summary>Abre um .zip como aba navegável (thumbs on-the-fly).</summary>
@@ -1019,10 +1020,10 @@ public class MainViewModel : ObservableObject
         var tab = new TabViewModel { Title = $"📦 {card.Name}" };
         Tabs.Add(tab);
         ActiveTab = tab;
-        StatusLeft = "Lendo zip…";
+        StatusLeft = Strings.Get("M_Lendo_zip");
         var items = await Task.Run(() => ZipBrowseService.ReadEntries(path));
         foreach (var f in items) tab.AddFile(f);
-        StatusLeft = $"{items.Count} imagem(ns) em {card.Name}";
+        StatusLeft = string.Format(Strings.Get("M_Imagens_em"), items.Count, card.Name);
     }
 
     /// <summary>Cola imagem da área de transferência como PNG na pasta da aba.</summary>
@@ -1030,7 +1031,7 @@ public class MainViewModel : ObservableObject
     {
         if (!Clipboard.ContainsImage() || ActiveTab?.FolderId is not long folderId)
         {
-            StatusLeft = "Nenhuma imagem na área de transferência";
+            StatusLeft = Strings.Get("M_Sem_imagem_clipboard");
             return;
         }
         var folder = await _catalog.GetFolderAsync(folderId);
@@ -1047,38 +1048,38 @@ public class MainViewModel : ObservableObject
             await using var fs = File.Create(Path.Combine(dir, name));
             enc.Save(fs);
             fs.Close();
-            StatusLeft = $"Imagem colada: {name}";
+            StatusLeft = string.Format(Strings.Get("M_Imagem_colada"), name);
             await EnqueueRescan(folder.Volume.RootPath);
         }
-        catch (Exception ex) { StatusLeft = $"Falha ao colar: {ex.Message}"; }
+        catch (Exception ex) { StatusLeft = string.Format(Strings.Get("M_Falha_colar"), ex.Message); }
     }
 
     /// <summary>Abre aba com arquivos visualmente similares ao selecionado.</summary>
     private async Task FindSimilar()
     {
         if (SelectedFile is null) return;
-        var tab = new TabViewModel { Title = $"≈ Similares: {SelectedFile.Name}" };
+        var tab = new TabViewModel { Title = string.Format(Strings.Get("M_Tab_similares"), SelectedFile.Name) };
         Tabs.Add(tab);
         var files = await _catalog.FindSimilarAsync(SelectedFile.Item.Id);
         foreach (var f in files) tab.AddFile(f);
         ActiveTab = tab;
         StatusLeft = files.Count == 0
-            ? "Nenhum similar encontrado (sem pHash?)"
-            : $"{files.Count} similar(es)";
+            ? Strings.Get("M_Sem_similares")
+            : string.Format(Strings.Get("M_Similares_n"), files.Count);
     }
 
     /// <summary>Abre aba com arquivos de cor dominante próxima à do selecionado.</summary>
     private async Task FindSimilarByColor()
     {
         if (SelectedFile is null) return;
-        var tab = new TabViewModel { Title = $"≈ Cor: {SelectedFile.Name}" };
+        var tab = new TabViewModel { Title = string.Format(Strings.Get("M_Tab_cor"), SelectedFile.Name) };
         Tabs.Add(tab);
         var files = await _catalog.FindSimilarByColorAsync(SelectedFile.Item.Id);
         foreach (var f in files) tab.AddFile(f);
         ActiveTab = tab;
         StatusLeft = files.Count == 0
-            ? "Nenhuma cor similar encontrada (sem thumbnails?)"
-            : $"{files.Count} de cor similar";
+            ? Strings.Get("M_Sem_cor_similar")
+            : string.Format(Strings.Get("M_Cor_similar_n"), files.Count);
     }
 
     /// <summary>Importa arquivos soltos do Explorer na pasta da aba ativa.</summary>
@@ -1086,7 +1087,7 @@ public class MainViewModel : ObservableObject
     {
         if (ActiveTab?.FolderId is not long folderId)
         {
-            StatusLeft = "Solte os arquivos sobre uma aba de pasta para importar";
+            StatusLeft = Strings.Get("M_Solte_sobre_aba");
             return;
         }
         var folder = await _catalog.GetFolderAsync(folderId);
@@ -1103,21 +1104,21 @@ public class MainViewModel : ObservableObject
             var dest = Path.Combine(destDir, Path.GetFileName(src));
             if (File.Exists(dest)) continue;
             try { File.Copy(src, dest); copied++; }
-            catch (Exception ex) { StatusLeft = $"Falha ao copiar: {ex.Message}"; }
+            catch (Exception ex) { StatusLeft = string.Format(Strings.Get("M_Falha_copiar"), ex.Message); }
         }
         foreach (var dir in dirs) // copia recursiva simples
             copied += CopyDir(dir, Path.Combine(destDir, Path.GetFileName(dir)));
 
         if (copied == 0)
         {
-            StatusLeft = "Nenhum arquivo novo para importar";
+            StatusLeft = Strings.Get("M_Nenhum_novo_importar");
             return;
         }
-        StatusLeft = $"{copied} arquivo(s) copiados — re-digitalizando…";
+        StatusLeft = string.Format(Strings.Get("M_Copiados"), copied);
         var scan = new ScanService(_catalog.Options!);
         var storage = _catalog.LocalStorage;
         var scanTask = scan.EnqueueScan(_queue, storage, folder.Volume.RootPath);
-        _queue.Enqueue("Gerar thumbnails", TaskKind.Thumbnails, 0, async (t, ct) =>
+        _queue.Enqueue(Strings.Get("M_Gerar_thumbnails"), TaskKind.Thumbnails, 0, async (t, ct) =>
         {
             while (scanTask.Status is TaskStatus.Queued or TaskStatus.Running)
                 await Task.Delay(500, ct);
@@ -1154,7 +1155,7 @@ public class MainViewModel : ObservableObject
         var paginator = new Views.ContactSheetPaginator(
             items, new Size(dlg.PrintableAreaWidth, dlg.PrintableAreaHeight));
         dlg.PrintDocument(paginator, $"MediaWorks — {ActiveTab.Title}");
-        StatusLeft = $"Impressão enviada ({items.Count} itens)";
+        StatusLeft = string.Format(Strings.Get("M_Impressao_enviada"), items.Count);
     }
 
     /// <summary>Recarrega os arquivos da aba ativa (pasta/galeria/etc.).</summary>
@@ -1181,7 +1182,7 @@ public class MainViewModel : ObservableObject
         var folder = await _catalog.GetFolderAsync(targetFolderId);
         if (folder?.Volume is null || folder.Volume.Kind != VolumeKind.Local)
         {
-            StatusLeft = "Destino não é um volume local";
+            StatusLeft = Strings.Get("M_Destino_nao_local");
             return;
         }
         var destDir = Path.Combine(
@@ -1191,7 +1192,7 @@ public class MainViewModel : ObservableObject
         var ops = new FileOpsService(_catalog.Options);
         var moved = await ops.TransferAsync(_catalog.LocalStorage, ids, destDir, true);
         await RefreshActiveTab();
-        StatusLeft = $"{moved} arquivo(s) movidos para '{folder.Name}'";
+        StatusLeft = string.Format(Strings.Get("M_Movidos"), moved, folder.Name);
     }
 
     /// <summary>Fecha o catálogo atual e limpa a UI.</summary>
@@ -1224,7 +1225,7 @@ public class MainViewModel : ObservableObject
         try
         {
             var n = await _catalog.HeartbeatAsync(_sessionId);
-            SessionsText = n <= 1 ? "1 instância" : $"{n} instâncias";
+            SessionsText = n <= 1 ? Strings.Get("M_Uma_instancia") : string.Format(Strings.Get("M_Instancias"), n);
         }
         catch { }
     }
@@ -1250,8 +1251,8 @@ public class MainViewModel : ObservableObject
         Tabs.Clear();
         ActiveTab = null;
         BuildEmptyNav();
-        CatalogStatus = "Sem catálogo";
-        StatusLeft = "Catálogo fechado";
+        CatalogStatus = Strings.Get("M_Sem_catalogo");
+        StatusLeft = Strings.Get("M_Catalogo_fechado");
         Raise(nameof(CatalogIsOpen));
         ScanFolderCommand.RaiseCanExecuteChanged();
         await Task.CompletedTask;
@@ -1273,22 +1274,22 @@ public class MainViewModel : ObservableObject
             ActiveTab.Files.Remove(c);
             ActiveTab.AllFiles.Remove(c);
         }
-        StatusLeft = $"{ids.Count} item(ns) removidos da galeria";
+        StatusLeft = string.Format(Strings.Get("M_Itens_removidos_galeria"), ids.Count);
     }
 
     private async Task SaveAsGallery()
     {
         if (ActiveTab is null || ActiveTab.Files.Count == 0) return;
         var name = MediaWorks.App.Views.InputDialog.Show(
-            "Salvar como galeria",
-            "Nome da galeria com os itens desta aba:",
-            ActiveTab.Title ?? "Nova galeria");
+            Strings.Get("M_Salvar_como_galeria"),
+            Strings.Get("M_Nome_galeria_itens"),
+            ActiveTab.Title ?? Strings.Get("M_Nova_galeria"));
         if (string.IsNullOrWhiteSpace(name)) return;
         var g = await _catalog.CreateGalleryAsync(name);
         if (g is null) return;
         await _catalog.AddToGalleryAsync(g.Id, ActiveTab.Files.Select(c => c.Item.Id));
         await LoadNavAsync();
-        StatusLeft = $"Galeria \"{g.Name}\" criada com {ActiveTab.Files.Count} itens";
+        StatusLeft = string.Format(Strings.Get("M_Galeria_criada"), g.Name, ActiveTab.Files.Count);
     }
 
     /// <summary>Cria uma galeria inteligente por regra (dialog → catálogo → nav).</summary>
@@ -1298,7 +1299,7 @@ public class MainViewModel : ObservableObject
         if (dlg.ShowDialog() != true) return;
         var g = await _catalog.CreateSmartGalleryAsync(dlg.GalleryName, dlg.BuildRule());
         if (g is null) return;
-        StatusLeft = $"Galeria inteligente '{g.Name}' criada";
+        StatusLeft = string.Format(Strings.Get("M_Galeria_inteligente"), g.Name);
         await LoadNavAsync();
     }
 
@@ -1307,7 +1308,7 @@ public class MainViewModel : ObservableObject
     {
         var dlg = new Microsoft.Win32.SaveFileDialog
         {
-            Title = "Exportar catálogo",
+            Title = Strings.Get("M_Exportar_catalogo"),
             Filter = "JSON (*.json)|*.json",
             FileName = $"mediaworks_catalog_{DateTime.Now:yyyyMMdd}.json"
         };
@@ -1315,16 +1316,16 @@ public class MainViewModel : ObservableObject
         try
         {
             await new CatalogExportService(_catalog.Options).ExportJsonAsync(dlg.FileName);
-            StatusLeft = $"Catálogo exportado: {dlg.FileName}";
+            StatusLeft = string.Format(Strings.Get("M_Catalogo_exportado"), dlg.FileName);
         }
-        catch (Exception ex) { StatusLeft = $"Falha ao exportar: {ex.Message}"; }
+        catch (Exception ex) { StatusLeft = string.Format(Strings.Get("M_Falha_exportar"), ex.Message); }
     }
 
     private void ExportWebGallery()
     {
         if (ActiveTab is null) return;
         var dlg = new Microsoft.Win32.OpenFolderDialog
-        { Title = "Pasta de destino da galeria web" };
+        { Title = Strings.Get("M_Pasta_destino_galeria") };
         if (dlg.ShowDialog() != true) return;
 
         var cards = SelectedFiles.Count > 0 ? SelectedFiles.ToList() : ActiveTab.Files.ToList();
@@ -1337,14 +1338,14 @@ public class MainViewModel : ObservableObject
         var title = ActiveTab.Title ?? "Galeria MediaWorks";
         var outDir = dlg.FolderName;
 
-        _queue.Enqueue($"Exportar galeria web ({files.Count} itens)", TaskKind.Export,
+        _queue.Enqueue(string.Format(Strings.Get("M_Exportar_galeria_web"), files.Count), TaskKind.Export,
             files.Count, async (t, ct) =>
             {
                 var index = await new WebGalleryService().ExportAsync(files, outDir, title, ct);
                 t.DoneItems = files.Count;
                 t.Detail = index;
             });
-        StatusLeft = "Galeria web enfileirada para exportação";
+        StatusLeft = Strings.Get("M_Galeria_web_enfileirada");
     }
 
     /// <summary>Enfileira a migração do catálogo aberto para outro provider.</summary>
@@ -1355,14 +1356,14 @@ public class MainViewModel : ObservableObject
         await CatalogContextFactory.EnsureCreatedAsync(target);
         var migTask = new CatalogMigrationService()
             .Enqueue(_queue, _catalog.Options, target);
-        _queue.Enqueue("Concluir migração", TaskKind.Other, 0, async (t, ct) =>
+        _queue.Enqueue(Strings.Get("M_Concluir_migracao"), TaskKind.Other, 0, async (t, ct) =>
         {
             while (migTask.Status is TaskStatus.Queued or TaskStatus.Running)
                 await Task.Delay(1000, ct);
             await Application.Current.Dispatcher.InvokeAsync(() =>
                 StatusLeft = migTask.Status == TaskStatus.Completed
-                    ? "Migração concluída — abra o novo catálogo por 'Abrir catálogo'"
-                    : $"Migração terminou: {migTask.Status}");
+                    ? Strings.Get("M_Migracao_concluida")
+                    : string.Format(Strings.Get("M_Migracao_terminou"), migTask.Status));
         });
     }
 
@@ -1373,7 +1374,7 @@ public class MainViewModel : ObservableObject
         await LoadNavAsync();
         RefreshRecentCatalogs();
         await StartSessionAsync();
-        CatalogStatus = $"{provider} · conectado";
+        CatalogStatus = string.Format(Strings.Get("M_Conectado"), provider);
         ScanFolderCommand.RaiseCanExecuteChanged();
         Raise(nameof(CatalogIsOpen));
     }
@@ -1383,14 +1384,14 @@ public class MainViewModel : ObservableObject
     {
         if (!await _catalog.OpenAsync(opts))
         {
-            CatalogStatus = "Sem catálogo";
-            StatusLeft = "Não foi possível conectar ao catálogo";
+            CatalogStatus = Strings.Get("M_Sem_catalogo");
+            StatusLeft = Strings.Get("M_Falha_conectar_catalogo");
             return false;
         }
         await LoadNavAsync();
         RefreshRecentCatalogs();
         await StartSessionAsync();
-        CatalogStatus = $"{opts.Provider} · conectado";
+        CatalogStatus = string.Format(Strings.Get("M_Conectado"), opts.Provider);
         ScanFolderCommand.RaiseCanExecuteChanged();
         Raise(nameof(CatalogIsOpen));
         return true;
@@ -1425,8 +1426,8 @@ public class MainViewModel : ObservableObject
     {
         if (_catalog.Options is null || SelectedFiles.Count == 0) return;
         var confirm = MessageBox.Show(
-            $"Excluir {SelectedFiles.Count} arquivo(s) do disco e do catálogo?",
-            "Excluir arquivos", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            string.Format(Strings.Get("M_Excluir_confirm"), SelectedFiles.Count),
+            Strings.Get("M_Excluir_arquivos"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (confirm != MessageBoxResult.Yes) return;
         var ops = new FileOpsService(_catalog.Options);
         var ids = SelectedFiles.Select(c => c.Item.Id).ToList();
@@ -1446,7 +1447,7 @@ public class MainViewModel : ObservableObject
         if (_catalog.Options is null || SelectedFiles.Count == 0) return;
         var dlg = new Microsoft.Win32.OpenFolderDialog
         {
-            Title = move ? "Mover para pasta…" : "Copiar para pasta…"
+            Title = move ? Strings.Get("K_Mover_para_pasta") : Strings.Get("K_Copiar_para_pasta")
         };
         if (dlg.ShowDialog() != true) return;
 
@@ -1479,7 +1480,7 @@ public class MainViewModel : ObservableObject
         var term = SearchText?.Trim();
         if (string.IsNullOrEmpty(term)) return;
         var results = await _catalog.SearchFilesAsync(term);
-        var tab = new TabViewModel { Title = $"Busca: {term}" };
+        var tab = new TabViewModel { Title = string.Format(Strings.Get("M_Tab_busca"), term) };
         Tabs.Add(tab);
         foreach (var f in results) tab.AddFile(f);
         ActiveTab = tab;
@@ -1528,7 +1529,7 @@ public class MainViewModel : ObservableObject
         if (_catalog.Options is null) return;
         var dlg = new Views.RemoteScanDialog { Owner = Application.Current.MainWindow };
         if (dlg.ShowDialog() != true) return;
-        StatusLeft = $"Conectando a {dlg.Host}…";
+        StatusLeft = string.Format(Strings.Get("M_Conectando"), dlg.Host);
         IStorageProvider? storage = dlg.Proto == "sftp"
             ? await Storage.Remote.SftpStorageProvider.ConnectAsync(
                 dlg.Host, dlg.Port, dlg.User, dlg.Password)
@@ -1536,7 +1537,7 @@ public class MainViewModel : ObservableObject
                 dlg.Host, dlg.Port, dlg.User, dlg.Password, dlg.UseSsl);
         if (storage is null)
         {
-            StatusLeft = $"Falha ao conectar em {dlg.Host}:{dlg.Port}";
+            StatusLeft = string.Format(Strings.Get("M_Falha_conectar"), dlg.Host, dlg.Port);
             return;
         }
         var kind = dlg.Proto == "sftp" ? VolumeKind.Sftp : VolumeKind.Ftp;
@@ -1547,7 +1548,7 @@ public class MainViewModel : ObservableObject
         var basePath = dlg.BasePath;
         var scanTask = scan.EnqueueScan(_queue, storage, basePath,
             dlg.Label ?? $"{dlg.Host}:{basePath}", kind, endpoint, credRef);
-        _queue.Enqueue("Gerar thumbnails", TaskKind.Thumbnails, 0, async (t, ct) =>
+        _queue.Enqueue(Strings.Get("M_Gerar_thumbnails"), TaskKind.Thumbnails, 0, async (t, ct) =>
         {
             while (scanTask.Status is TaskStatus.Queued or TaskStatus.Running)
                 await Task.Delay(500, ct);
@@ -1561,7 +1562,7 @@ public class MainViewModel : ObservableObject
                 });
             }
         });
-        StatusLeft = $"Digitalização enfileirada: {endpoint}{basePath}";
+        StatusLeft = string.Format(Strings.Get("M_Scan_enfileirado"), endpoint, basePath);
     }
 
     /// <summary>
@@ -1592,7 +1593,7 @@ public class MainViewModel : ObservableObject
         if (!File.Exists(path))
         {
             var s = await OpenFileStreamAsync(SelectedFile.Item);
-            if (s is null) { StatusLeft = "Arquivo indisponível"; return; }
+            if (s is null) { StatusLeft = Strings.Get("M_Arquivo_indisponivel"); return; }
             path = Path.Combine(Path.GetTempPath(),
                 $"mw_wallpaper{SelectedFile.Item.Extension}");
             await using (s)
@@ -1600,8 +1601,8 @@ public class MainViewModel : ObservableObject
                 await s.CopyToAsync(w);
         }
         StatusLeft = Infrastructure.WallpaperService.Set(path)
-            ? $"Papel de parede definido: {SelectedFile.Name}"
-            : "Não foi possível definir o papel de parede";
+            ? string.Format(Strings.Get("M_Papel_definido"), SelectedFile.Name)
+            : Strings.Get("M_Papel_falhou");
     }
 
     /// <summary>Enfileira verificação de arquivos ausentes ("limpeza do catálogo").</summary>
@@ -1610,14 +1611,14 @@ public class MainViewModel : ObservableObject
         if (_catalog.Options is null) return;
         var scan = new ScanService(_catalog.Options);
         var storage = _catalog.LocalStorage;
-        _queue.Enqueue("Verificar arquivos ausentes", TaskKind.Scan, 0, async (t, ct) =>
+        _queue.Enqueue(Strings.Get("M_Verificar_ausentes"), TaskKind.Scan, 0, async (t, ct) =>
         {
             var n = await scan.RemoveMissingAsync(storage, t, ct, _catalog.StorageForAsync);
             await Application.Current.Dispatcher.InvokeAsync(async () =>
             {
                 await LoadNavAsync();
                 await RefreshActiveTab();
-                StatusLeft = $"{n} entrada(s) ausente(s) removidas do catálogo";
+                StatusLeft = string.Format(Strings.Get("M_Ausentes_removidas"), n);
             });
         });
     }
@@ -1643,35 +1644,34 @@ public class MainViewModel : ObservableObject
         if (node is null || !_catalog.IsOpen) return;
         var (what, action) = node switch
         {
-            { VolumeId: not null } => ($"o volume \u0022{node.Name}\u0022 e todo o seu conteúdo",
+            { VolumeId: not null } => (string.Format(Strings.Get("M_What_volume"), node.Name),
                 (Func<Task>)(async () =>
                     await _catalog.DeleteVolumeAsync(node.VolumeId!.Value))),
-            { FolderId: not null } => ($"a pasta \u0022{node.Name}\u0022 e suas subpastas",
+            { FolderId: not null } => (string.Format(Strings.Get("M_What_pasta"), node.Name),
                 (Func<Task>)(async () =>
                     await _catalog.DeleteFolderAsync(node.FolderId!.Value))),
-            { GalleryId: not null } => ($"a galeria \u0022{node.Name}\u0022",
+            { GalleryId: not null } => (string.Format(Strings.Get("M_What_galeria"), node.Name),
                 (Func<Task>)(async () =>
                     await _catalog.DeleteGalleryAsync(node.GalleryId!.Value))),
             _ => ("", (Func<Task>)(() => Task.CompletedTask))
         };
         if (what.Length == 0) return;
         var r = System.Windows.MessageBox.Show(
-            "Remover " + what + " do catálogo?\n\n" +
-            "Os arquivos no disco/servidor NÃO serão apagados.",
-            "Remover do catálogo", System.Windows.MessageBoxButton.YesNo,
+            string.Format(Strings.Get("M_Remover_confirm"), what),
+            Strings.Get("M_Remover_catalogo"), System.Windows.MessageBoxButton.YesNo,
             System.Windows.MessageBoxImage.Warning);
         if (r != System.Windows.MessageBoxResult.Yes) return;
         await action();
         await LoadNavAsync();
         await RefreshActiveTab();
-        StatusLeft = "Removido do catálogo";
+        StatusLeft = Strings.Get("M_Removido_catalogo");
     }
 
     /// <summary>Abre o mapa interativo (WebView2+Leaflet) com todos os arquivos com GPS.</summary>
     private async Task OpenMapAsync()
     {
         if (_catalog.Options is null) return;
-        StatusLeft = "Carregando arquivos com GPS…";
+        StatusLeft = Strings.Get("M_Carregando_gps");
         var files = await _catalog.GetGpsFilesAsync();
         var markers = new List<Views.MapWindow.Marker>();
         foreach (var f in files)
@@ -1684,10 +1684,10 @@ public class MainViewModel : ObservableObject
         }
         if (markers.Count == 0)
         {
-            StatusLeft = "Nenhum arquivo com coordenadas GPS no catálogo";
+            StatusLeft = Strings.Get("M_Nenhum_gps");
             return;
         }
-        StatusLeft = $"Mapa: {markers.Count} arquivos com GPS";
+        StatusLeft = string.Format(Strings.Get("M_Mapa_contagem"), markers.Count);
         new Views.MapWindow(markers) { Owner = Application.Current.MainWindow }.Show();
     }
 
@@ -1705,7 +1705,7 @@ public class MainViewModel : ObservableObject
         if (ok)
         {
             await RefreshActiveTab();
-            StatusLeft = $"Recorte aplicado: {item.Name}";
+            StatusLeft = string.Format(Strings.Get("M_Recorte_aplicado"), item.Name);
         }
         return ok;
     }
@@ -1717,10 +1717,10 @@ public class MainViewModel : ObservableObject
         var ids = SelectedFiles.Select(c => c.Item.Id).ToList();
         var scan = new ScanService(_catalog.Options);
         var storage = _catalog.LocalStorage;
-        _queue.Enqueue($"Regerar thumbnails ({ids.Count})",
+        _queue.Enqueue(string.Format(Strings.Get("M_Regerar_thumbs"), ids.Count),
             TaskKind.Thumbnails, ids.Count,
             async (t, ct) => await scan.GenerateForAsync(ids, storage, t, ct, _catalog.StorageForAsync));
-        StatusLeft = $"Regeração enfileirada ({ids.Count} arquivos)";
+        StatusLeft = string.Format(Strings.Get("M_Regeracao_enfileirada"), ids.Count);
     }
 
     /// <summary>Abre o diálogo de busca avançada e executa (ou salva) a busca.</summary>
@@ -1738,11 +1738,11 @@ public class MainViewModel : ObservableObject
             await LoadNavAsync();
         }
         var results = await _catalog.SearchFilesAsync(criteria);
-        var tab = new TabViewModel { Title = $"🔎 {dlg.SavedName ?? "Busca avançada"}" };
+        var tab = new TabViewModel { Title = $"🔎 {dlg.SavedName ?? Strings.Get("K_Busca_avancada_2")}" };
         Tabs.Add(tab);
         foreach (var f in results) tab.AddFile(f);
         ActiveTab = tab;
-        StatusLeft = $"{results.Count} resultado(s)";
+        StatusLeft = string.Format(Strings.Get("M_Resultados"), results.Count);
     }
 
     // ---------- Campos de usuario (passthrough al diálogo) ----------
@@ -1768,7 +1768,7 @@ public class MainViewModel : ObservableObject
         var list = ids.ToList();
         if (list.Count == 0) return;
         var storage = _catalog.LocalStorage;
-        _queue.Enqueue($"Sidecars XMP ({list.Count})", TaskKind.Other, list.Count,
+        _queue.Enqueue(string.Format(Strings.Get("M_Sidecars_xmp"), list.Count), TaskKind.Other, list.Count,
             async (t, ct) =>
             {
                 var files = await _catalog.GetFileEntitiesAsync(list, ct);
@@ -1838,7 +1838,7 @@ public class MainViewModel : ObservableObject
     {
         if (!int.TryParse(param?.ToString(), out var deg) || SelectedFiles.Count == 0) return;
         var cards = SelectedFiles.ToList();
-        _queue.Enqueue($"Rotacionar {deg}° — {cards.Count} arquivo(s)", TaskKind.Batch,
+        _queue.Enqueue(string.Format(Strings.Get("M_Rotacionar_n"), deg, cards.Count), TaskKind.Batch,
             cards.Count, async (t, ct) =>
             {
                 await using var ctx = CatalogContextFactory.Create(_catalog.Options!);
@@ -1857,7 +1857,7 @@ public class MainViewModel : ObservableObject
     public void EnqueueConvert(string targetExt, int quality)
     {
         var cards = SelectedFiles.ToList();
-        _queue.Enqueue($"Converter para {targetExt} — {cards.Count} arquivo(s)", TaskKind.Batch,
+        _queue.Enqueue(string.Format(Strings.Get("M_Converter_n"), targetExt, cards.Count), TaskKind.Batch,
             cards.Count, async (t, ct) =>
             {
                 await using var ctx = CatalogContextFactory.Create(_catalog.Options!);
@@ -1877,7 +1877,7 @@ public class MainViewModel : ObservableObject
     {
         if (filter is null || _catalog.Options is null) return;
         var cards = SelectedFiles.ToList();
-        _queue.Enqueue($"Filtro {filter} — {cards.Count} arquivo(s)", TaskKind.Batch,
+        _queue.Enqueue(string.Format(Strings.Get("M_Filtro_n"), filter, cards.Count), TaskKind.Batch,
             cards.Count, async (t, ct) =>
             {
                 await using var ctx = CatalogContextFactory.Create(_catalog.Options);
@@ -1902,7 +1902,7 @@ public class MainViewModel : ObservableObject
     {
         if (_catalog.Options is null || steps.Count == 0) return;
         var cards = SelectedFiles.ToList();
-        _queue.Enqueue($"Batch ({steps.Count} passos) — {cards.Count} arquivo(s)",
+        _queue.Enqueue(string.Format(Strings.Get("M_Batch_n"), steps.Count, cards.Count),
             TaskKind.Batch, cards.Count, async (t, ct) =>
             {
                 await using var ctx = CatalogContextFactory.Create(_catalog.Options);
@@ -1942,7 +1942,7 @@ public class MainViewModel : ObservableObject
     public void EnqueueWatermark(string text, float opacity)
     {
         var cards = SelectedFiles.ToList();
-        _queue.Enqueue($"Marca d'água — {cards.Count} arquivo(s)", TaskKind.Batch,
+        _queue.Enqueue(string.Format(Strings.Get("M_Marca_n"), cards.Count), TaskKind.Batch,
             cards.Count, async (t, ct) =>
             {
                 await using var ctx = CatalogContextFactory.Create(_catalog.Options!);
@@ -1962,7 +1962,7 @@ public class MainViewModel : ObservableObject
     public void EnqueueResize(int? width, int? height)
     {
         var cards = SelectedFiles.ToList();
-        _queue.Enqueue($"Redimensionar — {cards.Count} arquivo(s)", TaskKind.Batch,
+        _queue.Enqueue(string.Format(Strings.Get("M_Redimensionar_n"), cards.Count), TaskKind.Batch,
             cards.Count, async (t, ct) =>
             {
                 await using var ctx = CatalogContextFactory.Create(_catalog.Options!);
@@ -1981,7 +1981,7 @@ public class MainViewModel : ObservableObject
     public void EnqueueBatchRename(string pattern, int startAt)
     {
         var cards = SelectedFiles.ToList();
-        _queue.Enqueue($"Renomear em lote — {cards.Count} arquivo(s)", TaskKind.Batch,
+        _queue.Enqueue(string.Format(Strings.Get("M_Renomear_lote_n"), cards.Count), TaskKind.Batch,
             cards.Count, async (t, ct) =>
             {
                 var ops = new FileOpsService(_catalog.Options!);
@@ -2010,12 +2010,12 @@ public class MainViewModel : ObservableObject
     public async Task FindDuplicatesAsync()
     {
         var dups = await _catalog.FindDuplicatesAsync();
-        var tab = new TabViewModel { Title = $"Duplicatas ({dups.Count})" };
+        var tab = new TabViewModel { Title = string.Format(Strings.Get("M_Tab_duplicatas"), dups.Count) };
         Tabs.Add(tab);
         foreach (var f in dups) tab.AddFile(f);
         ActiveTab = tab;
         if (dups.Count == 0)
-            StatusLeft = "Nenhuma duplicata encontrada — gere thumbnails primeiro";
+            StatusLeft = Strings.Get("M_Nenhuma_duplicata");
     }
 
     private void RefreshCards(Action<FileCard> mutate)
@@ -2065,7 +2065,7 @@ public class MainViewModel : ObservableObject
     private void UpdateStatus()
     {
         var items = ActiveTab?.Files.Count ?? 0;
-        StatusLeft = $"{items:N0} itens · {SelectedCount:N0} selecionados";
+        StatusLeft = string.Format(Strings.Get("M_Itens_selecionados"), items, SelectedCount);
     }
 
     private async Task CheckUpdatesAsync(bool manual)
@@ -2076,12 +2076,12 @@ public class MainViewModel : ObservableObject
             // canal beta durante o desenvolvimento
             Update = await _updates.CheckAsync(ReleaseChannel.Beta, current);
             if (manual && Update is null)
-                MessageBox.Show("Você está na versão mais recente.", "MediaWorks",
+                MessageBox.Show(Strings.Get("M_Versao_recente"), "MediaWorks",
                     MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex) when (manual)
         {
-            MessageBox.Show($"Falha ao verificar atualizações: {ex.Message}",
+            MessageBox.Show(string.Format(Strings.Get("M_Falha_update"), ex.Message),
                 "MediaWorks", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch { /* offline — ignora */ }

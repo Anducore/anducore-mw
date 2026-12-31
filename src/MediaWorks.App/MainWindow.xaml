@@ -1,6 +1,7 @@
 ﻿<ui:FluentWindow x:Class="MediaWorks.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MediaWorks.App.Localization"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:vm="clr-namespace:MediaWorks.App.ViewModels"
         xmlns:conv="clr-namespace:MediaWorks.App.Converters"
@@ -29,12 +30,12 @@
 
         <!-- ============ MENU BAR ============ -->
         <Menu Grid.Row="0" Padding="6,0">
-            <MenuItem Header="_Arquivo">
-                <MenuItem Header="Novo catálogo…" Command="{Binding NewCatalogCommand}"
+            <MenuItem Header="{loc:Loc K_Arquivo}">
+                <MenuItem Header="{loc:Loc K_Novo_catalogo}" Command="{Binding NewCatalogCommand}"
                           InputGestureText="Ctrl+N"/>
-                <MenuItem Header="Abrir catálogo…" Command="{Binding OpenCatalogCommand}"
+                <MenuItem Header="{loc:Loc K_Abrir_catalogo}" Command="{Binding OpenCatalogCommand}"
                           InputGestureText="Ctrl+O"/>
-                <MenuItem Header="Catálogos recentes" ItemsSource="{Binding RecentCatalogs}">
+                <MenuItem Header="{loc:Loc K_Catalogos_recentes}" ItemsSource="{Binding RecentCatalogs}">
                     <MenuItem.ItemContainerStyle>
                         <Style TargetType="MenuItem">
                             <Setter Property="Header" Value="{Binding Label}"/>
@@ -45,82 +46,82 @@
                         </Style>
                     </MenuItem.ItemContainerStyle>
                 </MenuItem>
-                <MenuItem Header="Fechar catálogo" Command="{Binding CloseCatalogCommand}"/>
+                <MenuItem Header="{loc:Loc K_Fechar_catalogo}" Command="{Binding CloseCatalogCommand}"/>
                 <Separator/>
-                <MenuItem Header="Digitalizar pasta…" Command="{Binding ScanFolderCommand}"
+                <MenuItem Header="{loc:Loc K_Digitalizar_pasta}" Command="{Binding ScanFolderCommand}"
                           InputGestureText="Ctrl+D"/>
-                <MenuItem Header="Digitalizar pasta remota (FTP/SFTP)…"
+                <MenuItem Header="{loc:Loc K_Digitalizar_pasta_remota_FTP_SFTP}"
                           Command="{Binding RemoteScanCommand}"/>
-                <MenuItem Header="Importar catálogo ThumbsPlus…"
+                <MenuItem Header="{loc:Loc K_Importar_catalogo_ThumbsPlus}"
                           Command="{Binding ImportThumbsPlusCommand}"/>
-                <MenuItem Header="Migrar catálogo para outro banco…"
+                <MenuItem Header="{loc:Loc K_Migrar_catalogo_para_outro_banco}"
                           Command="{Binding MigrateCatalogCommand}"/>
                 <Separator/>
-                <MenuItem Header="Exportar galeria web…" Command="{Binding ExportGalleryCommand}"/>
-                <MenuItem Header="Exportar catálogo (JSON)…" Command="{Binding ExportCatalogCommand}"/>
+                <MenuItem Header="{loc:Loc K_Exportar_galeria_web}" Command="{Binding ExportGalleryCommand}"/>
+                <MenuItem Header="{loc:Loc K_Exportar_catalogo_JSON}" Command="{Binding ExportCatalogCommand}"/>
                 <Separator/>
-                <MenuItem Header="Imprimir…" Command="{Binding PrintCommand}" InputGestureText="Ctrl+P"/>
-                <MenuItem Header="Folha de contato…" Command="{Binding PrintCommand}"/>
+                <MenuItem Header="{loc:Loc K_Imprimir}" Command="{Binding PrintCommand}" InputGestureText="Ctrl+P"/>
+                <MenuItem Header="{loc:Loc K_Folha_de_contato}" Command="{Binding PrintCommand}"/>
                 <Separator/>
-                <MenuItem Header="Sair" Click="OnExitClick" InputGestureText="Alt+F4"/>
+                <MenuItem Header="{loc:Loc K_Sair}" Click="OnExitClick" InputGestureText="Alt+F4"/>
             </MenuItem>
-            <MenuItem Header="_Editar">
-                <MenuItem Header="Copiar para pasta…" Command="{Binding CopyFilesCommand}"/>
-                <MenuItem Header="Mover para pasta…" Command="{Binding MoveFilesCommand}"/>
-                <MenuItem Header="Renomear" Command="{Binding RenameFileCommand}" InputGestureText="F2"/>
-                <MenuItem Header="Excluir" Command="{Binding DeleteFilesCommand}" InputGestureText="Del"/>
+            <MenuItem Header="{loc:Loc K_Editar}">
+                <MenuItem Header="{loc:Loc K_Copiar_para_pasta}" Command="{Binding CopyFilesCommand}"/>
+                <MenuItem Header="{loc:Loc K_Mover_para_pasta}" Command="{Binding MoveFilesCommand}"/>
+                <MenuItem Header="{loc:Loc K_Renomear}" Command="{Binding RenameFileCommand}" InputGestureText="F2"/>
+                <MenuItem Header="{loc:Loc K_Excluir}" Command="{Binding DeleteFilesCommand}" InputGestureText="Del"/>
                 <Separator/>
-                <MenuItem Header="Selecionar tudo" InputGestureText="Ctrl+A" Click="OnSelectAllClick"/>
-                <MenuItem Header="Inverter seleção" Command="{Binding InvertSelectionCommand}"/>
+                <MenuItem Header="{loc:Loc K_Selecionar_tudo}" InputGestureText="Ctrl+A" Click="OnSelectAllClick"/>
+                <MenuItem Header="{loc:Loc K_Inverter_selecao}" Command="{Binding InvertSelectionCommand}"/>
                 <Separator/>
-                <MenuItem Header="Colar imagem" Command="{Binding PasteImageCommand}" InputGestureText="Ctrl+V"/>
+                <MenuItem Header="{loc:Loc K_Colar_imagem}" Command="{Binding PasteImageCommand}" InputGestureText="Ctrl+V"/>
                 <Separator/>
-                <MenuItem Header="Busca avançada…" Command="{Binding AdvancedSearchCommand}" InputGestureText="Ctrl+F"/>
-                <MenuItem Header="Propriedades…" Command="{Binding PropertiesCommand}" InputGestureText="Alt+Enter"/>
+                <MenuItem Header="{loc:Loc K_Busca_avancada}" Command="{Binding AdvancedSearchCommand}" InputGestureText="Ctrl+F"/>
+                <MenuItem Header="{loc:Loc K_Propriedades}" Command="{Binding PropertiesCommand}" InputGestureText="Alt+Enter"/>
             </MenuItem>
-            <MenuItem Header="_Exibir">
-                <MenuItem Header="Painel de detalhes" IsCheckable="True" IsChecked="True"
+            <MenuItem Header="{loc:Loc K_Exibir}">
+                <MenuItem Header="{loc:Loc K_Painel_de_detalhes}" IsCheckable="True" IsChecked="True"
                           Checked="DetailsPanelChanged" Unchecked="DetailsPanelChanged"/>
-                <MenuItem Header="Tema" SubmenuOpened="OnThemeMenuOpened">
-                    <MenuItem x:Name="ThemeLightItem" Header="Claro" IsCheckable="True"
+                <MenuItem Header="{loc:Loc K_Tema}" SubmenuOpened="OnThemeMenuOpened">
+                    <MenuItem x:Name="ThemeLightItem" Header="{loc:Loc K_Claro}" IsCheckable="True"
                               Click="OnThemeClick" Tag="light"/>
-                    <MenuItem x:Name="ThemeDarkItem" Header="Escuro" IsCheckable="True"
+                    <MenuItem x:Name="ThemeDarkItem" Header="{loc:Loc K_Escuro}" IsCheckable="True"
                               Click="OnThemeClick" Tag="dark"/>
                 </MenuItem>
-                <MenuItem Header="Slideshow" Command="{Binding SlideshowCommand}" InputGestureText="F11"/>
+                <MenuItem Header="{loc:Loc K_Slideshow}" Command="{Binding SlideshowCommand}" InputGestureText="F11"/>
                 <Separator/>
-                <MenuItem Header="Atualizar pasta" Command="{Binding RefreshTabCommand}" InputGestureText="F5"/>
+                <MenuItem Header="{loc:Loc K_Atualizar_pasta}" Command="{Binding RefreshTabCommand}" InputGestureText="F5"/>
             </MenuItem>
-            <MenuItem Header="_Imagem">
-                <MenuItem Header="Converter formato…" Command="{Binding ConvertFormatCommand}"/>
-                <MenuItem Header="Rotacionar 90° →" Command="{Binding RotateCommand}" CommandParameter="90"/>
-                <MenuItem Header="Rotacionar 90° ←" Command="{Binding RotateCommand}" CommandParameter="270"/>
-                <MenuItem Header="Rotacionar 180°" Command="{Binding RotateCommand}" CommandParameter="180"/>
-                <MenuItem Header="Redimensionar…" Command="{Binding ResizeCommand}"/>
-                <MenuItem Header="Marca d'água…" Command="{Binding WatermarkCommand}"/>
-                <MenuItem Header="Filtros">
-                    <MenuItem Header="Escala de cinza" Command="{Binding FilterCommand}" CommandParameter="grayscale"/>
-                    <MenuItem Header="Sépia" Command="{Binding FilterCommand}" CommandParameter="sepia"/>
-                    <MenuItem Header="Inverter cores" Command="{Binding FilterCommand}" CommandParameter="invert"/>
+            <MenuItem Header="{loc:Loc K_Imagem}">
+                <MenuItem Header="{loc:Loc K_Converter_formato}" Command="{Binding ConvertFormatCommand}"/>
+                <MenuItem Header="{loc:Loc K_Rotacionar_90}" Command="{Binding RotateCommand}" CommandParameter="90"/>
+                <MenuItem Header="{loc:Loc K_Rotacionar_90_2}" Command="{Binding RotateCommand}" CommandParameter="270"/>
+                <MenuItem Header="{loc:Loc K_Rotacionar_180}" Command="{Binding RotateCommand}" CommandParameter="180"/>
+                <MenuItem Header="{loc:Loc K_Redimensionar}" Command="{Binding ResizeCommand}"/>
+                <MenuItem Header="{loc:Loc K_Marca_d_agua}" Command="{Binding WatermarkCommand}"/>
+                <MenuItem Header="{loc:Loc K_Filtros}">
+                    <MenuItem Header="{loc:Loc K_Escala_de_cinza}" Command="{Binding FilterCommand}" CommandParameter="grayscale"/>
+                    <MenuItem Header="{loc:Loc K_Sepia}" Command="{Binding FilterCommand}" CommandParameter="sepia"/>
+                    <MenuItem Header="{loc:Loc K_Inverter_cores}" Command="{Binding FilterCommand}" CommandParameter="invert"/>
                     <Separator/>
-                    <MenuItem Header="Níveis automáticos" Command="{Binding FilterCommand}" CommandParameter="autolevels"/>
-                    <MenuItem Header="Mais brilho" Command="{Binding FilterCommand}" CommandParameter="brighten"/>
-                    <MenuItem Header="Menos brilho" Command="{Binding FilterCommand}" CommandParameter="darken"/>
-                    <MenuItem Header="Mais contraste" Command="{Binding FilterCommand}" CommandParameter="contrastup"/>
-                    <MenuItem Header="Menos contraste" Command="{Binding FilterCommand}" CommandParameter="contrastdown"/>
+                    <MenuItem Header="{loc:Loc K_Niveis_automaticos}" Command="{Binding FilterCommand}" CommandParameter="autolevels"/>
+                    <MenuItem Header="{loc:Loc K_Mais_brilho}" Command="{Binding FilterCommand}" CommandParameter="brighten"/>
+                    <MenuItem Header="{loc:Loc K_Menos_brilho}" Command="{Binding FilterCommand}" CommandParameter="darken"/>
+                    <MenuItem Header="{loc:Loc K_Mais_contraste}" Command="{Binding FilterCommand}" CommandParameter="contrastup"/>
+                    <MenuItem Header="{loc:Loc K_Menos_contraste}" Command="{Binding FilterCommand}" CommandParameter="contrastdown"/>
                     <Separator/>
-                    <MenuItem Header="Nitidez" Command="{Binding FilterCommand}" CommandParameter="sharpen"/>
-                    <MenuItem Header="Desfoque" Command="{Binding FilterCommand}" CommandParameter="blur"/>
+                    <MenuItem Header="{loc:Loc K_Nitidez}" Command="{Binding FilterCommand}" CommandParameter="sharpen"/>
+                    <MenuItem Header="{loc:Loc K_Desfoque}" Command="{Binding FilterCommand}" CommandParameter="blur"/>
                 </MenuItem>
                 <Separator/>
-                <MenuItem Header="Renomear em lote…" Command="{Binding BatchRenameCommand}"
+                <MenuItem Header="{loc:Loc K_Renomear_em_lote}" Command="{Binding BatchRenameCommand}"
                           InputGestureText="Ctrl+R"/>
-                <MenuItem Header="Executar batch…" Command="{Binding BatchCommand}"/>
+                <MenuItem Header="{loc:Loc K_Executar_batch}" Command="{Binding BatchCommand}"/>
             </MenuItem>
-            <MenuItem Header="_Organizar">
-                <MenuItem Header="Keywords…" Command="{Binding KeywordsCommand}"/>
-                <MenuItem Header="Anotação…" Command="{Binding AnnotationCommand}"/>
-                <MenuItem Header="Avaliação">
+            <MenuItem Header="{loc:Loc K_Organizar}">
+                <MenuItem Header="{loc:Loc K_Keywords}" Command="{Binding KeywordsCommand}"/>
+                <MenuItem Header="{loc:Loc K_Anotacao}" Command="{Binding AnnotationCommand}"/>
+                <MenuItem Header="{loc:Loc K_Avaliacao}">
                     <MenuItem Header="☆☆☆☆☆ (0)" Command="{Binding SetRatingCommand}" CommandParameter="0"/>
                     <MenuItem Header="★☆☆☆☆ (1)" Command="{Binding SetRatingCommand}" CommandParameter="1"/>
                     <MenuItem Header="★★☆☆☆ (2)" Command="{Binding SetRatingCommand}" CommandParameter="2"/>
@@ -128,55 +129,55 @@
                     <MenuItem Header="★★★★☆ (4)" Command="{Binding SetRatingCommand}" CommandParameter="4"/>
                     <MenuItem Header="★★★★★ (5)" Command="{Binding SetRatingCommand}" CommandParameter="5"/>
                 </MenuItem>
-                <MenuItem Header="Color label">
-                    <MenuItem Header="● Vermelho" Command="{Binding SetColorLabelCommand}" CommandParameter="red" Foreground="#FFE74856"/>
-                    <MenuItem Header="● Amarelo" Command="{Binding SetColorLabelCommand}" CommandParameter="yellow" Foreground="#FFFCC43B"/>
-                    <MenuItem Header="● Verde" Command="{Binding SetColorLabelCommand}" CommandParameter="green" Foreground="#FF6CCB5F"/>
-                    <MenuItem Header="● Azul" Command="{Binding SetColorLabelCommand}" CommandParameter="blue" Foreground="{DynamicResource AccentBrush}"/>
-                    <MenuItem Header="● Roxo" Command="{Binding SetColorLabelCommand}" CommandParameter="purple" Foreground="#FFB46CF0"/>
+                <MenuItem Header="{loc:Loc K_Color_label}">
+                    <MenuItem Header="{loc:Loc K_Vermelho}" Command="{Binding SetColorLabelCommand}" CommandParameter="red" Foreground="#FFE74856"/>
+                    <MenuItem Header="{loc:Loc K_Amarelo}" Command="{Binding SetColorLabelCommand}" CommandParameter="yellow" Foreground="#FFFCC43B"/>
+                    <MenuItem Header="{loc:Loc K_Verde}" Command="{Binding SetColorLabelCommand}" CommandParameter="green" Foreground="#FF6CCB5F"/>
+                    <MenuItem Header="{loc:Loc K_Azul}" Command="{Binding SetColorLabelCommand}" CommandParameter="blue" Foreground="{DynamicResource AccentBrush}"/>
+                    <MenuItem Header="{loc:Loc K_Roxo}" Command="{Binding SetColorLabelCommand}" CommandParameter="purple" Foreground="#FFB46CF0"/>
                     <Separator/>
-                    <MenuItem Header="Nenhum" Command="{Binding SetColorLabelCommand}" CommandParameter="none"/>
+                    <MenuItem Header="{loc:Loc K_Nenhum}" Command="{Binding SetColorLabelCommand}" CommandParameter="none"/>
                 </MenuItem>
-                <MenuItem Header="Flag">
-                    <MenuItem Header="✓ Pick" Command="{Binding SetFlagCommand}" CommandParameter="1"/>
-                    <MenuItem Header="✗ Reject" Command="{Binding SetFlagCommand}" CommandParameter="-1"/>
-                    <MenuItem Header="Sem flag" Command="{Binding SetFlagCommand}" CommandParameter="0"/>
+                <MenuItem Header="{loc:Loc K_Flag}">
+                    <MenuItem Header="{loc:Loc K_Pick}" Command="{Binding SetFlagCommand}" CommandParameter="1"/>
+                    <MenuItem Header="{loc:Loc K_Reject}" Command="{Binding SetFlagCommand}" CommandParameter="-1"/>
+                    <MenuItem Header="{loc:Loc K_Sem_flag}" Command="{Binding SetFlagCommand}" CommandParameter="0"/>
                 </MenuItem>
                 <Separator/>
-                <MenuItem Header="Galerias…" Command="{Binding GalleriesCommand}"/>
-                <MenuItem Header="Salvar resultados como galeria…" Command="{Binding SaveAsGalleryCommand}"/>
-                <MenuItem Header="Nova galeria inteligente…" Command="{Binding NewSmartGalleryCommand}"/>
-                <MenuItem Header="Remover da galeria" Command="{Binding RemoveFromGalleryCommand}"/>
+                <MenuItem Header="{loc:Loc K_Galerias}" Command="{Binding GalleriesCommand}"/>
+                <MenuItem Header="{loc:Loc K_Salvar_resultados_como_galeria}" Command="{Binding SaveAsGalleryCommand}"/>
+                <MenuItem Header="{loc:Loc K_Nova_galeria_inteligente}" Command="{Binding NewSmartGalleryCommand}"/>
+                <MenuItem Header="{loc:Loc K_Remover_da_galeria}" Command="{Binding RemoveFromGalleryCommand}"/>
                 <Separator/>
-                <MenuItem Header="Guardar búsqueda" Command="{Binding SaveSearchCommand}"/>
-                <MenuItem Header="Campos de usuario…" Command="{Binding FieldsCommand}"/>
+                <MenuItem Header="{loc:Loc K_Guardar_busqueda}" Command="{Binding SaveSearchCommand}"/>
+                <MenuItem Header="{loc:Loc K_Campos_de_usuario}" Command="{Binding FieldsCommand}"/>
                 <Separator/>
-                <MenuItem Header="Sugerir keywords (IA)…" Command="{Binding AiTagCommand}"/>
+                <MenuItem Header="{loc:Loc K_Sugerir_keywords_IA}" Command="{Binding AiTagCommand}"/>
             </MenuItem>
-            <MenuItem Header="_Ferramentas">
-                <MenuItem Header="Encontrar duplicatas" Command="{Binding DuplicatesCommand}"/>
-                <MenuItem Header="Encontrar similares" Command="{Binding SimilarCommand}"/>
-                <MenuItem Header="Encontrar cores similares" Command="{Binding SimilarColorCommand}"/>
-                <MenuItem Header="Mapa (GPS)…" Command="{Binding MapCommand}"/>
-                <MenuItem Header="Limpar catálogo (remover ausentes)…" Command="{Binding CleanupMissingCommand}"/>
+            <MenuItem Header="{loc:Loc K_Ferramentas}">
+                <MenuItem Header="{loc:Loc K_Encontrar_duplicatas}" Command="{Binding DuplicatesCommand}"/>
+                <MenuItem Header="{loc:Loc K_Encontrar_similares}" Command="{Binding SimilarCommand}"/>
+                <MenuItem Header="{loc:Loc K_Encontrar_cores_similares}" Command="{Binding SimilarColorCommand}"/>
+                <MenuItem Header="{loc:Loc K_Mapa_GPS}" Command="{Binding MapCommand}"/>
+                <MenuItem Header="{loc:Loc K_Limpar_catalogo_remover_ausentes}" Command="{Binding CleanupMissingCommand}"/>
                 <Separator/>
-                <MenuItem Header="Busca semântica (IA)…" Command="{Binding SemanticSearchCommand}"/>
-                <MenuItem Header="Gerar embeddings (IA)" Command="{Binding AiEmbedCommand}"/>
-                <MenuItem Header="Score NSFW (IA)" Command="{Binding AiNsfwCommand}"/>
-                <MenuItem Header="Detectar rostos (IA)" Command="{Binding AiFacesCommand}"/>
+                <MenuItem Header="{loc:Loc K_Busca_semantica_IA}" Command="{Binding SemanticSearchCommand}"/>
+                <MenuItem Header="{loc:Loc K_Gerar_embeddings_IA}" Command="{Binding AiEmbedCommand}"/>
+                <MenuItem Header="{loc:Loc K_Score_NSFW_IA}" Command="{Binding AiNsfwCommand}"/>
+                <MenuItem Header="{loc:Loc K_Detectar_rostos_IA}" Command="{Binding AiFacesCommand}"/>
                 <Separator/>
-                <MenuItem Header="Capturar tela para pasta" Command="{Binding CaptureScreenCommand}"/>
-                <MenuItem Header="Adquirir do scanner/câmera…" Command="{Binding AcquireScannerCommand}"/>
+                <MenuItem Header="{loc:Loc K_Capturar_tela_para_pasta}" Command="{Binding CaptureScreenCommand}"/>
+                <MenuItem Header="{loc:Loc K_Adquirir_do_scanner_camera}" Command="{Binding AcquireScannerCommand}"/>
                 <Separator/>
-                <MenuItem Header="Verificar atualizações" Command="{Binding CheckUpdatesCommand}"/>
+                <MenuItem Header="{loc:Loc K_Verificar_atualizacoes}" Command="{Binding CheckUpdatesCommand}"/>
                 <Separator/>
-                <MenuItem Header="Opções…" Command="{Binding OptionsCommand}"/>
+                <MenuItem Header="{loc:Loc K_Opcoes}" Command="{Binding OptionsCommand}"/>
             </MenuItem>
-            <MenuItem Header="A_juda">
-                <MenuItem Header="Documentação" IsEnabled="False"/>
-                <MenuItem Header="Verificar atualizações" Command="{Binding CheckUpdatesCommand}"/>
+            <MenuItem Header="{loc:Loc K_A_juda}">
+                <MenuItem Header="{loc:Loc K_Documentacao}" IsEnabled="False"/>
+                <MenuItem Header="{loc:Loc K_Verificar_atualizacoes}" Command="{Binding CheckUpdatesCommand}"/>
                 <Separator/>
-                <MenuItem Header="Sobre o MediaWorks…" Command="{Binding AboutCommand}"/>
+                <MenuItem Header="{loc:Loc K_Sobre_o_MediaWorks}" Command="{Binding AboutCommand}"/>
             </MenuItem>
         </Menu>
 
@@ -184,26 +185,26 @@
         <Border Grid.Row="1" Background="{DynamicResource ToolbarBrush}" BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="0,0,0,1">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0">
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE72B;" FontFamily="Segoe MDL2 Assets" ToolTip="Voltar" Command="{Binding GoBackCommand}"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE72A;" FontFamily="Segoe MDL2 Assets" ToolTip="Avançar" Command="{Binding GoForwardCommand}"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE74A;" FontFamily="Segoe MDL2 Assets" ToolTip="Subir um nível" Command="{Binding GoUpCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE72B;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Voltar}" Command="{Binding GoBackCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE72A;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Avancar}" Command="{Binding GoForwardCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE74A;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Subir_um_nivel}" Command="{Binding GoUpCommand}"/>
                 <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8B7;" FontFamily="Segoe MDL2 Assets" ToolTip="Digitalizar pasta para o catálogo (Ctrl+D)" Command="{Binding ScanFolderCommand}" Foreground="{DynamicResource AccentBrush}"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE72C;" FontFamily="Segoe MDL2 Assets" ToolTip="Regenerar thumbnails da seleção/aba" Foreground="{DynamicResource AccentBrush}" Command="{Binding RegenerateThumbsCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8B7;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Digitalizar_pasta_para_o_catalogo_Ctrl_D}" Command="{Binding ScanFolderCommand}" Foreground="{DynamicResource AccentBrush}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE72C;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Regenerar_thumbnails_da_selecao_aba}" Foreground="{DynamicResource AccentBrush}" Command="{Binding RegenerateThumbsCommand}"/>
                 <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8C8;" FontFamily="Segoe MDL2 Assets" ToolTip="Copiar para pasta…" Command="{Binding CopyFilesCommand}"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8DE;" FontFamily="Segoe MDL2 Assets" ToolTip="Mover para pasta…" Command="{Binding MoveFilesCommand}"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE70F;" FontFamily="Segoe MDL2 Assets" ToolTip="Renomear (F2)" Command="{Binding RenameFileCommand}"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE74D;" FontFamily="Segoe MDL2 Assets" ToolTip="Excluir (Del)" Command="{Binding DeleteFilesCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8C8;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Copiar_para_pasta}" Command="{Binding CopyFilesCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8DE;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Mover_para_pasta}" Command="{Binding MoveFilesCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE70F;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Renomear_F2}" Command="{Binding RenameFileCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE74D;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Excluir_Del}" Command="{Binding DeleteFilesCommand}"/>
                 <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE7B3;" FontFamily="Segoe MDL2 Assets" ToolTip="Visualizador" Command="{Binding OpenViewerCommand}"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE768;" FontFamily="Segoe MDL2 Assets" ToolTip="Slideshow" Command="{Binding SlideshowCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE7B3;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Visualizador}" Command="{Binding OpenViewerCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE768;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Slideshow}" Command="{Binding SlideshowCommand}"/>
                 <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE9F5;" FontFamily="Segoe MDL2 Assets" ToolTip="Renomear em lote (Ctrl+R)" Command="{Binding BatchRenameCommand}"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8CB;" FontFamily="Segoe MDL2 Assets" ToolTip="Converter formato" Command="{Binding ConvertFormatCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE9F5;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Renomear_em_lote_Ctrl_R}" Command="{Binding BatchRenameCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8CB;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Converter_formato_2}" Command="{Binding ConvertFormatCommand}"/>
                 <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8EC;" FontFamily="Segoe MDL2 Assets" ToolTip="Keywords" Command="{Binding KeywordsCommand}"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE734;" FontFamily="Segoe MDL2 Assets" ToolTip="Avaliação (rating)" Click="OnRatingMenuClick">
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE8EC;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Keywords_2}" Command="{Binding KeywordsCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE734;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Avaliacao_rating}" Click="OnRatingMenuClick">
                     <Button.ContextMenu>
                         <ContextMenu>
                             <MenuItem Header="☆☆☆☆☆ (0)" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="0"/>
@@ -216,12 +217,12 @@
                     </Button.ContextMenu>
                 </Button>
                 <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE749;" FontFamily="Segoe MDL2 Assets" ToolTip="Imprimir / folha de contato (Ctrl+P)" Command="{Binding PrintCommand}"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE80A;" FontFamily="Segoe MDL2 Assets" ToolTip="Slideshow (F11)" Command="{Binding SlideshowCommand}"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE774;" FontFamily="Segoe MDL2 Assets" ToolTip="Exportar galeria web" Command="{Binding ExportGalleryCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE749;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Imprimir_folha_de_contato_Ctrl_P}" Command="{Binding PrintCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE80A;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Slideshow_F11}" Command="{Binding SlideshowCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE774;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Exportar_galeria_web_2}" Command="{Binding ExportGalleryCommand}"/>
                 <Border Width="1" Height="26" Background="{DynamicResource SepBrush}" Margin="7,0"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE722;" FontFamily="Segoe MDL2 Assets" ToolTip="Capturar tela para pasta" Command="{Binding CaptureScreenCommand}"/>
-                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE713;" FontFamily="Segoe MDL2 Assets" ToolTip="Opções" Command="{Binding OptionsCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE722;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Capturar_tela_para_pasta}" Command="{Binding CaptureScreenCommand}"/>
+                <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE713;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Opcoes_2}" Command="{Binding OptionsCommand}"/>
 
                 <Border Margin="14,0,0,0" VerticalAlignment="Center" CornerRadius="15"
                         Background="{DynamicResource ChipBrush}" BorderBrush="{DynamicResource SepBrush}" BorderThickness="1" Width="220">
@@ -266,19 +267,19 @@
                                            Foreground="{DynamicResource MutedBrush}" FontSize="11"/>
                                 <StackPanel.ContextMenu>
                                     <ContextMenu>
-                                        <MenuItem Header="Atualizar volume (re-digitalizar)"
+                                        <MenuItem Header="{loc:Loc K_Atualizar_volume_re_digitalizar}"
                                                   Visibility="{Binding VolumeId, Converter={StaticResource NullVis}}"
                                                   Command="{Binding DataContext.NavRescanCommand, RelativeSource={RelativeSource AncestorType=TreeView}}"
                                                   CommandParameter="{Binding}"/>
-                                        <MenuItem Header="Remover pasta do catálogo…"
+                                        <MenuItem Header="{loc:Loc K_Remover_pasta_do_catalogo}"
                                                   Visibility="{Binding FolderId, Converter={StaticResource NullVis}}"
                                                   Command="{Binding DataContext.NavRemoveCommand, RelativeSource={RelativeSource AncestorType=TreeView}}"
                                                   CommandParameter="{Binding}"/>
-                                        <MenuItem Header="Remover volume do catálogo…"
+                                        <MenuItem Header="{loc:Loc K_Remover_volume_do_catalogo}"
                                                   Visibility="{Binding VolumeId, Converter={StaticResource NullVis}}"
                                                   Command="{Binding DataContext.NavRemoveCommand, RelativeSource={RelativeSource AncestorType=TreeView}}"
                                                   CommandParameter="{Binding}"/>
-                                        <MenuItem Header="Excluir galeria…"
+                                        <MenuItem Header="{loc:Loc K_Excluir_galeria}"
                                                   Visibility="{Binding GalleryId, Converter={StaticResource NullVis}}"
                                                   Command="{Binding DataContext.NavRemoveCommand, RelativeSource={RelativeSource AncestorType=TreeView}}"
                                                   CommandParameter="{Binding}"/>
@@ -363,29 +364,29 @@
                             <TextBlock Text="🔍" VerticalAlignment="Center"/>
                             <Slider Width="120" Minimum="96" Maximum="380" Margin="8,0"
                                     Value="{Binding ThumbSize, Mode=TwoWay}"
-                                    ToolTip="Tamanho dos thumbnails"/>
+                                    ToolTip="{loc:Loc K_Tamanho_dos_thumbnails}"/>
                             <TextBlock Text="{Binding ThumbSize, StringFormat={}{0:0}px}"
                                        FontSize="11.5" Foreground="{DynamicResource MutedBrush}"
                                        VerticalAlignment="Center" Width="40"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Style="{StaticResource ChipButton}" Tag="" Content="Todos" Margin="0"/>
-                            <Button Style="{StaticResource ChipButton}" Tag="Image" Content="Imagens"/>
+                            <Button Style="{StaticResource ChipButton}" Tag="" Content="{loc:Loc K_Todos}" Margin="0"/>
+                            <Button Style="{StaticResource ChipButton}" Tag="Image" Content="{loc:Loc K_Imagens}"/>
                             <Button Style="{StaticResource ChipButton}" Tag="Raw" Content="RAW"/>
-                            <Button Style="{StaticResource ChipButton}" Tag="Video" Content="Vídeos"/>
+                            <Button Style="{StaticResource ChipButton}" Tag="Video" Content="{loc:Loc K_Videos}"/>
                             <Button Style="{StaticResource ChipButton}" Tag="Model3D" Content="3D"/>
-                            <Button Style="{StaticResource ChipButton}" Tag="Font" Content="Fontes"/>
-                            <Button Style="{StaticResource ChipButton}" Tag="Document" Content="Docs"/>
+                            <Button Style="{StaticResource ChipButton}" Tag="Font" Content="{loc:Loc K_Fontes}"/>
+                            <Button Style="{StaticResource ChipButton}" Tag="Document" Content="{loc:Loc K_Docs}"/>
                             <Button Style="{StaticResource ChipButton}" Tag="Archive" Content="Zips"/>
                             <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="Ordenar:" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
+                                <TextBlock Text="{loc:Loc K_Ordenar}" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
                                 <ComboBox SelectedValue="{Binding SortMode, Mode=TwoWay}"
                                           SelectedValuePath="Content"
                                           Margin="8,0,0,0" Padding="8,2" FontSize="12">
-                                    <ComboBoxItem Content="Nome" IsSelected="True"/>
-                                    <ComboBoxItem Content="Data"/>
-                                    <ComboBoxItem Content="Tamanho"/>
-                                    <ComboBoxItem Content="Tipo"/>
+                                    <ComboBoxItem Content="{loc:Loc K_Nome}" IsSelected="True"/>
+                                    <ComboBoxItem Content="{loc:Loc K_Data}"/>
+                                    <ComboBoxItem Content="{loc:Loc K_Tamanho}"/>
+                                    <ComboBoxItem Content="{loc:Loc K_Tipo}"/>
                                 </ComboBox>
                             </StackPanel>
                         </StackPanel>
@@ -412,26 +413,26 @@
                                  DragOver="OnFilesDragOver" Drop="OnFilesDrop">
                             <ListBox.ContextMenu>
                                 <ContextMenu>
-                                    <MenuItem Header="Abrir no visualizador" FontWeight="SemiBold"
+                                    <MenuItem Header="{loc:Loc K_Abrir_no_visualizador}" FontWeight="SemiBold"
                                               Command="{Binding PlacementTarget.DataContext.OpenViewerCommand,
                                                   RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
-                                    <MenuItem Header="Encontrar similares"
+                                    <MenuItem Header="{loc:Loc K_Encontrar_similares}"
                                               Command="{Binding PlacementTarget.DataContext.SimilarCommand,
                                                   RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
-                                    <MenuItem Header="Encontrar cores similares"
+                                    <MenuItem Header="{loc:Loc K_Encontrar_cores_similares}"
                                               Command="{Binding PlacementTarget.DataContext.SimilarColorCommand,
                                                   RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
-                                    <MenuItem Header="Regerar thumbnails"
+                                    <MenuItem Header="{loc:Loc K_Regerar_thumbnails}"
                                               Command="{Binding PlacementTarget.DataContext.RegenThumbsCommand,
                                                   RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
-                                    <MenuItem Header="Abrir local no Explorer" CommandParameter="{Binding}"
+                                    <MenuItem Header="{loc:Loc K_Abrir_local_no_Explorer}" CommandParameter="{Binding}"
                                               Command="{Binding PlacementTarget.DataContext.OpenInExplorerCommand,
                                                   RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
-                                    <MenuItem Header="Abrir no mapa (GPS)"
+                                    <MenuItem Header="{loc:Loc K_Abrir_no_mapa_GPS}"
                                               Command="{Binding PlacementTarget.DataContext.OpenInMapCommand,
                                                   RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <Separator/>
-                                    <MenuItem Header="Avaliação">
+                                    <MenuItem Header="{loc:Loc K_Avaliacao}">
                                         <MenuItem Header="☆☆☆☆☆" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="0"/>
                                         <MenuItem Header="★☆☆☆☆" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="1"/>
                                         <MenuItem Header="★★☆☆☆" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="2"/>
@@ -439,32 +440,32 @@
                                         <MenuItem Header="★★★★☆" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="4"/>
                                         <MenuItem Header="★★★★★" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="5"/>
                                     </MenuItem>
-                                    <MenuItem Header="Color label">
-                                        <MenuItem Header="● Vermelho" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="red" Foreground="#FFE74856"/>
-                                        <MenuItem Header="● Amarelo" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="yellow" Foreground="#FFFCC43B"/>
-                                        <MenuItem Header="● Verde" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="green" Foreground="#FF6CCB5F"/>
-                                        <MenuItem Header="● Azul" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="blue" Foreground="{DynamicResource AccentBrush}"/>
-                                        <MenuItem Header="● Roxo" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="purple" Foreground="#FFB46CF0"/>
+                                    <MenuItem Header="{loc:Loc K_Color_label}">
+                                        <MenuItem Header="{loc:Loc K_Vermelho}" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="red" Foreground="#FFE74856"/>
+                                        <MenuItem Header="{loc:Loc K_Amarelo}" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="yellow" Foreground="#FFFCC43B"/>
+                                        <MenuItem Header="{loc:Loc K_Verde}" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="green" Foreground="#FF6CCB5F"/>
+                                        <MenuItem Header="{loc:Loc K_Azul}" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="blue" Foreground="{DynamicResource AccentBrush}"/>
+                                        <MenuItem Header="{loc:Loc K_Roxo}" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="purple" Foreground="#FFB46CF0"/>
                                         <Separator/>
-                                        <MenuItem Header="Nenhum" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="none"/>
+                                        <MenuItem Header="{loc:Loc K_Nenhum}" Command="{Binding PlacementTarget.DataContext.SetColorLabelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="none"/>
                                     </MenuItem>
-                                    <MenuItem Header="Flag">
-                                        <MenuItem Header="✓ Pick" Command="{Binding PlacementTarget.DataContext.SetFlagCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="1"/>
-                                        <MenuItem Header="✗ Reject" Command="{Binding PlacementTarget.DataContext.SetFlagCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="-1"/>
-                                        <MenuItem Header="Sem flag" Command="{Binding PlacementTarget.DataContext.SetFlagCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="0"/>
+                                    <MenuItem Header="{loc:Loc K_Flag}">
+                                        <MenuItem Header="{loc:Loc K_Pick}" Command="{Binding PlacementTarget.DataContext.SetFlagCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="1"/>
+                                        <MenuItem Header="{loc:Loc K_Reject}" Command="{Binding PlacementTarget.DataContext.SetFlagCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="-1"/>
+                                        <MenuItem Header="{loc:Loc K_Sem_flag}" Command="{Binding PlacementTarget.DataContext.SetFlagCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="0"/>
                                     </MenuItem>
-                                    <MenuItem Header="Keywords…" Command="{Binding PlacementTarget.DataContext.KeywordsCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
-                                    <MenuItem Header="Anotação…" Command="{Binding PlacementTarget.DataContext.AnnotationCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <MenuItem Header="{loc:Loc K_Keywords}" Command="{Binding PlacementTarget.DataContext.KeywordsCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <MenuItem Header="{loc:Loc K_Anotacao}" Command="{Binding PlacementTarget.DataContext.AnnotationCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <Separator/>
-                                    <MenuItem Header="Copiar caminho" Command="{Binding PlacementTarget.DataContext.CopyPathCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
-                                    <MenuItem Header="Copiar para pasta…" Command="{Binding PlacementTarget.DataContext.CopyFilesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
-                                    <MenuItem Header="Mover para pasta…" Command="{Binding PlacementTarget.DataContext.MoveFilesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <MenuItem Header="{loc:Loc K_Copiar_caminho}" Command="{Binding PlacementTarget.DataContext.CopyPathCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <MenuItem Header="{loc:Loc K_Copiar_para_pasta}" Command="{Binding PlacementTarget.DataContext.CopyFilesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <MenuItem Header="{loc:Loc K_Mover_para_pasta}" Command="{Binding PlacementTarget.DataContext.MoveFilesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <Separator/>
-                                    <MenuItem Header="Renomear" Command="{Binding PlacementTarget.DataContext.RenameFileCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" InputGestureText="F2"/>
-                                    <MenuItem Header="Excluir" Command="{Binding PlacementTarget.DataContext.DeleteFilesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" InputGestureText="Del"/>
+                                    <MenuItem Header="{loc:Loc K_Renomear}" Command="{Binding PlacementTarget.DataContext.RenameFileCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" InputGestureText="F2"/>
+                                    <MenuItem Header="{loc:Loc K_Excluir}" Command="{Binding PlacementTarget.DataContext.DeleteFilesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" InputGestureText="Del"/>
                                     <Separator/>
-                                    <MenuItem Header="Definir como papel de parede" Command="{Binding PlacementTarget.DataContext.SetWallpaperCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
-                                    <MenuItem Header="Propriedades…" Command="{Binding PlacementTarget.DataContext.PropertiesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" InputGestureText="Alt+Enter"/>
+                                    <MenuItem Header="{loc:Loc K_Definir_como_papel_de_parede}" Command="{Binding PlacementTarget.DataContext.SetWallpaperCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <MenuItem Header="{loc:Loc K_Propriedades}" Command="{Binding PlacementTarget.DataContext.PropertiesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" InputGestureText="Alt+Enter"/>
                                 </ContextMenu>
                             </ListBox.ContextMenu>
                             <ListBox.ItemsPanel>
@@ -556,9 +557,9 @@
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
                                     Visibility="{Binding Tabs.Count,
                                         Converter={StaticResource ZeroVis}}">
-                            <TextBlock Text="Nenhuma pasta aberta" Foreground="{DynamicResource MutedBrush}"
+                            <TextBlock Text="{loc:Loc K_Nenhuma_pasta_aberta}" Foreground="{DynamicResource MutedBrush}"
                                        FontSize="15" HorizontalAlignment="Center"/>
-                            <TextBlock Text="Selecione uma pasta na árvore ou digitalize uma pasta (Ctrl+D)."
+                            <TextBlock Text="{loc:Loc K_Selecione_uma_pasta_na_arvore_ou_digitalize_uma}"
                                        Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,6,0,0"
                                        HorizontalAlignment="Center"/>
                         </StackPanel>
@@ -571,7 +572,7 @@
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1,0,0,0">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="DETALHES" FontSize="11" Foreground="{DynamicResource MutedBrush}"
+                        <TextBlock Text="{loc:Loc K_DETALHES}" FontSize="11" Foreground="{DynamicResource MutedBrush}"
                                    Margin="14,12,14,8"/>
                         <Border Margin="14,0" Height="165" CornerRadius="9" Background="{DynamicResource ThumbBgBrush}">
                             <Grid>
@@ -597,11 +598,11 @@
                                     <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="Dimensões" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
-                                    <TextBlock Text="Tamanho" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,3"/>
-                                    <TextBlock Text="Modificado" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
-                                    <TextBlock Text="Tipo" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,3"/>
-                                    <TextBlock Text="Volume" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
+                                    <TextBlock Text="{loc:Loc K_Dimensoes}" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
+                                    <TextBlock Text="{loc:Loc K_Tamanho}" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,3"/>
+                                    <TextBlock Text="{loc:Loc K_Modificado}" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
+                                    <TextBlock Text="{loc:Loc K_Tipo}" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,3"/>
+                                    <TextBlock Text="{loc:Loc K_Volume}" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1">
                                     <TextBlock Text="{Binding SelectedFile.Dimensions}" FontSize="11" HorizontalAlignment="Right"/>
@@ -614,14 +615,14 @@
                         </StackPanel>
                         <StackPanel Margin="14,0" Visibility="{Binding SelectedFile.ExifSummary,
                             Converter={StaticResource EmptyToCollapsed}}">
-                            <TextBlock Text="EXIF" FontSize="11" Foreground="{DynamicResource MutedBrush}"
+                            <TextBlock Text="{loc:Loc K_EXIF}" FontSize="11" Foreground="{DynamicResource MutedBrush}"
                                        FontWeight="SemiBold" Margin="0,4,0,4"/>
                             <TextBlock Text="{Binding SelectedFile.ExifSummary}" FontSize="11"
                                        Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
                         </StackPanel>
                         <StackPanel Margin="14,0" Visibility="{Binding SelectedFieldValues,
                             Converter={StaticResource EmptyToCollapsed}}">
-                            <TextBlock Text="CAMPOS" FontSize="11" Foreground="{DynamicResource MutedBrush}"
+                            <TextBlock Text="{loc:Loc K_CAMPOS}" FontSize="11" Foreground="{DynamicResource MutedBrush}"
                                        FontWeight="SemiBold" Margin="0,4,0,4"/>
                             <TextBlock Text="{Binding SelectedFieldValues}" FontSize="11"
                                        Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
@@ -638,13 +639,13 @@
                 <Button DockPanel.Dock="Right" Margin="18,0,0,0" Background="Transparent"
                         BorderThickness="0" Command="{Binding OpenUpdateCommand}"
                         Visibility="{Binding HasUpdate, Converter={StaticResource InvBoolVis}}"
-                        ToolTip="Clique para baixar a nova versão" Cursor="Hand">
+                        ToolTip="{loc:Loc K_Clique_para_baixar_a_nova_versao}" Cursor="Hand">
                     <TextBlock Text="{Binding Update.Tag, StringFormat='● Atualização {0} disponível'}"
                                FontSize="11.5" Foreground="{DynamicResource OkBrush}"/>
                 </Button>
                 <TextBlock DockPanel.Dock="Right" Text="{Binding SessionsText}" FontSize="11.5"
                            Foreground="{DynamicResource MutedBrush}" Margin="14,0,0,0"
-                           ToolTip="Instâncias do MediaWorks conectadas a este catálogo"/>
+                           ToolTip="{loc:Loc K_Instancias_do_MediaWorks_conectadas_a_este_catal}"/>
                 <TextBlock DockPanel.Dock="Right" Text="{Binding CatalogStatus}" FontSize="11.5"
                            Foreground="{DynamicResource MutedBrush}"/>
                 <TextBlock DockPanel.Dock="Left" Text="{Binding StatusLeft}" FontSize="11.5"
@@ -652,7 +653,7 @@
                 <Button DockPanel.Dock="Left" Style="{StaticResource ToolbarIconButton}"
                         Width="Auto" Height="24" Padding="8,0" Margin="18,0,0,0"
                         Command="{Binding ShowTasksCommand}"
-                        ToolTip="Tarefas em segundo plano — clique para ver detalhes">
+                        ToolTip="{loc:Loc K_Tarefas_em_segundo_plano_clique_para_ver_detalhe}">
                     <StackPanel Orientation="Horizontal">
                         <ui:SymbolIcon Symbol="ArrowSync24" FontSize="11" Filled="True"
                                        Foreground="{DynamicResource AccentBrush}" Margin="0,0,7,0"/>

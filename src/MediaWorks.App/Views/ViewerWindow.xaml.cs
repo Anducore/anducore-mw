@@ -7,6 +7,8 @@ using MediaWorks.App.ViewModels;
 using MediaWorks.Core.Entities;
 using MediaWorks.Services;
 
+using MediaWorks.App.Localization;
+
 namespace MediaWorks.App.Views;
 
 /// <summary>Visualizador de imagem: zoom (rodinha), pan, navegação ←/→, Esc fecha.</summary>
@@ -82,7 +84,7 @@ public partial class ViewerWindow
             Img.Source = ThumbAsImage(card);
         }
         InfoText.Text = Img.Source is null
-            ? $"{card.Name} · {_index + 1}/{_items.Count} · sem prévia"
+            ? $"{card.Name} · {_index + 1}/{_items.Count} · {Strings.Get("M_Sem_previa")}"
             : $"{card.Name} · {_index + 1}/{_items.Count}";
         Title = $"MediaWorks — {card.Name}";
         _faces = ParseFaces(card.Item.MetadataJson);
@@ -259,6 +261,6 @@ public partial class ViewerWindow
         var ok = await _cropper(_items[_index].Item, x, y, w, h);
         CropApplyBtn.IsEnabled = true;
         if (ok) { OnCropToggle(s, e); Load(); }
-        else InfoText.Text += "  (crop falhou — arquivo somente leitura?)";
+        else InfoText.Text += Strings.Get("M_Crop_falhou");
     }
 }

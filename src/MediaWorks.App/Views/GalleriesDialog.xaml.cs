@@ -1,6 +1,8 @@
 using System.Windows;
 using MediaWorks.Core.Entities;
 
+using MediaWorks.App.Localization;
+
 namespace MediaWorks.App.Views;
 
 public partial class GalleriesDialog
@@ -18,7 +20,7 @@ public partial class GalleriesDialog
 
     private void OnNewClick(object sender, RoutedEventArgs e)
     {
-        var dlg = new RenameDialog("", "Nova galeria", "Nome da galeria:", "Criar") { Owner = this };
+        var dlg = new RenameDialog("", Strings.Get("M_Nova_galeria"), Strings.Get("M_Nome_da_galeria"), Strings.Get("K_Criar")) { Owner = this };
         if (dlg.ShowDialog() == true && dlg.NewName.Length > 0)
         {
             NewGalleryName = dlg.NewName;

@@ -1,0 +1,442 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="K_nome_original_sequencia_001" xml:space="preserve"><value>*= nome original · #= sequência (### → 001)</value></data>
+  <data name="K_Adicionar" xml:space="preserve"><value>+ Adicionar</value></data>
+  <data name="K_Nova" xml:space="preserve"><value>+ Nova</value></data>
+  <data name="K_Nuevo_campo" xml:space="preserve"><value>+ Novo campo</value></data>
+  <data name="K_A_galeria_se_atualiza_sozinha_todo_arquivo_que_a" xml:space="preserve"><value>A galeria se atualiza sozinha: todo arquivo que atender à regra entra nela.</value></data>
+  <data name="K_API_externa_OpenAI_LM_Studio_Ollama" xml:space="preserve"><value>API externa (OpenAI/LM Studio/Ollama)</value></data>
+  <data name="K_A_juda" xml:space="preserve"><value>_Ajuda</value></data>
+  <data name="K_Abrir" xml:space="preserve"><value>Abrir</value></data>
+  <data name="K_Abrir_catalogo" xml:space="preserve"><value>Abrir catálogo…</value></data>
+  <data name="K_Abrir_local_no_Explorer" xml:space="preserve"><value>Abrir local no Explorer</value></data>
+  <data name="K_Abrir_no_mapa_GPS" xml:space="preserve"><value>Abrir no mapa (GPS)</value></data>
+  <data name="K_Abrir_no_visualizador" xml:space="preserve"><value>Abrir no visualizador</value></data>
+  <data name="K_Adicionar_keywords_separadas_por_virgula" xml:space="preserve"><value>Adicionar keywords (separadas por vírgula):</value></data>
+  <data name="K_Adicionar_selecao" xml:space="preserve"><value>Adicionar seleção</value></data>
+  <data name="K_Adquirir_do_scanner_camera" xml:space="preserve"><value>Adquirir do scanner/câmera…</value></data>
+  <data name="K_Ajustar_a_janela" xml:space="preserve"><value>Ajustar à janela</value></data>
+  <data name="K_Altura_px" xml:space="preserve"><value>Altura (px):</value></data>
+  <data name="K_Anotacao_2" xml:space="preserve"><value>Anotação</value></data>
+  <data name="K_Anotacao" xml:space="preserve"><value>Anotação…</value></data>
+  <data name="K_Anterior" xml:space="preserve"><value>Anterior (←)</value></data>
+  <data name="K_Aparencia" xml:space="preserve"><value>Aparência</value></data>
+  <data name="K_Aplicar" xml:space="preserve"><value>Aplicar</value></data>
+  <data name="K_Aplicar_a_seleccion" xml:space="preserve"><value>Aplicar à seleção</value></data>
+  <data name="K_Aplicar_corte" xml:space="preserve"><value>Aplicar corte</value></data>
+  <data name="K_Arg_1_graus_filtro_texto_largura_ext_padrao_valo" xml:space="preserve"><value>Arg 1 (graus/filtro/texto/largura/ext/padrão/valor)</value></data>
+  <data name="K_Arg_2_opacidade_altura_qualidade" xml:space="preserve"><value>Arg 2 (opacidade/altura/qualidade)</value></data>
+  <data name="K_Atualizar_pasta" xml:space="preserve"><value>Atualizar pasta</value></data>
+  <data name="K_Atualizar_volume_re_digitalizar" xml:space="preserve"><value>Atualizar volume (re-digitalizar)</value></data>
+  <data name="K_Avaliacao" xml:space="preserve"><value>Avaliação</value></data>
+  <data name="K_Avaliacao_rating" xml:space="preserve"><value>Avaliação (rating)</value></data>
+  <data name="K_Avancar" xml:space="preserve"><value>Avançar</value></data>
+  <data name="K_Batch" xml:space="preserve"><value>Batch</value></data>
+  <data name="K_Busca_avancada_2" xml:space="preserve"><value>Busca avançada</value></data>
+  <data name="K_Busca_avancada" xml:space="preserve"><value>Busca avançada…</value></data>
+  <data name="K_Busca_semantica_IA" xml:space="preserve"><value>Busca semântica (IA)…</value></data>
+  <data name="K_Buscar" xml:space="preserve"><value>Buscar</value></data>
+  <data name="K_CAMPOS" xml:space="preserve"><value>CAMPOS</value></data>
+  <data name="K_Caminho" xml:space="preserve"><value>Caminho</value></data>
+  <data name="K_Campo" xml:space="preserve"><value>Campo</value></data>
+  <data name="K_Campo_do_catalogo" xml:space="preserve"><value>Campo do catálogo</value></data>
+  <data name="K_Campos_de_usuario_2" xml:space="preserve"><value>Campos de usuário</value></data>
+  <data name="K_Campos_de_usuario" xml:space="preserve"><value>Campos de usuário…</value></data>
+  <data name="K_Campos_del_catalogo" xml:space="preserve"><value>Campos do catálogo</value></data>
+  <data name="K_Cancelar" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="K_Cancelar_corte" xml:space="preserve"><value>Cancelar corte</value></data>
+  <data name="K_Cancelar_selecionada" xml:space="preserve"><value>Cancelar selecionada</value></data>
+  <data name="K_Capturar_tela_para_pasta" xml:space="preserve"><value>Capturar tela para pasta</value></data>
+  <data name="K_Carregando_mapa" xml:space="preserve"><value>Carregando mapa…</value></data>
+  <data name="K_Catalogos_recentes" xml:space="preserve"><value>Catálogos recentes</value></data>
+  <data name="K_Cerrar" xml:space="preserve"><value>Fechar</value></data>
+  <data name="K_Chave_de_API_guardada_criptografada_DPAPI" xml:space="preserve"><value>Chave de API (guardada criptografada — DPAPI)</value></data>
+  <data name="K_Claro" xml:space="preserve"><value>Claro</value></data>
+  <data name="K_Clique_para_baixar_a_nova_versao" xml:space="preserve"><value>Clique para baixar a nova versão</value></data>
+  <data name="K_Colar_imagem" xml:space="preserve"><value>Colar imagem</value></data>
+  <data name="K_Color_label" xml:space="preserve"><value>Color label</value></data>
+  <data name="K_Comecar_em" xml:space="preserve"><value>Começar em:</value></data>
+  <data name="K_Conectar_e_digitalizar" xml:space="preserve"><value>Conectar e digitalizar</value></data>
+  <data name="K_Connection_string" xml:space="preserve"><value>Connection string</value></data>
+  <data name="K_Converter" xml:space="preserve"><value>Converter</value></data>
+  <data name="K_Converter_formato_2" xml:space="preserve"><value>Converter formato</value></data>
+  <data name="K_Converter_formato" xml:space="preserve"><value>Converter formato…</value></data>
+  <data name="K_Copiar_caminho" xml:space="preserve"><value>Copiar caminho</value></data>
+  <data name="K_Copiar_para_pasta" xml:space="preserve"><value>Copiar para pasta…</value></data>
+  <data name="K_Criar" xml:space="preserve"><value>Criar</value></data>
+  <data name="K_Criar_catalogo" xml:space="preserve"><value>Criar catálogo</value></data>
+  <data name="K_Criar_novo_catalogo" xml:space="preserve"><value>Criar novo catálogo</value></data>
+  <data name="K_DETALHES" xml:space="preserve"><value>DETALHES</value></data>
+  <data name="K_Data" xml:space="preserve"><value>Data</value></data>
+  <data name="K_Definir_como_papel_de_parede" xml:space="preserve"><value>Definir como papel de parede</value></data>
+  <data name="K_Deixe_um_lado_vazio_para_manter_a_proporcao_Grav" xml:space="preserve"><value>Deixe um lado vazio para manter a proporção. Grava cópias nomeadas arquivo_WxH.ext; originais são mantidos.</value></data>
+  <data name="K_Desfoque" xml:space="preserve"><value>Desfoque</value></data>
+  <data name="K_Detectar_rostos_IA" xml:space="preserve"><value>Detectar rostos (IA)</value></data>
+  <data name="K_Digitalizar_pasta_para_o_catalogo_Ctrl_D" xml:space="preserve"><value>Digitalizar pasta para o catálogo (Ctrl+D)</value></data>
+  <data name="K_Digitalizar_pasta_remota" xml:space="preserve"><value>Digitalizar pasta remota</value></data>
+  <data name="K_Digitalizar_pasta_remota_FTP_SFTP" xml:space="preserve"><value>Digitalizar pasta remota (FTP/SFTP)…</value></data>
+  <data name="K_Digitalizar_pasta" xml:space="preserve"><value>Digitalizar pasta…</value></data>
+  <data name="K_Dimensoes" xml:space="preserve"><value>Dimensões</value></data>
+  <data name="K_Docs" xml:space="preserve"><value>Docs</value></data>
+  <data name="K_Documentacao" xml:space="preserve"><value>Documentação</value></data>
+  <data name="K_EXIF" xml:space="preserve"><value>EXIF</value></data>
+  <data name="K_Encontrar_cores_similares" xml:space="preserve"><value>Encontrar cores similares</value></data>
+  <data name="K_Encontrar_duplicatas" xml:space="preserve"><value>Encontrar duplicatas</value></data>
+  <data name="K_Encontrar_similares" xml:space="preserve"><value>Encontrar similares</value></data>
+  <data name="K_Endpoint_da_API_ex_http_localhost_1234_v1" xml:space="preserve"><value>Endpoint da API (ex.: http://localhost:1234/v1)</value></data>
+  <data name="K_Escala_de_cinza" xml:space="preserve"><value>Escala de cinza</value></data>
+  <data name="K_Escolha_o_banco_de_dados_do_catalogo_Engines_cli" xml:space="preserve"><value>Escolha o banco de dados do catálogo. Engines client/server garantem uso por múltiplas instâncias.</value></data>
+  <data name="K_Escrever_sidecars_xmp_ao_editar_rating_keywords" xml:space="preserve"><value>Escrever sidecars .xmp ao editar rating/keywords</value></data>
+  <data name="K_Escuro" xml:space="preserve"><value>Escuro</value></data>
+  <data name="K_Excluir" xml:space="preserve"><value>Excluir</value></data>
+  <data name="K_Excluir_Del" xml:space="preserve"><value>Excluir (Del)</value></data>
+  <data name="K_Excluir_galeria" xml:space="preserve"><value>Excluir galeria…</value></data>
+  <data name="K_Excluir_set" xml:space="preserve"><value>Excluir set</value></data>
+  <data name="K_Executar" xml:space="preserve"><value>Executar</value></data>
+  <data name="K_Executar_batch" xml:space="preserve"><value>Executar batch…</value></data>
+  <data name="K_Existentes_no_catalogo" xml:space="preserve"><value>Existentes no catálogo:</value></data>
+  <data name="K_Exportar_catalogo_JSON" xml:space="preserve"><value>Exportar catálogo (JSON)…</value></data>
+  <data name="K_Exportar_galeria_web_2" xml:space="preserve"><value>Exportar galeria web</value></data>
+  <data name="K_Exportar_galeria_web" xml:space="preserve"><value>Exportar galeria web…</value></data>
+  <data name="K_Fechar" xml:space="preserve"><value>Fechar</value></data>
+  <data name="K_Fechar_catalogo" xml:space="preserve"><value>Fechar catálogo</value></data>
+  <data name="K_Filtros" xml:space="preserve"><value>Filtros</value></data>
+  <data name="K_Flag" xml:space="preserve"><value>Flag</value></data>
+  <data name="K_Folha_de_contato" xml:space="preserve"><value>Folha de contato…</value></data>
+  <data name="K_Fontes" xml:space="preserve"><value>Fontes</value></data>
+  <data name="K_Formato_de_destino" xml:space="preserve"><value>Formato de destino:</value></data>
+  <data name="K_Galerias_2" xml:space="preserve"><value>Galerias</value></data>
+  <data name="K_Galerias_do_catalogo" xml:space="preserve"><value>Galerias do catálogo</value></data>
+  <data name="K_Galerias" xml:space="preserve"><value>Galerias…</value></data>
+  <data name="K_Geral" xml:space="preserve"><value>Geral</value></data>
+  <data name="K_Gerar_embeddings_IA" xml:space="preserve"><value>Gerar embeddings (IA)</value></data>
+  <data name="K_Gerenciador_de_midia_gratuito_com_banco_de_dados" xml:space="preserve"><value>Gerenciador de mídia gratuito com banco de dados de thumbnails — sucessor espiritual do ThumbsPlus.</value></data>
+  <data name="K_Guardar_busqueda" xml:space="preserve"><value>Salvar busca</value></data>
+  <data name="K_Host" xml:space="preserve"><value>Host</value></data>
+  <data name="K_Imagens" xml:space="preserve"><value>Imagens</value></data>
+  <data name="K_Importar_catalogo_ThumbsPlus" xml:space="preserve"><value>Importar catálogo ThumbsPlus…</value></data>
+  <data name="K_Imprimir_folha_de_contato_Ctrl_P" xml:space="preserve"><value>Imprimir / folha de contato (Ctrl+P)</value></data>
+  <data name="K_Imprimir" xml:space="preserve"><value>Imprimir…</value></data>
+  <data name="K_Instancias_do_MediaWorks_conectadas_a_este_catal" xml:space="preserve"><value>Instâncias do MediaWorks conectadas a este catálogo</value></data>
+  <data name="K_Inteligencia_Artificial_opcional_desativada_por" xml:space="preserve"><value>Inteligência Artificial (opcional — desativada por padrão)</value></data>
+  <data name="K_Inverter_cores" xml:space="preserve"><value>Inverter cores</value></data>
+  <data name="K_Inverter_selecao" xml:space="preserve"><value>Inverter seleção</value></data>
+  <data name="K_Keyword" xml:space="preserve"><value>Keyword</value></data>
+  <data name="K_Keyword_exata" xml:space="preserve"><value>Keyword exata</value></data>
+  <data name="K_Keywords_2" xml:space="preserve"><value>Keywords</value></data>
+  <data name="K_Keywords" xml:space="preserve"><value>Keywords…</value></data>
+  <data name="K_Largura_px" xml:space="preserve"><value>Largura (px):</value></data>
+  <data name="K_Limpar_catalogo_remover_ausentes" xml:space="preserve"><value>Limpar catálogo (remover ausentes)…</value></data>
+  <data name="K_Mais_brilho" xml:space="preserve"><value>Mais brilho</value></data>
+  <data name="K_Mais_contraste" xml:space="preserve"><value>Mais contraste</value></data>
+  <data name="K_Mais_lento" xml:space="preserve"><value>Mais lento</value></data>
+  <data name="K_Mais_rapido" xml:space="preserve"><value>Mais rápido</value></data>
+  <data name="K_Mapa_GPS" xml:space="preserve"><value>Mapa (GPS)…</value></data>
+  <data name="K_Marca_d_agua" xml:space="preserve"><value>Marca d'água…</value></data>
+  <data name="K_MediaWorks_Mapa" xml:space="preserve"><value>MediaWorks — Mapa</value></data>
+  <data name="K_MediaWorks_Slideshow" xml:space="preserve"><value>MediaWorks — Slideshow</value></data>
+  <data name="K_MediaWorks_Visualizador" xml:space="preserve"><value>MediaWorks — Visualizador</value></data>
+  <data name="K_Menos_brilho" xml:space="preserve"><value>Menos brilho</value></data>
+  <data name="K_Menos_contraste" xml:space="preserve"><value>Menos contraste</value></data>
+  <data name="K_Metadados" xml:space="preserve"><value>Metadados</value></data>
+  <data name="K_Migrar_catalogo_para_outro_banco" xml:space="preserve"><value>Migrar catálogo para outro banco…</value></data>
+  <data name="K_Modelo_local_ONNX_CLIP_100_offline" xml:space="preserve"><value>Modelo local ONNX (CLIP) — 100% offline</value></data>
+  <data name="K_Modificado" xml:space="preserve"><value>Modificado</value></data>
+  <data name="K_Modificado_de" xml:space="preserve"><value>Modificado de</value></data>
+  <data name="K_Mostrar_ocultar_rostos_detectados" xml:space="preserve"><value>Mostrar/ocultar rostos detectados</value></data>
+  <data name="K_Mover_para_baixo" xml:space="preserve"><value>Mover para baixo</value></data>
+  <data name="K_Mover_para_cima" xml:space="preserve"><value>Mover para cima</value></data>
+  <data name="K_Mover_para_pasta" xml:space="preserve"><value>Mover para pasta…</value></data>
+  <data name="K_Nenhum" xml:space="preserve"><value>Nenhum</value></data>
+  <data name="K_Nenhum_IA_desativada" xml:space="preserve"><value>Nenhum (IA desativada)</value></data>
+  <data name="K_Nenhuma_pasta_aberta" xml:space="preserve"><value>Nenhuma pasta aberta</value></data>
+  <data name="K_Nitidez" xml:space="preserve"><value>Nitidez</value></data>
+  <data name="K_Nome" xml:space="preserve"><value>Nome</value></data>
+  <data name="K_Nome_contem" xml:space="preserve"><value>Nome contém</value></data>
+  <data name="K_Nome_do_modelo_ex_gpt_4o_mini_llava" xml:space="preserve"><value>Nome do modelo (ex.: gpt-4o-mini, llava)</value></data>
+  <data name="K_Nome_do_volume_na_arvore_opcional" xml:space="preserve"><value>Nome do volume na árvore (opcional)</value></data>
+  <data name="K_Nova_galeria_inteligente_2" xml:space="preserve"><value>Nova galeria inteligente</value></data>
+  <data name="K_Nova_galeria_inteligente" xml:space="preserve"><value>Nova galeria inteligente…</value></data>
+  <data name="K_Novo_catalogo_2" xml:space="preserve"><value>Novo catálogo</value></data>
+  <data name="K_Novo_catalogo" xml:space="preserve"><value>Novo catálogo…</value></data>
+  <data name="K_Novos_arquivos_sao_gravados_na_mesma_pasta_e_adi" xml:space="preserve"><value>Novos arquivos são gravados na mesma pasta e adicionados ao catálogo. Originais são mantidos.</value></data>
+  <data name="K_Niveis_automaticos" xml:space="preserve"><value>Níveis automáticos</value></data>
+  <data name="K_OK" xml:space="preserve"><value>OK</value></data>
+  <data name="K_Observar_pastas_catalogadas_re_digitalizar_ao_mu" xml:space="preserve"><value>Observar pastas catalogadas (re-digitalizar ao mudar)</value></data>
+  <data name="K_Opcional_o_arquivo_deve_ter_esta_keyword" xml:space="preserve"><value>Opcional — o arquivo deve ter esta keyword</value></data>
+  <data name="K_Opcional_trecho_do_nome_do_arquivo" xml:space="preserve"><value>Opcional — trecho do nome do arquivo</value></data>
+  <data name="K_Opcoes_2" xml:space="preserve"><value>Opções</value></data>
+  <data name="K_Opcoes_MediaWorks" xml:space="preserve"><value>Opções — MediaWorks</value></data>
+  <data name="K_Opcoes" xml:space="preserve"><value>Opções…</value></data>
+  <data name="K_Ordem_aleatoria_R" xml:space="preserve"><value>Ordem aleatória (R)</value></data>
+  <data name="K_Ordem_aleatoria_por_padrao" xml:space="preserve"><value>Ordem aleatória por padrão</value></data>
+  <data name="K_Ordenar" xml:space="preserve"><value>Ordenar:</value></data>
+  <data name="K_Padrao" xml:space="preserve"><value>Padrão:</value></data>
+  <data name="K_Painel_de_detalhes" xml:space="preserve"><value>Painel de detalhes</value></data>
+  <data name="K_Pasta_com_image_encoder_onnx_text_encoder_onnx_v" xml:space="preserve"><value>Pasta com image_encoder.onnx, text_encoder.onnx, vocab.json, merges.txt</value></data>
+  <data name="K_Pausar_Retomar_Espaco" xml:space="preserve"><value>Pausar/Retomar (Espaço)</value></data>
+  <data name="K_Porta" xml:space="preserve"><value>Porta</value></data>
+  <data name="K_Propriedades_2" xml:space="preserve"><value>Propriedades</value></data>
+  <data name="K_Propriedades" xml:space="preserve"><value>Propriedades…</value></data>
+  <data name="K_Protocolo" xml:space="preserve"><value>Protocolo</value></data>
+  <data name="K_Provider" xml:space="preserve"><value>Provider</value></data>
+  <data name="K_Previa" xml:space="preserve"><value>Prévia:</value></data>
+  <data name="K_Proxima" xml:space="preserve"><value>Próxima (→)</value></data>
+  <data name="K_Qualidade" xml:space="preserve"><value>Qualidade:</value></data>
+  <data name="K_Quando_um_provedor_estiver_ativo_auto_tag_busca" xml:space="preserve"><value>Quando um provedor estiver ativo: auto-tag, busca por conteúdo e filtro NSFW. ONNX: pasta com image_encoder.onnx + text_encoder.onnx + vocab.json + merges.txt (ex.: clip-vit-base-patch32 do HuggingFace; aceita vision_model*.onnx/text_model*.onnx).</value></data>
+  <data name="K_Rating_minimo" xml:space="preserve"><value>Rating mínimo</value></data>
+  <data name="K_Recortar_arraste_na_imagem" xml:space="preserve"><value>Recortar — arraste na imagem</value></data>
+  <data name="K_Redimensionar_2" xml:space="preserve"><value>Redimensionar</value></data>
+  <data name="K_Redimensionar" xml:space="preserve"><value>Redimensionar…</value></data>
+  <data name="K_Regenerar_thumbnails_da_selecao_aba" xml:space="preserve"><value>Regenerar thumbnails da seleção/aba</value></data>
+  <data name="K_Regerar_thumbnails" xml:space="preserve"><value>Regerar thumbnails</value></data>
+  <data name="K_Remover" xml:space="preserve"><value>Remover</value></data>
+  <data name="K_Remover_da_galeria" xml:space="preserve"><value>Remover da galeria</value></data>
+  <data name="K_Remover_pasta_do_catalogo" xml:space="preserve"><value>Remover pasta do catálogo…</value></data>
+  <data name="K_Remover_volume_do_catalogo" xml:space="preserve"><value>Remover volume do catálogo…</value></data>
+  <data name="K_Renomear" xml:space="preserve"><value>Renomear</value></data>
+  <data name="K_Renomear_F2" xml:space="preserve"><value>Renomear (F2)</value></data>
+  <data name="K_Renomear_em_lote_2" xml:space="preserve"><value>Renomear em lote</value></data>
+  <data name="K_Renomear_em_lote_Ctrl_R" xml:space="preserve"><value>Renomear em lote (Ctrl+R)</value></data>
+  <data name="K_Renomear_em_lote" xml:space="preserve"><value>Renomear em lote…</value></data>
+  <data name="K_Rotacionar_180" xml:space="preserve"><value>Rotacionar 180°</value></data>
+  <data name="K_Rotacionar_90_2" xml:space="preserve"><value>Rotacionar 90° ←</value></data>
+  <data name="K_Rotacionar_90" xml:space="preserve"><value>Rotacionar 90° →</value></data>
+  <data name="K_Rotulo" xml:space="preserve"><value>Rótulo</value></data>
+  <data name="K_Sair" xml:space="preserve"><value>Sair</value></data>
+  <data name="K_Sair_Esc" xml:space="preserve"><value>Sair (Esc)</value></data>
+  <data name="K_Salvar" xml:space="preserve"><value>Salvar</value></data>
+  <data name="K_Salvar_como_busca" xml:space="preserve"><value>Salvar como busca…</value></data>
+  <data name="K_Salvar_como" xml:space="preserve"><value>Salvar como…</value></data>
+  <data name="K_Salvar_resultados_como_galeria" xml:space="preserve"><value>Salvar resultados como galeria…</value></data>
+  <data name="K_Score_NSFW_IA" xml:space="preserve"><value>Score NSFW (IA)</value></data>
+  <data name="K_Segundos_por_foto" xml:space="preserve"><value>Segundos por foto</value></data>
+  <data name="K_Selecionar_tudo" xml:space="preserve"><value>Selecionar tudo</value></data>
+  <data name="K_Selecione_uma_pasta_na_arvore_ou_digitalize_uma" xml:space="preserve"><value>Selecione uma pasta na árvore ou digitalize uma pasta (Ctrl+D).</value></data>
+  <data name="K_Sem_flag" xml:space="preserve"><value>Sem flag</value></data>
+  <data name="K_Senha" xml:space="preserve"><value>Senha</value></data>
+  <data name="K_Set" xml:space="preserve"><value>Set:</value></data>
+  <data name="K_Slideshow" xml:space="preserve"><value>Slideshow</value></data>
+  <data name="K_Slideshow_F11" xml:space="preserve"><value>Slideshow (F11)</value></data>
+  <data name="K_Sobre_o_MediaWorks_2" xml:space="preserve"><value>Sobre o MediaWorks</value></data>
+  <data name="K_Sobre_o_MediaWorks" xml:space="preserve"><value>Sobre o MediaWorks…</value></data>
+  <data name="K_Subir_um_nivel" xml:space="preserve"><value>Subir um nível</value></data>
+  <data name="K_Sugerir_keywords_IA" xml:space="preserve"><value>Sugerir keywords (IA)…</value></data>
+  <data name="K_Sepia" xml:space="preserve"><value>Sépia</value></data>
+  <data name="K_Tamanho" xml:space="preserve"><value>Tamanho</value></data>
+  <data name="K_Tamanho_dos_thumbnails" xml:space="preserve"><value>Tamanho dos thumbnails</value></data>
+  <data name="K_Tamanho_real" xml:space="preserve"><value>Tamanho real</value></data>
+  <data name="K_Tarefas_em_segundo_plano" xml:space="preserve"><value>Tarefas em segundo plano</value></data>
+  <data name="K_Tarefas_em_segundo_plano_clique_para_ver_detalhe" xml:space="preserve"><value>Tarefas em segundo plano — clique para ver detalhes</value></data>
+  <data name="K_Tema" xml:space="preserve"><value>Tema</value></data>
+  <data name="K_Termo_livre_nome_keyword_anotacao" xml:space="preserve"><value>Termo livre (nome, keyword, anotação)</value></data>
+  <data name="K_Tipo" xml:space="preserve"><value>Tipo</value></data>
+  <data name="K_Tipo_de_arquivo" xml:space="preserve"><value>Tipo de arquivo</value></data>
+  <data name="K_Todos" xml:space="preserve"><value>Todos</value></data>
+  <data name="K_Usuario" xml:space="preserve"><value>Usuário</value></data>
+  <data name="K_Valor" xml:space="preserve"><value>Valor</value></data>
+  <data name="K_Valor_do_campo_contem" xml:space="preserve"><value>Valor do campo contém</value></data>
+  <data name="K_Valor_para_la_seleccion" xml:space="preserve"><value>Valor para a seleção:</value></data>
+  <data name="K_Verificar_atualizacoes" xml:space="preserve"><value>Verificar atualizações</value></data>
+  <data name="K_Verificar_atualizacoes_ao_iniciar" xml:space="preserve"><value>Verificar atualizações ao iniciar</value></data>
+  <data name="K_Visualizador" xml:space="preserve"><value>Visualizador</value></data>
+  <data name="K_Voltar" xml:space="preserve"><value>Voltar</value></data>
+  <data name="K_Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="K_Videos" xml:space="preserve"><value>Vídeos</value></data>
+  <data name="K_Zoom_2" xml:space="preserve"><value>Zoom +</value></data>
+  <data name="K_Zoom" xml:space="preserve"><value>Zoom −</value></data>
+  <data name="K_Arquivo" xml:space="preserve"><value>_Arquivo</value></data>
+  <data name="K_Editar" xml:space="preserve"><value>_Editar</value></data>
+  <data name="K_Exibir" xml:space="preserve"><value>_Exibir</value></data>
+  <data name="K_Ferramentas" xml:space="preserve"><value>_Ferramentas</value></data>
+  <data name="K_Imagem" xml:space="preserve"><value>_Imagem</value></data>
+  <data name="K_Organizar" xml:space="preserve"><value>_Organizar</value></data>
+  <data name="K_ate" xml:space="preserve"><value>até</value></data>
+  <data name="K_chamar_set" xml:space="preserve"><value>chamar set</value></data>
+  <data name="K_de" xml:space="preserve"><value>de</value></data>
+  <data name="K_ex_rotate_90_filter_sepia_convert_webp_85_resize" xml:space="preserve"><value>ex.: rotate 90 · filter sepia · convert webp 85 · resize 800 600</value></data>
+  <data name="K_2026_Anducore" xml:space="preserve"><value>© 2026 Anducore</value></data>
+  <data name="K_Amarelo" xml:space="preserve"><value>● Amarelo</value></data>
+  <data name="K_Azul" xml:space="preserve"><value>● Azul</value></data>
+  <data name="K_Roxo" xml:space="preserve"><value>● Roxo</value></data>
+  <data name="K_Verde" xml:space="preserve"><value>● Verde</value></data>
+  <data name="K_Vermelho" xml:space="preserve"><value>● Vermelho</value></data>
+  <data name="K_Pick" xml:space="preserve"><value>✓ Pick</value></data>
+  <data name="K_Reject" xml:space="preserve"><value>✗ Reject</value></data>
+  <data name="K_Idioma" xml:space="preserve"><value>Idioma</value></data>
+  <data name="K_Reiniciar_para_aplicar" xml:space="preserve"><value>Reinicie o aplicativo para aplicar a mudança de idioma.</value></data>
+  <data name="M_Caminho_copiado" xml:space="preserve"><value>Caminho copiado</value></data>
+  <data name="M_Gerar_thumbnails" xml:space="preserve"><value>Gerar thumbnails</value></data>
+  <data name="M_Concluir_importacao" xml:space="preserve"><value>Concluir importação</value></data>
+  <data name="M_Concluir_migracao" xml:space="preserve"><value>Concluir migração</value></data>
+  <data name="M_Importacao_enfileirada" xml:space="preserve"><value>Importação ThumbsPlus enfileirada — acompanhe em Tarefas</value></data>
+  <data name="M_Autotag_enfileirado" xml:space="preserve"><value>Auto-tag IA enfileirado</value></data>
+  <data name="M_Embeddings_enfileirados" xml:space="preserve"><value>Geração de embeddings enfileirada</value></data>
+  <data name="M_Nsfw_enfileirada" xml:space="preserve"><value>Varredura NSFW enfileirada</value></data>
+  <data name="M_Rostos_enfileirada" xml:space="preserve"><value>Detecção de rostos enfileirada</value></data>
+  <data name="M_Sem_embedding_texto" xml:space="preserve"><value>Provider não oferece embedding de texto</value></data>
+  <data name="M_Aquisicao_cancelada" xml:space="preserve"><value>Aquisição cancelada</value></data>
+  <data name="M_Lendo_zip" xml:space="preserve"><value>Lendo zip…</value></data>
+  <data name="M_Sem_imagem_clipboard" xml:space="preserve"><value>Nenhuma imagem na área de transferência</value></data>
+  <data name="M_Solte_sobre_aba" xml:space="preserve"><value>Solte os arquivos sobre uma aba de pasta para importar</value></data>
+  <data name="M_Nenhum_novo_importar" xml:space="preserve"><value>Nenhum arquivo novo para importar</value></data>
+  <data name="M_Destino_nao_local" xml:space="preserve"><value>Destino não é um volume local</value></data>
+  <data name="M_Catalogo_fechado" xml:space="preserve"><value>Catálogo fechado</value></data>
+  <data name="M_Galeria_web_enfileirada" xml:space="preserve"><value>Galeria web enfileirada para exportação</value></data>
+  <data name="M_Falha_conectar_catalogo" xml:space="preserve"><value>Não foi possível conectar ao catálogo</value></data>
+  <data name="M_Arquivo_indisponivel" xml:space="preserve"><value>Arquivo indisponível</value></data>
+  <data name="M_Removido_catalogo" xml:space="preserve"><value>Removido do catálogo</value></data>
+  <data name="M_Carregando_gps" xml:space="preserve"><value>Carregando arquivos com GPS…</value></data>
+  <data name="M_Nenhum_gps" xml:space="preserve"><value>Nenhum arquivo com coordenadas GPS no catálogo</value></data>
+  <data name="M_Nenhuma_duplicata" xml:space="preserve"><value>Nenhuma duplicata encontrada — gere thumbnails primeiro</value></data>
+  <data name="M_Verificar_ausentes" xml:space="preserve"><value>Verificar arquivos ausentes</value></data>
+  <data name="M_Sem_catalogo" xml:space="preserve"><value>Sem catálogo</value></data>
+  <data name="M_Sem_catalogo_longo" xml:space="preserve"><value>Sem catálogo — crie ou abra um catálogo em Arquivo</value></data>
+  <data name="M_Uma_instancia" xml:space="preserve"><value>1 instância</value></data>
+  <data name="M_Nenhuma_tarefa" xml:space="preserve"><value>Nenhuma tarefa em execução</value></data>
+  <data name="M_Nenhum_catalogo_aberto" xml:space="preserve"><value>Nenhum catálogo aberto.</value></data>
+  <data name="M_Organizacao" xml:space="preserve"><value>Organização</value></data>
+  <data name="M_Favoritas" xml:space="preserve"><value>Favoritas</value></data>
+  <data name="M_Mapa" xml:space="preserve"><value>Mapa</value></data>
+  <data name="M_Rostos" xml:space="preserve"><value>Rostos</value></data>
+  <data name="M_Guarde_busca" xml:space="preserve"><value>(guarde uma busca)</value></data>
+  <data name="M_Versao_recente" xml:space="preserve"><value>Você está na versão mais recente.</value></data>
+  <data name="M_Informe_host" xml:space="preserve"><value>Informe o host.</value></data>
+  <data name="M_Informe_galeria" xml:space="preserve"><value>Informe um nome para a galeria.</value></data>
+  <data name="M_Volume_offline" xml:space="preserve"><value>Volume offline</value></data>
+  <data name="M_Volume_remoto_offline" xml:space="preserve"><value>Volume remoto offline</value></data>
+  <data name="M_Conecte_midia" xml:space="preserve"><value>Conecte a mídia/disco e tente novamente?</value></data>
+  <data name="M_Verifique_conexao" xml:space="preserve"><value>Verifique a conexão e tente novamente?</value></data>
+  <data name="M_Excluir_arquivos" xml:space="preserve"><value>Excluir arquivos</value></data>
+  <data name="M_Remover_catalogo" xml:space="preserve"><value>Remover do catálogo</value></data>
+  <data name="M_Remover" xml:space="preserve"><value>Remover </value></data>
+  <data name="M_Arquivos_nao_apagados" xml:space="preserve"><value>Os arquivos no disco/servidor NÃO serão apagados.</value></data>
+  <data name="M_Mudancas_detectadas" xml:space="preserve"><value>Mudanças detectadas — re-digitalizando {0}</value></data>
+  <data name="M_Captura_salva" xml:space="preserve"><value>Captura salva: {0}</value></data>
+  <data name="M_Falha_capturar" xml:space="preserve"><value>Falha ao capturar: {0}</value></data>
+  <data name="M_Adquirido" xml:space="preserve"><value>Adquirido: {0}</value></data>
+  <data name="M_Falha_aquisicao" xml:space="preserve"><value>Falha na aquisição: {0}</value></data>
+  <data name="M_Imagens_em" xml:space="preserve"><value>{0} imagem(ns) em {1}</value></data>
+  <data name="M_Imagem_colada" xml:space="preserve"><value>Imagem colada: {0}</value></data>
+  <data name="M_Falha_colar" xml:space="preserve"><value>Falha ao colar: {0}</value></data>
+  <data name="M_Falha_copiar" xml:space="preserve"><value>Falha ao copiar: {0}</value></data>
+  <data name="M_Copiados" xml:space="preserve"><value>{0} arquivo(s) copiados — re-digitalizando…</value></data>
+  <data name="M_Impressao_enviada" xml:space="preserve"><value>Impressão enviada ({0} itens)</value></data>
+  <data name="M_Movidos" xml:space="preserve"><value>{0} arquivo(s) movidos para '{1}'</value></data>
+  <data name="M_Itens_removidos_galeria" xml:space="preserve"><value>{0} item(ns) removidos da galeria</value></data>
+  <data name="M_Galeria_inteligente" xml:space="preserve"><value>Galeria inteligente '{0}' criada</value></data>
+  <data name="M_Catalogo_exportado" xml:space="preserve"><value>Catálogo exportado: {0}</value></data>
+  <data name="M_Falha_exportar" xml:space="preserve"><value>Falha ao exportar: {0}</value></data>
+  <data name="M_Exportar_galeria_web" xml:space="preserve"><value>Exportar galeria web ({0} itens)</value></data>
+  <data name="M_Conectando" xml:space="preserve"><value>Conectando a {0}…</value></data>
+  <data name="M_Falha_conectar" xml:space="preserve"><value>Falha ao conectar em {0}:{1}</value></data>
+  <data name="M_Scan_enfileirado" xml:space="preserve"><value>Digitalização enfileirada: {0}{1}</value></data>
+  <data name="M_Ausentes_removidas" xml:space="preserve"><value>{0} entrada(s) ausente(s) removidas do catálogo</value></data>
+  <data name="M_Mapa_contagem" xml:space="preserve"><value>Mapa: {0} arquivos com GPS</value></data>
+  <data name="M_Recorte_aplicado" xml:space="preserve"><value>Recorte aplicado: {0}</value></data>
+  <data name="M_Regerar_thumbs" xml:space="preserve"><value>Regerar thumbnails ({0})</value></data>
+  <data name="M_Regeracao_enfileirada" xml:space="preserve"><value>Regeração enfileirada ({0} arquivos)</value></data>
+  <data name="M_Resultados" xml:space="preserve"><value>{0} resultado(s)</value></data>
+  <data name="M_Sidecars_xmp" xml:space="preserve"><value>Sidecars XMP ({0})</value></data>
+  <data name="M_Rotacionar_n" xml:space="preserve"><value>Rotacionar {0}° — {1} arquivo(s)</value></data>
+  <data name="M_Converter_n" xml:space="preserve"><value>Converter para {0} — {1} arquivo(s)</value></data>
+  <data name="M_Filtro_n" xml:space="preserve"><value>Filtro {0} — {1} arquivo(s)</value></data>
+  <data name="M_Batch_n" xml:space="preserve"><value>Batch ({0} passos) — {1} arquivo(s)</value></data>
+  <data name="M_Marca_n" xml:space="preserve"><value>Marca d'água — {0} arquivo(s)</value></data>
+  <data name="M_Redimensionar_n" xml:space="preserve"><value>Redimensionar — {0} arquivo(s)</value></data>
+  <data name="M_Renomear_lote_n" xml:space="preserve"><value>Renomear em lote — {0} arquivo(s)</value></data>
+  <data name="M_Itens_selecionados" xml:space="preserve"><value>{0:N0} itens · {1:N0} selecionados</value></data>
+  <data name="M_Instancias" xml:space="preserve"><value>{0} instâncias</value></data>
+  <data name="M_Tarefas_execucao" xml:space="preserve"><value>{0} tarefa(s) em execução ▸</value></data>
+  <data name="M_Regenerar_n" xml:space="preserve"><value>Regenerar {0} thumbnail(s)</value></data>
+  <data name="M_Volume_offline_msg" xml:space="preserve"><value>O volume "{0}" está offline
+({1}).
+
+</value></data>
+  <data name="M_Volume_remoto_msg" xml:space="preserve"><value>O volume remoto "{0}" não está acessível
+({1}).
+
+</value></data>
+  <data name="M_Excluir_confirm" xml:space="preserve"><value>Excluir {0} arquivo(s) do disco e do catálogo?</value></data>
+  <data name="M_Falha_update" xml:space="preserve"><value>Falha ao verificar atualizações: {0}</value></data>
+  <data name="M_Nome_arquivos" xml:space="preserve"><value>{0} ({1} arquivos)</value></data>
+  <data name="M_Galeria_criada" xml:space="preserve"><value>Galeria "{0}" criada com {1} itens</value></data>
+  <data name="M_Remover_confirm" xml:space="preserve"><value>Remover {0} do catálogo?
+
+Os arquivos no disco/servidor NÃO serão apagados.</value></data>
+  <data name="M_What_volume" xml:space="preserve"><value>o volume "{0}" e todo o seu conteúdo</value></data>
+  <data name="M_What_pasta" xml:space="preserve"><value>a pasta "{0}" e suas subpastas</value></data>
+  <data name="M_What_galeria" xml:space="preserve"><value>a galeria "{0}"</value></data>
+  <data name="M_Tab_similares" xml:space="preserve"><value>≈ Similares: {0}</value></data>
+  <data name="M_Tab_cor" xml:space="preserve"><value>≈ Cor: {0}</value></data>
+  <data name="M_Tab_duplicatas" xml:space="preserve"><value>Duplicatas ({0})</value></data>
+  <data name="M_Tab_busca" xml:space="preserve"><value>Busca: {0}</value></data>
+  <data name="M_Digitalizar_pasta_task" xml:space="preserve"><value>Digitalizar pasta para o catálogo</value></data>
+  <data name="M_Importar_thumbsplus_task" xml:space="preserve"><value>Importar catálogo ThumbsPlus</value></data>
+  <data name="M_Exportar_catalogo" xml:space="preserve"><value>Exportar catálogo</value></data>
+  <data name="M_Pasta_destino_galeria" xml:space="preserve"><value>Pasta de destino da galeria web</value></data>
+  <data name="M_Conectado" xml:space="preserve"><value>{0} · conectado</value></data>
+  <data name="M_Versao" xml:space="preserve"><value>Versão {0}-beta</value></data>
+  <data name="M_Salvar_set" xml:space="preserve"><value>Salvar set</value></data>
+  <data name="M_Nome_do_set" xml:space="preserve"><value>Nome do set:</value></data>
+  <data name="M_Meu_set" xml:space="preserve"><value>meu set</value></data>
+  <data name="M_Novo_campo" xml:space="preserve"><value>Novo campo</value></data>
+  <data name="M_Nome_do_campo" xml:space="preserve"><value>Nome do campo:</value></data>
+  <data name="M_Nova_galeria" xml:space="preserve"><value>Nova galeria</value></data>
+  <data name="M_Nome_da_galeria" xml:space="preserve"><value>Nome da galeria:</value></data>
+  <data name="M_Webview2_ausente" xml:space="preserve"><value>WebView2 Runtime não encontrado — instale-o para usar o mapa.
+(O menu de contexto do arquivo tem "Abrir no mapa" no navegador.)</value></data>
+  <data name="M_Migrar_catalogo" xml:space="preserve"><value>Migrar catálogo</value></data>
+  <data name="M_Migrar" xml:space="preserve"><value>Migrar</value></data>
+  <data name="M_Preparando_destino" xml:space="preserve"><value>Preparando catálogo destino em {0}…</value></data>
+  <data name="M_Criando_em" xml:space="preserve"><value>Criando catálogo em {0}…</value></data>
+  <data name="M_Migracao_enfileirada" xml:space="preserve"><value>Migração enfileirada — acompanhe em Tarefas.</value></data>
+  <data name="M_Catalogo_criado" xml:space="preserve"><value>Catálogo criado e aberto.</value></data>
+  <data name="M_Falha" xml:space="preserve"><value>Falha: {0}</value></data>
+  <data name="M_Renomear_arquivo" xml:space="preserve"><value>Renomear arquivo</value></data>
+  <data name="M_Novo_nome_arquivo" xml:space="preserve"><value>Novo nome do arquivo:</value></data>
+  <data name="M_Audio" xml:space="preserve"><value>Áudio</value></data>
+  <data name="M_Vetores" xml:space="preserve"><value>Vetores</value></data>
+  <data name="M_Outros" xml:space="preserve"><value>Outros</value></data>
+  <data name="M_Nenhum" xml:space="preserve"><value>(nenhum)</value></data>
+  <data name="M_Sem_previa" xml:space="preserve"><value>sem prévia</value></data>
+  <data name="M_Crop_falhou" xml:space="preserve"><value>  (crop falhou — arquivo somente leitura?)</value></data>
+  <data name="M_Modificado_em" xml:space="preserve"><value>Modificado {0}</value></data>
+  <data name="M_Label_fmt" xml:space="preserve"><value>label {0}</value></data>
+  <data name="M_Volume_fmt" xml:space="preserve"><value>Volume: {0}</value></data>
+  <data name="M_Vazio" xml:space="preserve"><value>(vazio)</value></data>
+  <data name="M_Nenhum_volume" xml:space="preserve"><value>(nenhum volume — digitalize uma pasta)</value></data>
+  <data name="M_Dica_remota" xml:space="preserve"><value>(FTP/SFTP — Arquivo ▸ Digitalizar pasta remota)</value></data>
+  <data name="M_Dica_galerias" xml:space="preserve"><value>(nenhuma — Organizar ▸ Galerias…)</value></data>
+  <data name="M_Nenhuma" xml:space="preserve"><value>(nenhuma)</value></data>
+  <data name="M_Importado_tp" xml:space="preserve"><value>Catálogo ThumbsPlus importado</value></data>
+  <data name="M_Importacao_terminou" xml:space="preserve"><value>Importação terminou: {0}</value></data>
+  <data name="M_Modelo_onnx_ausente" xml:space="preserve"><value>Modelo ONNX não encontrado em '{0}'. Configure a pasta do modelo em Opções.</value></data>
+  <data name="M_Endpoint_ausente" xml:space="preserve"><value>Endpoint da API não configurado (Opções).</value></data>
+  <data name="M_Ia_desativada" xml:space="preserve"><value>IA desativada — ative um provider em Ferramentas → Opções.</value></data>
+  <data name="M_Autotag_task" xml:space="preserve"><value>Auto-tag IA</value></data>
+  <data name="M_Embeddings_task" xml:space="preserve"><value>Embeddings IA</value></data>
+  <data name="M_Nsfw_task" xml:space="preserve"><value>Score NSFW (IA)</value></data>
+  <data name="M_Rostos_task" xml:space="preserve"><value>Detecção de rostos (IA)</value></data>
+  <data name="M_Busca_semantica" xml:space="preserve"><value>Busca semântica (IA)</value></data>
+  <data name="M_Descreva_conteudo" xml:space="preserve"><value>Descreva o conteúdo procurado (ex.: "gato preto na janela"):</value></data>
+  <data name="M_Resultados_semanticos" xml:space="preserve"><value>{0} resultado(s) por similaridade semântica</value></data>
+  <data name="M_Sem_embeddings" xml:space="preserve"><value>Nenhum embedding encontrado — rode 'Gerar embeddings (IA)' antes</value></data>
+  <data name="M_Sem_similares" xml:space="preserve"><value>Nenhum similar encontrado (sem pHash?)</value></data>
+  <data name="M_Similares_n" xml:space="preserve"><value>{0} similar(es)</value></data>
+  <data name="M_Sem_cor_similar" xml:space="preserve"><value>Nenhuma cor similar encontrada (sem thumbnails?)</value></data>
+  <data name="M_Cor_similar_n" xml:space="preserve"><value>{0} de cor similar</value></data>
+  <data name="M_Salvar_como_galeria" xml:space="preserve"><value>Salvar como galeria</value></data>
+  <data name="M_Nome_galeria_itens" xml:space="preserve"><value>Nome da galeria com os itens desta aba:</value></data>
+  <data name="M_Migracao_concluida" xml:space="preserve"><value>Migração concluída — abra o novo catálogo por 'Abrir catálogo'</value></data>
+  <data name="M_Migracao_terminou" xml:space="preserve"><value>Migração terminou: {0}</value></data>
+  <data name="M_Papel_definido" xml:space="preserve"><value>Papel de parede definido: {0}</value></data>
+  <data name="M_Papel_falhou" xml:space="preserve"><value>Não foi possível definir o papel de parede</value></data>
+  <data name="M_Offline" xml:space="preserve"><value>(offline)</value></data>
+  <data name="M_Salvar_busca" xml:space="preserve"><value>Salvar busca</value></data>
+  <data name="M_Nome_busca" xml:space="preserve"><value>Nome para a busca salva:</value></data>
+</root>

@@ -4,6 +4,8 @@ using System.Windows.Media.Imaging;
 using MediaWorks.App.ViewModels;
 using MediaWorks.Services;
 
+using MediaWorks.App.Localization;
+
 namespace MediaWorks.App.Views;
 
 public partial class PropertiesDialog
@@ -18,10 +20,10 @@ public partial class PropertiesDialog
         {
             $"{f.Extension.ToUpperInvariant()} · {f.Size / 1024.0:0} KB",
             card.Dimensions.Length > 0 ? card.Dimensions : null,
-            $"Modificado {f.ModifiedUtc.ToLocalTime():dd/MM/yyyy HH:mm}",
+            string.Format(Strings.Get("M_Modificado_em"), f.ModifiedUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")),
             card.Rating.Length > 0 ? card.Rating : null,
-            card.ColorLabel is not null ? $"label {card.ColorLabel}" : null,
-            $"Volume: {card.VolumeName}",
+            card.ColorLabel is not null ? string.Format(Strings.Get("M_Label_fmt"), card.ColorLabel) : null,
+            string.Format(Strings.Get("M_Volume_fmt"), card.VolumeName),
         }.Where(x => x is not null);
         FileFacts.Text = string.Join("   ·   ", facts);
 

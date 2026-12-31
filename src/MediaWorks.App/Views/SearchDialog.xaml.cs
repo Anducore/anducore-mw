@@ -2,12 +2,14 @@ using System.Windows;
 using System.Windows.Controls;
 using MediaWorks.Core.Entities;
 
+using MediaWorks.App.Localization;
+
 namespace MediaWorks.App.Views;
 
 public partial class SearchDialog
 {
     private static readonly string[] KindLabels =
-        ["Todos", "Imagens", "RAW", "Vídeos", "Áudio", "Fontes", "Vetores", "3D", "Docs", "Zips", "Outros"];
+        [Strings.Get("K_Todos"), Strings.Get("K_Imagens"), "RAW", Strings.Get("K_Videos"), Strings.Get("M_Audio"), Strings.Get("K_Fontes"), Strings.Get("M_Vetores"), "3D", "Docs", "Zips", Strings.Get("M_Outros")];
     private static readonly FileKind?[] KindValues =
     [
         null, FileKind.Image, FileKind.Raw, FileKind.Video, FileKind.Audio,
@@ -23,7 +25,7 @@ public partial class SearchDialog
         InitializeComponent();
         foreach (var l in KindLabels) KindBox.Items.Add(new ComboBoxItem { Content = l });
         KindBox.SelectedIndex = 0;
-        FieldBox.Items.Add(new ComboBoxItem { Content = "(nenhum)" });
+        FieldBox.Items.Add(new ComboBoxItem { Content = Strings.Get("M_Nenhum") });
         foreach (var f in fieldNames) FieldBox.Items.Add(new ComboBoxItem { Content = f });
         FieldBox.SelectedIndex = 0;
     }
@@ -57,7 +59,7 @@ public partial class SearchDialog
 
     private void OnSaveClick(object sender, RoutedEventArgs e)
     {
-        var name = InputDialog.Show("Salvar busca", "Nome para a busca salva:", owner: this);
+        var name = InputDialog.Show(Strings.Get("M_Salvar_busca"), Strings.Get("M_Nome_busca"), owner: this);
         if (string.IsNullOrWhiteSpace(name)) return;
         SavedName = name;
         DialogResult = true;

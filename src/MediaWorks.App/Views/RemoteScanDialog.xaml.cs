@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
 
+using MediaWorks.App.Localization;
+
 namespace MediaWorks.App.Views;
 
 public partial class RemoteScanDialog
@@ -32,7 +34,7 @@ public partial class RemoteScanDialog
     {
         if (Host.Length == 0)
         {
-            MessageBox.Show("Informe o host.", "MediaWorks");
+            MessageBox.Show(Strings.Get("M_Informe_host"), "MediaWorks");
             return;
         }
         DialogResult = true;

@@ -2,12 +2,14 @@ using System.Windows;
 using System.Windows.Controls;
 using MediaWorks.Core.Entities;
 
+using MediaWorks.App.Localization;
+
 namespace MediaWorks.App.Views;
 
 public partial class SmartGalleryDialog
 {
     private static readonly string[] KindLabels =
-        ["Todos", "Imagens", "RAW", "Vídeos", "Áudio", "Fontes", "Vetores", "3D", "Docs", "Zips"];
+        [Strings.Get("K_Todos"), Strings.Get("K_Imagens"), "RAW", Strings.Get("K_Videos"), Strings.Get("M_Audio"), Strings.Get("K_Fontes"), Strings.Get("M_Vetores"), "3D", "Docs", "Zips"];
     private static readonly FileKind?[] KindValues =
     [
         null, FileKind.Image, FileKind.Raw, FileKind.Video, FileKind.Audio,
@@ -39,7 +41,7 @@ public partial class SmartGalleryDialog
     {
         if (GalleryName.Length == 0)
         {
-            MessageBox.Show("Informe um nome para a galeria.", "MediaWorks");
+            MessageBox.Show(Strings.Get("M_Informe_galeria"), "MediaWorks");
             return;
         }
         DialogResult = true;

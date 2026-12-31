@@ -1,8 +1,9 @@
 <ui:FluentWindow x:Class="MediaWorks.App.Views.ViewerWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MediaWorks.App.Localization"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-        Title="MediaWorks — Visualizador" Width="1100" Height="800"
+        Title="{loc:Loc K_MediaWorks_Visualizador}" Width="1100" Height="800"
         WindowStartupLocation="CenterOwner"
         ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica" Background="#FF171717"
         PreviewKeyDown="OnKey">
@@ -32,21 +33,21 @@
         <Border Grid.Row="1" Background="#E6202020" Padding="14,8">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                    <Button Content="◀" Width="34" Height="28" Click="OnPrev" ToolTip="Anterior (←)"/>
-                    <Button Content="▶" Width="34" Height="28" Margin="6,0,0,0" Click="OnNext" ToolTip="Próxima (→)"/>
-                    <Button Content="−" Width="34" Height="28" Margin="14,0,0,0" Click="OnZoomOut" ToolTip="Zoom −"/>
-                    <Button Content="+" Width="34" Height="28" Margin="6,0,0,0" Click="OnZoomIn" ToolTip="Zoom +"/>
-                    <Button Content="1:1" Width="40" Height="28" Margin="6,0,0,0" Click="OnZoomReset" ToolTip="Tamanho real"/>
-                    <Button Content="⛶" Width="40" Height="28" Margin="6,0,0,0" Click="OnFitClick" ToolTip="Ajustar à janela"/>
+                    <Button Content="◀" Width="34" Height="28" Click="OnPrev" ToolTip="{loc:Loc K_Anterior}"/>
+                    <Button Content="▶" Width="34" Height="28" Margin="6,0,0,0" Click="OnNext" ToolTip="{loc:Loc K_Proxima}"/>
+                    <Button Content="−" Width="34" Height="28" Margin="14,0,0,0" Click="OnZoomOut" ToolTip="{loc:Loc K_Zoom}"/>
+                    <Button Content="+" Width="34" Height="28" Margin="6,0,0,0" Click="OnZoomIn" ToolTip="{loc:Loc K_Zoom_2}"/>
+                    <Button Content="1:1" Width="40" Height="28" Margin="6,0,0,0" Click="OnZoomReset" ToolTip="{loc:Loc K_Tamanho_real}"/>
+                    <Button Content="⛶" Width="40" Height="28" Margin="6,0,0,0" Click="OnFitClick" ToolTip="{loc:Loc K_Ajustar_a_janela}"/>
                     <Button x:Name="CropBtn" Content="✂" Width="40" Height="28" Margin="14,0,0,0"
-                            Click="OnCropToggle" ToolTip="Recortar — arraste na imagem"/>
-                    <Button x:Name="CropApplyBtn" Content="Aplicar corte" Height="28" Margin="6,0,0,0"
+                            Click="OnCropToggle" ToolTip="{loc:Loc K_Recortar_arraste_na_imagem}"/>
+                    <Button x:Name="CropApplyBtn" Content="{loc:Loc K_Aplicar_corte}" Height="28" Margin="6,0,0,0"
                             Padding="10,0" Click="OnCropApply" Visibility="Collapsed"/>
                     <Button x:Name="CropCancelBtn" Content="✕" Width="34" Height="28" Margin="6,0,0,0"
-                            Click="OnCropToggle" Visibility="Collapsed" ToolTip="Cancelar corte"/>
+                            Click="OnCropToggle" Visibility="Collapsed" ToolTip="{loc:Loc K_Cancelar_corte}"/>
                     <Button x:Name="FaceBtn" Content="☺" Width="40" Height="28" Margin="14,0,0,0"
                             Click="OnFaceToggle" Visibility="Collapsed"
-                            ToolTip="Mostrar/ocultar rostos detectados"/>
+                            ToolTip="{loc:Loc K_Mostrar_ocultar_rostos_detectados}"/>
                 </StackPanel>
                 <TextBlock x:Name="InfoText" DockPanel.Dock="Right" FontSize="12"
                            Foreground="#FF9A9A9A" VerticalAlignment="Center"/>

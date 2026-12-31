@@ -386,7 +386,9 @@ aceite ao iniciar cada fase.
 - [ ] API de plug-ins pública (formatos + passos de batch + storage + provedores de IA).
 - [x] Manutenção: "Limpar catálogo" remove entradas sem arquivo físico
       (verify missing). (compactar/reindex por provider: pendente)
-- [ ] i18n: pt-BR + en-US.
+- [x] i18n: pt-BR + en-US — Strings.resx + satellite en, markup `{loc:Loc}`,
+      seletor de idioma em Opções (reinício necessário), ~330 strings cobertas
+      (XAML + status bar + diálogos + MessageBoxes).
 
 ### Fase 9 — Polish e release
 - [x] Modo portátil (zip com marcador `MediaWorks.portable` → dados em <exe>\Data;

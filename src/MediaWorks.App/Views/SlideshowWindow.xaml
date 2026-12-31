@@ -1,8 +1,9 @@
 <ui:FluentWindow x:Class="MediaWorks.App.Views.SlideshowWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MediaWorks.App.Localization"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-        Title="MediaWorks — Slideshow" WindowStyle="None" WindowState="Maximized"
+        Title="{loc:Loc K_MediaWorks_Slideshow}" WindowStyle="None" WindowState="Maximized"
         ResizeMode="NoResize" Background="Black"
         PreviewKeyDown="OnKey" MouseMove="OnMouseMove">
     <Grid>
@@ -11,23 +12,23 @@
         <Border x:Name="Hud" VerticalAlignment="Bottom" Background="#99000000" Padding="16,8">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                    <Button Content="⏮" Width="36" Height="30" Click="OnPrev" ToolTip="Anterior (←)"/>
+                    <Button Content="⏮" Width="36" Height="30" Click="OnPrev" ToolTip="{loc:Loc K_Anterior}"/>
                     <Button x:Name="PlayBtn" Content="⏸" Width="36" Height="30" Margin="6,0,0,0"
-                            Click="OnToggle" ToolTip="Pausar/Retomar (Espaço)"/>
-                    <Button Content="⏭" Width="36" Height="30" Margin="6,0,0,0" Click="OnNext" ToolTip="Próxima (→)"/>
+                            Click="OnToggle" ToolTip="{loc:Loc K_Pausar_Retomar_Espaco}"/>
+                    <Button Content="⏭" Width="36" Height="30" Margin="6,0,0,0" Click="OnNext" ToolTip="{loc:Loc K_Proxima}"/>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button Content="−" Width="30" Height="30" Margin="0,0,4,0"
-                            Click="OnSlower" ToolTip="Mais lento"/>
+                            Click="OnSlower" ToolTip="{loc:Loc K_Mais_lento}"/>
                     <TextBlock x:Name="SecsText" FontSize="12" Foreground="#FFBBBBBB"
                                VerticalAlignment="Center" Width="26" TextAlignment="Center"/>
                     <Button Content="+" Width="30" Height="30" Margin="0,0,10,0"
-                            Click="OnFaster" ToolTip="Mais rápido"/>
+                            Click="OnFaster" ToolTip="{loc:Loc K_Mais_rapido}"/>
                     <Button x:Name="ShuffleBtn" Content="🔀" Width="36" Height="30" Margin="0,0,10,0"
-                            Click="OnShuffle" ToolTip="Ordem aleatória (R)"/>
+                            Click="OnShuffle" ToolTip="{loc:Loc K_Ordem_aleatoria_R}"/>
                     <TextBlock x:Name="InfoText" FontSize="12" Foreground="#FFBBBBBB"
                                VerticalAlignment="Center" Margin="0,0,14,0"/>
-                    <Button Content="✕" Width="36" Height="30" Click="OnClose" ToolTip="Sair (Esc)"/>
+                    <Button Content="✕" Width="36" Height="30" Click="OnClose" ToolTip="{loc:Loc K_Sair_Esc}"/>
                 </StackPanel>
             </DockPanel>
         </Border>

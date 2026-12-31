@@ -1,6 +1,8 @@
 using System.Windows;
 using MediaWorks.Core.Entities;
 
+using MediaWorks.App.Localization;
+
 namespace MediaWorks.App.Views;
 
 /// <summary>Gestión de campos de usuario: crear, listar y asignar valor a la selección.</summary>
@@ -30,7 +32,7 @@ public partial class FieldsDialog
 
     private void OnNewClick(object s, RoutedEventArgs e)
     {
-        var dlg = new RenameDialog("", "Nuevo campo", "Nombre del campo:", "Crear") { Owner = this };
+        var dlg = new RenameDialog("", Strings.Get("M_Novo_campo"), Strings.Get("M_Nome_do_campo"), Strings.Get("K_Criar")) { Owner = this };
         if (dlg.ShowDialog() == true && dlg.NewName.Length > 0)
         {
             NewFieldName = dlg.NewName;

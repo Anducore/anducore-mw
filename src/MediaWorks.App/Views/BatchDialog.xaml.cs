@@ -5,6 +5,8 @@ using System.Windows.Controls;
 using MediaWorks.App.Infrastructure;
 using MediaWorks.Services.Editing;
 
+using MediaWorks.App.Localization;
+
 namespace MediaWorks.App.Views;
 
 /// <summary>Composição de batch: sequência de passos + sets nomeados (settings).</summary>
@@ -75,7 +77,7 @@ public partial class BatchDialog
 
     private void OnSaveSet(object s, RoutedEventArgs e)
     {
-        var name = InputDialog.Show("Salvar set", "Nome do set:", "meu set");
+        var name = InputDialog.Show(Strings.Get("M_Salvar_set"), Strings.Get("M_Nome_do_set"), Strings.Get("M_Meu_set"));
         if (string.IsNullOrWhiteSpace(name)) return;
         _sets.RemoveAll(x => x.Name == name);
         _sets.Add(new BatchSet { Name = name, Steps = [.. _steps] });

@@ -1,9 +1,10 @@
 <ui:FluentWindow x:Class="MediaWorks.App.Views.TasksWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MediaWorks.App.Localization"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:conv="clr-namespace:MediaWorks.App.Converters"
-        Title="Tarefas em segundo plano" Width="480" Height="420"
+        Title="{loc:Loc K_Tarefas_em_segundo_plano}" Width="480" Height="420"
         WindowStartupLocation="CenterOwner" ResizeMode="CanResizeWithGrip"
         ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica">
     <Grid Margin="12">
@@ -30,7 +31,7 @@
                                          Minimum="0" Height="5" Margin="0,7,0,0"/>
                             <TextBlock FontSize="10.5" Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0">
                                 <Run Text="{Binding DoneItems}"/>
-                                <Run Text="de"/>
+                                <Run Text="{loc:Loc K_de}"/>
                                 <Run Text="{Binding TotalItems}"/>
                                 <Run Text="·"/>
                                 <Run Text="{Binding Eta, Converter={StaticResource Eta}}"/>
@@ -57,9 +58,9 @@
         </ListBox>
 
         <DockPanel Grid.Row="1" Margin="0,8,0,0" LastChildFill="False">
-            <Button DockPanel.Dock="Right" Content="Cancelar selecionada" Height="30"
+            <Button DockPanel.Dock="Right" Content="{loc:Loc K_Cancelar_selecionada}" Height="30"
                     Padding="14,0" Margin="10,0,0,0" Click="OnCancelSelected"/>
-            <Button DockPanel.Dock="Right" Content="Fechar" Width="80" Height="30"
+            <Button DockPanel.Dock="Right" Content="{loc:Loc K_Fechar}" Width="80" Height="30"
                     Click="OnClose"/>
         </DockPanel>
     </Grid>

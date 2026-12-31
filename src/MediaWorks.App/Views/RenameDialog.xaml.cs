@@ -10,12 +10,12 @@ public partial class RenameDialog
     public string LabelText { get; }
     public string OkText { get; }
 
-    public RenameDialog(string currentName, string title = "Renomear arquivo",
-        string label = "Novo nome do arquivo:", string okText = "Renomear")
+    public RenameDialog(string currentName, string? title = null,
+        string? label = null, string? okText = null)
     {
-        DialogTitle = title;
-        LabelText = label;
-        OkText = okText;
+        DialogTitle = title ?? Localization.Strings.Get("M_Renomear_arquivo");
+        LabelText = label ?? Localization.Strings.Get("M_Novo_nome_arquivo");
+        OkText = okText ?? Localization.Strings.Get("K_Renomear");
         InitializeComponent();
         DataContext = this;
         NameBox.Text = currentName;

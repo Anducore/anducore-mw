@@ -1,8 +1,9 @@
 <ui:FluentWindow x:Class="MediaWorks.App.Views.NewCatalogDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MediaWorks.App.Localization"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-        Title="Novo catálogo" Width="560" Height="360"
+        Title="{loc:Loc K_Novo_catalogo_2}" Width="560" Height="360"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica">
     <Grid Margin="20">
@@ -14,16 +15,16 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="Criar novo catálogo" FontSize="18" FontWeight="SemiBold"/>
+        <TextBlock Text="{loc:Loc K_Criar_novo_catalogo}" FontSize="18" FontWeight="SemiBold"/>
         <TextBlock Grid.Row="1" Margin="0,10,0,4" Foreground="{DynamicResource MutedBrush}"
-                   Text="Escolha o banco de dados do catálogo. Engines client/server garantem uso por múltiplas instâncias."
+                   Text="{loc:Loc K_Escolha_o_banco_de_dados_do_catalogo_Engines_cli}"
                    TextWrapping="Wrap"/>
 
         <StackPanel Grid.Row="2" Margin="0,14,0,0">
-            <TextBlock Text="Provider" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
+            <TextBlock Text="{loc:Loc K_Provider}" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
             <ComboBox x:Name="ProviderBox" Margin="0,6,0,0" Height="32"
                       DisplayMemberPath="Label" SelectionChanged="OnProviderChanged"/>
-            <TextBlock Text="Connection string" FontSize="12" Foreground="{DynamicResource MutedBrush}"
+            <TextBlock Text="{loc:Loc K_Connection_string}" FontSize="12" Foreground="{DynamicResource MutedBrush}"
                        Margin="0,12,0,0"/>
             <TextBox x:Name="ConnBox" Margin="0,6,0,0" Height="60" TextWrapping="Wrap"
                      AcceptsReturn="True" VerticalContentAlignment="Top" Padding="8"/>
@@ -33,8 +34,8 @@
                    VerticalAlignment="Bottom" TextWrapping="Wrap"/>
 
         <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-            <Button Content="Cancelar" Width="90" Height="32" Margin="0,0,10,0" Click="OnCancel"/>
-            <Button x:Name="CreateBtn" Content="Criar catálogo" Width="110" Height="32"
+            <Button Content="{loc:Loc K_Cancelar}" Width="90" Height="32" Margin="0,0,10,0" Click="OnCancel"/>
+            <Button x:Name="CreateBtn" Content="{loc:Loc K_Criar_catalogo}" Width="110" Height="32"
                     Click="OnCreate"/>
         </StackPanel>
     </Grid>

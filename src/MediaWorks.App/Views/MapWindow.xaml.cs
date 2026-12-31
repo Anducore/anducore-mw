@@ -3,6 +3,8 @@ using System.Text;
 using System.Text.Json;
 using System.Windows;
 
+using MediaWorks.App.Localization;
+
 namespace MediaWorks.App.Views;
 
 /// <summary>
@@ -36,8 +38,7 @@ public partial class MapWindow
         catch
         {
             StatusText.Text =
-                "WebView2 Runtime não encontrado — instale-o para usar o mapa.\n" +
-                "(O menu de contexto do arquivo tem \"Abrir no mapa\" no navegador.)";
+                MediaWorks.App.Localization.Strings.Get("M_Webview2_ausente");
         }
     }
 
