@@ -327,8 +327,9 @@ public class CatalogService
         if (Options is null) return [];
         await using var ctx = CreateContext();
         // fase 1: só ids+hashes (nunca carrega blobs — catálogos grandes explodiriam RAM)
+        // PHash == all-1 = thumbnail uniforme (sólido) → casaria com tudo
         var pairs = await ctx.Thumbnails
-            .Where(t => t.PHash != null)
+            .Where(t => t.PHash != null && t.PHash != ulong.MaxValue)
             .Select(t => new { t.FileItemId, PHash = t.PHash!.Value })
             .ToListAsync(ct);
 
@@ -714,9 +715,10 @@ public class CatalogService
         await using var ctx = CreateContext();
         var hash = await ctx.Thumbnails.Where(t => t.FileItemId == fileId)
             .Select(t => t.PHash).FirstOrDefaultAsync(ct);
-        if (hash is not ulong h) return [];
+        if (hash is not ulong h || h == ulong.MaxValue) return [];
         var pairs = await ctx.Thumbnails
-            .Where(t => t.PHash != null && t.FileItemId != fileId)
+            .Where(t => t.PHash != null && t.PHash != ulong.MaxValue
+                && t.FileItemId != fileId)
             .Select(t => new { t.FileItemId, PHash = t.PHash!.Value })
             .ToListAsync(ct);
         var ranked = pairs
