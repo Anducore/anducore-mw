@@ -36,6 +36,17 @@
                       Content="Escrever sidecars .xmp ao editar rating/keywords"
                       Foreground="{DynamicResource TextBrush}"/>
             <Separator Margin="0,14"/>
+            <TextBlock Text="Slideshow" FontWeight="SemiBold" Margin="0,8,0,0"
+                       Foreground="{DynamicResource TextBrush}"/>
+            <DockPanel Margin="0,8,0,0">
+                <TextBlock Text="Segundos por foto" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextBrush}"/>
+                <ComboBox x:Name="SlideSecsBox" Width="80" HorizontalAlignment="Right"/>
+            </DockPanel>
+            <CheckBox x:Name="SlideShuffleBox" Margin="0,8,0,0"
+                      Content="Ordem aleatória por padrão"
+                      Foreground="{DynamicResource TextBrush}"/>
+            <Separator Margin="0,14"/>
             <TextBlock Text="Inteligência Artificial (opcional — desativada por padrão)"
                        FontWeight="SemiBold" Margin="0,8,0,0"
                        Foreground="{DynamicResource TextBrush}"/>

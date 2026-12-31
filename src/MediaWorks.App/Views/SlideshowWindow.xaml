@@ -17,6 +17,14 @@
                     <Button Content="⏭" Width="36" Height="30" Margin="6,0,0,0" Click="OnNext" ToolTip="Próxima (→)"/>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="−" Width="30" Height="30" Margin="0,0,4,0"
+                            Click="OnSlower" ToolTip="Mais lento"/>
+                    <TextBlock x:Name="SecsText" FontSize="12" Foreground="#FFBBBBBB"
+                               VerticalAlignment="Center" Width="26" TextAlignment="Center"/>
+                    <Button Content="+" Width="30" Height="30" Margin="0,0,10,0"
+                            Click="OnFaster" ToolTip="Mais rápido"/>
+                    <Button x:Name="ShuffleBtn" Content="🔀" Width="36" Height="30" Margin="0,0,10,0"
+                            Click="OnShuffle" ToolTip="Ordem aleatória (R)"/>
                     <TextBlock x:Name="InfoText" FontSize="12" Foreground="#FFBBBBBB"
                                VerticalAlignment="Center" Margin="0,0,14,0"/>
                     <Button Content="✕" Width="36" Height="30" Click="OnClose" ToolTip="Sair (Esc)"/>

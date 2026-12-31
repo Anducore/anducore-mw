@@ -34,6 +34,16 @@ public partial class OptionsDialog
             (AiBox.SelectedItem as ComboBoxItem)?.Tag as string == "api";
         XmpBox.Checked += (_, _) => AppSettings.Set("writeXmpSidecars", true);
         XmpBox.Unchecked += (_, _) => AppSettings.Set("writeXmpSidecars", false);
+        for (var i = 1; i <= 15; i++) SlideSecsBox.Items.Add($"{i}s");
+        SlideSecsBox.Text = $"{AppSettings.Get("slideshowSeconds", 4)}s";
+        SlideShuffleBox.IsChecked = AppSettings.Get("slideshowShuffle", false);
+        SlideSecsBox.SelectionChanged += (_, _) =>
+        {
+            if (int.TryParse(SlideSecsBox.Text.TrimEnd('s'), out var secs))
+                AppSettings.Set("slideshowSeconds", Math.Clamp(secs, 1, 60));
+        };
+        SlideShuffleBox.Checked += (_, _) => AppSettings.Set("slideshowShuffle", true);
+        SlideShuffleBox.Unchecked += (_, _) => AppSettings.Set("slideshowShuffle", false);
     }
 
     private void OnThemeChanged(object sender, SelectionChangedEventArgs e)
