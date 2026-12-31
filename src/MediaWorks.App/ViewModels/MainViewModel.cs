@@ -67,6 +67,8 @@ public class MainViewModel : ObservableObject
         SetFlagCommand = new RelayCommand(async p => await SetFlagAsync(p));
         DuplicatesCommand = new RelayCommand(async _ => await FindDuplicatesAsync(),
             _ => _catalog.IsOpen);
+        SlideshowCommand = new RelayCommand(_ => SlideshowRequested?.Invoke(this, EventArgs.Empty),
+            _ => ActiveTab?.Files.Count > 0);
 
         _queue.Changed += (_, _) => Application.Current.Dispatcher.Invoke(RefreshTasks);
         RefreshTasks();
@@ -81,6 +83,7 @@ public class MainViewModel : ObservableObject
     public event EventHandler? KeywordsRequested;
     public event EventHandler? AnnotationRequested;
     public event EventHandler? GalleriesRequested;
+    public event EventHandler? SlideshowRequested;
 
     public ObservableCollection<NavNode> NavRoot { get; } = new();
     public ObservableCollection<TabViewModel> Tabs { get; } = new();
@@ -107,6 +110,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand SetColorLabelCommand { get; }
     public RelayCommand SetFlagCommand { get; }
     public RelayCommand DuplicatesCommand { get; }
+    public RelayCommand SlideshowCommand { get; }
 
     /// <summary>Ordenação do grid.</summary>
     public string SortMode

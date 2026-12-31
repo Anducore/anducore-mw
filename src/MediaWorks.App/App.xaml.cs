@@ -52,6 +52,12 @@ public partial class App : Application
             if (dlg.ShowDialog() == true)
                 await vm.SetAnnotationAsync(dlg.Text);
         };
+        vm.SlideshowRequested += (_, _) =>
+        {
+            if (vm.ActiveTab is not { } tab || tab.Files.Count == 0) return;
+            var start = vm.SelectedFile is { } sel ? tab.Files.IndexOf(sel) : 0;
+            new SlideshowWindow(tab.Files.ToList(), Math.Max(0, start)).Show();
+        };
         vm.GalleriesRequested += async (_, _) =>
         {
             var galleries = await vm.GetGalleriesAsync();
