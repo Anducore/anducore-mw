@@ -12,6 +12,7 @@
         <KeyBinding Key="F2" Command="{Binding RenameFileCommand}"/>
         <KeyBinding Key="Delete" Command="{Binding DeleteFilesCommand}"/>
         <KeyBinding Key="D" Modifiers="Control" Command="{Binding ScanFolderCommand}"/>
+        <KeyBinding Key="R" Modifiers="Control" Command="{Binding BatchRenameCommand}"/>
     </ui:FluentWindow.InputBindings>
     <Grid>
         <Grid.RowDefinitions>
@@ -61,7 +62,9 @@
                 <MenuItem Header="Rotacionar 180°" Command="{Binding RotateCommand}" CommandParameter="180"/>
                 <MenuItem Header="Redimensionar…" Command="{Binding ResizeCommand}"/>
                 <Separator/>
-                <MenuItem Header="Batch…" IsEnabled="False" InputGestureText="F12"/>
+                <Separator/>
+                <MenuItem Header="Renomear em lote…" Command="{Binding BatchRenameCommand}"
+                          InputGestureText="Ctrl+R"/>
             </MenuItem>
             <MenuItem Header="_Organizar">
                 <MenuItem Header="Keywords…" Command="{Binding KeywordsCommand}"/>

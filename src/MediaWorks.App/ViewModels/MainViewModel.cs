@@ -75,6 +75,8 @@ public class MainViewModel : ObservableObject
             _ => SelectedCount > 0 && _catalog.IsOpen);
         ResizeCommand = new RelayCommand(_ => ResizeRequested?.Invoke(this, EventArgs.Empty),
             _ => SelectedCount > 0 && _catalog.IsOpen);
+        BatchRenameCommand = new RelayCommand(_ => BatchRenameRequested?.Invoke(this, EventArgs.Empty),
+            _ => SelectedCount > 0 && _catalog.IsOpen);
 
         _queue.Changed += (_, _) => Application.Current.Dispatcher.Invoke(RefreshTasks);
         RefreshTasks();
@@ -92,6 +94,7 @@ public class MainViewModel : ObservableObject
     public event EventHandler? SlideshowRequested;
     public event EventHandler? ConvertRequested;
     public event EventHandler? ResizeRequested;
+    public event EventHandler? BatchRenameRequested;
 
     public ObservableCollection<NavNode> NavRoot { get; } = new();
     public ObservableCollection<TabViewModel> Tabs { get; } = new();
@@ -122,6 +125,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand RotateCommand { get; }
     public RelayCommand ConvertFormatCommand { get; }
     public RelayCommand ResizeCommand { get; }
+    public RelayCommand BatchRenameCommand { get; }
 
     /// <summary>Ordenação do grid.</summary>
     public string SortMode
@@ -530,6 +534,32 @@ public class MainViewModel : ObservableObject
                         width, height, ct);
                     t.DoneItems++;
                 }
+            });
+    }
+
+    /// <summary>Renomeia a seleção em lote com padrão estilo ThumbsPlus.</summary>
+    public void EnqueueBatchRename(string pattern, int startAt)
+    {
+        var cards = SelectedFiles.ToList();
+        _queue.Enqueue($"Renomear em lote — {cards.Count} arquivo(s)", TaskKind.Batch,
+            cards.Count, async (t, ct) =>
+            {
+                var ops = new FileOpsService(_catalog.Options!);
+                for (var i = 0; i < cards.Count; i++)
+                {
+                    var c = cards[i];
+                    t.Detail = c.Name;
+                    var newName = MediaWorks.Services.Editing.BatchRenameService
+                        .Apply(pattern, c.Name, i, startAt);
+                    if (newName != c.Name)
+                    {
+                        try { await ops.RenameAsync(_catalog.LocalStorage, c.Item.Id, newName, ct); }
+                        catch { /* nome em uso/conflito — pula */ }
+                        c.Item.Name = newName;
+                    }
+                    t.DoneItems++;
+                }
+                RefreshCardsOnUi(_ => { });
             });
     }
 

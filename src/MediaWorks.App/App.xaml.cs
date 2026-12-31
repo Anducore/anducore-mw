@@ -64,6 +64,12 @@ public partial class App : Application
             if (dlg.ShowDialog() == true)
                 vm.EnqueueResize(dlg.TargetWidth, dlg.TargetHeight);
         };
+        vm.BatchRenameRequested += (_, _) =>
+        {
+            var dlg = new BatchRenameDialog(vm.SelectedFiles.Select(c => c.Name)) { Owner = window };
+            if (dlg.ShowDialog() == true)
+                vm.EnqueueBatchRename(dlg.Pattern, dlg.StartAt);
+        };
         vm.SlideshowRequested += (_, _) =>
         {
             if (vm.ActiveTab is not { } tab || tab.Files.Count == 0) return;
