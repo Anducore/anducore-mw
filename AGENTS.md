@@ -32,9 +32,9 @@ Ler `PROJETO.md` antes de qualquer tarefa de implementação para entender o esc
   concorrentes** (mesmo PC ou rede) com versionamento otimista.
 - **Storage:** camada **VFS plugável** — local + nuvem (OneDrive, Google Drive,
   SharePoint, FTP, SFTP, WebDAV, S3) como volumes do catálogo.
-- **Decodificação de imagem:** WIC (codecs do Windows) + **ImageSharp** ou **SkiaSharp**;
-  **LibRaw** para RAW de câmeras; **FFmpeg** para vídeo; renderizador 3D para
-  OBJ/STL/FBX/glTF/3MF/PLY.
+- **Decodificação de imagem:** **SkiaSharp** (decisão — ImageSharp 4.x exige licença
+  paga) + WIC quando útil; **LibRaw** para RAW de câmeras; **FFmpeg** para vídeo;
+  renderizador 3D para OBJ/STL/FBX/glTF/3MF/PLY.
 - **IA:** estritamente **opcional (opt-in, desligada por padrão)** — provedores
   plugáveis (ONNX local ou APIs externas) para auto-tag, busca por conteúdo,
   faces, filtros visuais e detecção NSFW.
@@ -51,7 +51,37 @@ Ler `PROJETO.md` antes de qualquer tarefa de implementação para entender o esc
 - Marca: "MediaWorks", produto "Anducore". Não usar o nome/ícone do ThumbsPlus em nenhum lugar.
 - Nunca copiar assets, código ou strings do ThumbsPlus — apenas paridade de *funcionalidades*.
 
+## Estrutura do código
+
+```
+MediaWorks.sln
+src/
+  MediaWorks.Core/      entidades, enums, IStorageProvider (VFS), TaskItem/ITaskQueue
+  MediaWorks.Data/      CatalogContext EF Core multi-provider + concorrência otimista
+                        (rowversion SqlServer / xmin Npgsql)
+  MediaWorks.Storage/   providers VFS (LocalStorageProvider)
+  MediaWorks.Services/  TaskQueue, ScanService, ThumbnailService (SkiaSharp + aHash),
+                        UpdateService (GitHub Releases), CatalogService (settings)
+  MediaWorks.App/       WPF + WPF-UI: shell (menu, toolbar, árvore, grid, detalhes,
+                        status, janela de tarefas), dialogs, MVVM próprio
+tests/MediaWorks.Tests/ xUnit + EF InMemory
+docs/                   mockup.html + mediaworks-mockup.png
+.github/workflows/      ci.yml (build+test) · release.yml (tag v* → zip em GitHub Releases)
+```
+
+## Comandos
+
+```powershell
+dotnet build MediaWorks.sln
+dotnet test MediaWorks.sln
+dotnet run --project src/MediaWorks.App
+```
+
 ## Estado atual
 
-Projeto em fase de **planejamento** — nenhum código escrito ainda.
-Ver roadmap em `PROJETO.md` (seção "Fases de desenvolvimento").
+Fase 0 (fundação) praticamente concluída; início da Fase 1 (scan + thumbnails
+funcionais). Ver roadmap em `PROJETO.md`.
+
+**Atenção — ambiente:** o app exige um engine de banco client/server. Nesta máquina
+não há LocalDB/SQL Server instalado — instalar LocalDB (ou PostgreSQL) para rodar
+o app com catálogo real. Testes unitários não dependem de banco (EF InMemory).

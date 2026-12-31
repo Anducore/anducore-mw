@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\MediaWorks.Core\MediaWorks.Core.csproj" />
+    <ProjectReference Include="..\MediaWorks.Data\MediaWorks.Data.csproj" />
+    <ProjectReference Include="..\MediaWorks.Storage\MediaWorks.Storage.csproj" />
+    <ProjectReference Include="..\MediaWorks.Services\MediaWorks.Services.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WPF-UI" Version="3.0.5" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>MediaWorks</AssemblyName>
+    <Version>0.1.0-beta</Version>
+    <AssemblyTitle>MediaWorks</AssemblyTitle>
+    <Company>Anducore</Company>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,82 @@
+using MediaWorks.Core.Entities;
+using MediaWorks.Data;
+using MediaWorks.Services.Thumbnails;
+using Microsoft.EntityFrameworkCore;
+using SkiaSharp;
+
+namespace MediaWorks.Tests;
+
+public class ThumbnailServiceTests
+{
+    private static CatalogContext NewContext() => new(
+        new DbContextOptionsBuilder<CatalogContext>()
+            .UseInMemoryDatabase($"test_{Guid.NewGuid():N}")
+            .Options);
+
+    private static MemoryStream TestPng(int w = 800, int h = 600)
+    {
+        var bmp = new SKBitmap(w, h);
+        for (var y = 0; y < h; y++)
+            for (var x = 0; x < w; x++)
+                bmp.SetPixel(x, y, new SKColor((byte)(x % 255), (byte)(y % 255), 128));
+        using var img = SKImage.FromBitmap(bmp);
+        return new MemoryStream(img.Encode(SKEncodedImageFormat.Png, 100).ToArray());
+    }
+
+    [Fact]
+    public async Task GeraThumbnailComDimensoesEPHash()
+    {
+        await using var ctx = NewContext();
+        var volume = new CatalogVolume { Kind = VolumeKind.Local, Label = "v", RootPath = "/x", SerialOrEndpoint = "s" };
+        var folder = new CatalogFolder { Volume = volume, Name = "f", RelativePath = "f" };
+        var file = new FileItem
+        {
+            Folder = folder, Name = "a.png", Extension = "png",
+            Kind = FileKind.Image, Size = 100
+        };
+        ctx.Files.Add(file);
+        await ctx.SaveChangesAsync();
+
+        var svc = new ThumbnailService();
+        using var png = TestPng();
+        var thumb = await svc.GenerateAsync(ctx, file, png);
+        await ctx.SaveChangesAsync();
+
+        Assert.NotNull(thumb);
+        Assert.Equal(256, Math.Max(thumb!.Width, thumb.Height));
+        Assert.Equal("image/jpeg", thumb.MimeType);
+        Assert.True(thumb.Data.Length > 0);
+        Assert.NotNull(thumb.PHash);
+        Assert.Equal(800, file.Width);
+        Assert.Equal(600, file.Height);
+    }
+
+    [Fact]
+    public async Task FormatoInvalidoRetornaNullSemQuebrar()
+    {
+        await using var ctx = NewContext();
+        var file = new FileItem
+        {
+            Folder = new CatalogFolder
+            {
+                Volume = new CatalogVolume { Kind = VolumeKind.Local, Label = "v", RootPath = "/x", SerialOrEndpoint = "s" },
+                Name = "f", RelativePath = "f"
+            },
+            Name = "x.bin", Extension = "bin", Kind = FileKind.Other, Size = 4
+        };
+        ctx.Files.Add(file);
+        await ctx.SaveChangesAsync();
+
+        var svc = new ThumbnailService();
+        var thumb = await svc.GenerateAsync(ctx, file, new MemoryStream([0xDE, 0xAD, 0xBE, 0xEF]));
+        Assert.Null(thumb);
+    }
+
+    [Fact]
+    public void HammingDistanceBasico()
+    {
+        Assert.Equal(0, ThumbnailService.HammingDistance(0xFF, 0xFF));
+        Assert.Equal(1, ThumbnailService.HammingDistance(0b1, 0b0));
+        Assert.Equal(64, ThumbnailService.HammingDistance(0, ulong.MaxValue));
+    }
+}

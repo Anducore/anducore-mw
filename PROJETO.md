@@ -103,7 +103,7 @@ Cada item vira requisito do MediaWorks.
 | Acesso a dados | EF Core (multi-provider) | Mesmo código de domínio sobre qualquer banco; migrações por provider. |
 | Concorrência | Multi-instância sobre o mesmo catálogo (mesmo PC ou rede) | Todos os providers suportados são multi-usuário/multi-instância por natureza; controle otimista via `rowversion`. |
 | Storage de arquivos | **Camada VFS plugável**: local + nuvem (OneDrive, Google Drive, SharePoint, FTP, SFTP, WebDAV, S3...) | Navegar, catalogar e fazer thumbnails de volumes remotos como se fossem locais. SDKs: MS Graph (OneDrive/SharePoint), Google Drive API, FluentFTP, SSH.NET, SDKs S3. |
-| Imagens raster | ImageSharp ou SkiaSharp + WIC | WIC herda codecs do Windows (inclui HEIC/AVIF se instalados). |
+| Imagens raster | **SkiaSharp** (decisão — ImageSharp 4.x virou licença paga) + WIC quando útil | SkiaSharp: MIT, rápido, decodifica WebP/AVIF etc. WIC herda codecs do Windows (HEIC/AVIF se instalados). |
 | RAW | LibRaw (wrapper .NET) | Cobertura ampla e atualizada de câmeras. |
 | Vídeo | FFmpeg (via FFMpegCore) | Thumbnails e preview de praticamente qualquer container. |
 | Vetores | SkiaSharp (SVG), WPF/Win2D para WMF/EMF | EMF/WMF legados + SVG moderno. |
@@ -254,25 +254,30 @@ Marcos sequenciais; cada fase entrega algo utilizável. Detalhar critérios de
 aceite ao iniciar cada fase.
 
 ### Fase 0 — Fundação
-- [ ] Criar solução .NET 8 **WPF + WPF UI** (decisão tomada: WPF, não WinUI 3).
-- [ ] CI (GitHub Actions), versionamento semântico, licença do projeto.
-- [ ] Pipeline de release: GitHub Actions publicando artefatos em GitHub Releases.
-- [ ] **Auto-update desde o início** (requisito do dono): verificação de novas
-      versões via GitHub Releases, download + instalação automática (Velopack),
-      canais stable/beta — funcional já nas builds de teste para beta testers.
-- [ ] Esqueleto: shell WPF Fluent com 3 painéis, temas, navegação por abas.
-- [ ] Schema inicial + camada de dados **multi-provider (EF Core)**: começar por
-      SQL Server LocalDB (padrão) e PostgreSQL; providers Oracle/MySQL depois.
-- [ ] **Abstração de storage (VFS)**: interface `IStorageProvider` — implementação
+- [x] Criar solução .NET 8 **WPF + WPF UI** (decisão tomada: WPF, não WinUI 3).
+- [x] CI (GitHub Actions), versionamento semântico, licença do projeto.
+- [x] Pipeline de release: GitHub Actions publicando artefatos em GitHub Releases
+      (tag `v*` → zip win-x64; Velopack quando o app for empacotado).
+- [x] **Auto-update desde o início** (requisito do dono): checagem de novas
+      versões via GitHub Releases implementada (canais stable/beta); download +
+      instalação automática completa depende de empacotamento (Velopack/vpk).
+- [x] Esqueleto: shell WPF Fluent com 3 painéis, menu bar tradicional, toolbar
+      com tooltips, temas, navegação por abas, janela de tarefas com progresso/ETA.
+- [x] Schema inicial + camada de dados **multi-provider (EF Core)**: SQL Server
+      LocalDB (padrão) e PostgreSQL; concorrência otimista (rowversion/xmin);
+      providers Oracle/MySQL na Fase 8.
+- [x] **Abstração de storage (VFS)**: interface `IStorageProvider` — implementação
       local primeiro; design já contempla volumes remotos/nuvem e concorrência.
 
 ### Fase 1 — Core do catálogo (MVP navegável)
-- [ ] Scanner de pastas + fila de thumbnails em background (multi-thread).
-- [ ] Decoders raster comuns (JPEG/PNG/GIF/BMP/TIFF/WebP) via WIC/ImageSharp.
+- [x] Scanner de pastas + fila de thumbnails em background (multi-thread).
+- [x] Decoders raster comuns via SkiaSharp (JPEG/PNG/GIF/BMP/WebP/AVIF*).
 - [ ] Grid virtualizado com zoom, seleção múltipla, ordenação.
+      _(WrapPanel atual; virtualização pendente)_
 - [ ] Árvore de pastas + drives; operações de arquivo (copiar/mover/renomear/excluir).
+      _(árvore feita; operações pendentes)_
 - [ ] Viewer de imagem (zoom/pan/navegação/tela cheia) + EXIF básico.
-- [ ] Painel de detalhes (preview + metadados).
+- [x] Painel de detalhes (preview + metadados básicos).
 
 ### Fase 2 — Organização
 - [ ] Keywords (hierárquicas) + atribuição em lote.

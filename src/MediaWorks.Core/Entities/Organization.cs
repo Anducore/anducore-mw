@@ -1,0 +1,82 @@
+namespace MediaWorks.Core.Entities;
+
+/// <summary>Palavra-chave (pode ser hierárquica).</summary>
+public class Keyword
+{
+    public long Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public long? ParentKeywordId { get; set; }
+    public Keyword? Parent { get; set; }
+    public ICollection<Keyword> Children { get; set; } = new List<Keyword>();
+    public ICollection<FileKeyword> FileKeywords { get; set; } = new List<FileKeyword>();
+}
+
+/// <summary>Ligação arquivo ↔ keyword.</summary>
+public class FileKeyword
+{
+    public long FileItemId { get; set; }
+    public FileItem FileItem { get; set; } = null!;
+    public long KeywordId { get; set; }
+    public Keyword Keyword { get; set; } = null!;
+}
+
+/// <summary>Texto longo associado a um arquivo (legendas, notas).</summary>
+public class Annotation
+{
+    public long Id { get; set; }
+    public long FileItemId { get; set; }
+    public FileItem FileItem { get; set; } = null!;
+    public string Text { get; set; } = string.Empty;
+    public DateTime ModifiedUtc { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>Coleção nomeada de arquivos de qualquer pasta (equivalente a "Collection").</summary>
+public class Gallery
+{
+    public long Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
+    public ICollection<GalleryItem> Items { get; set; } = new List<GalleryItem>();
+}
+
+/// <summary>Item de galeria com ordem manual.</summary>
+public class GalleryItem
+{
+    public long Id { get; set; }
+    public long GalleryId { get; set; }
+    public Gallery Gallery { get; set; } = null!;
+    public long FileItemId { get; set; }
+    public FileItem FileItem { get; set; } = null!;
+    public int SortOrder { get; set; }
+}
+
+/// <summary>Campo customizado definido pelo usuário no catálogo.</summary>
+public class UserField
+{
+    public long Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string? DataType { get; set; }
+    public ICollection<FileFieldValue> Values { get; set; } = new List<FileFieldValue>();
+}
+
+/// <summary>Valor de um campo customizado para um arquivo.</summary>
+public class FileFieldValue
+{
+    public long Id { get; set; }
+    public long UserFieldId { get; set; }
+    public UserField UserField { get; set; } = null!;
+    public long FileItemId { get; set; }
+    public FileItem FileItem { get; set; } = null!;
+    public string? Value { get; set; }
+}
+
+/// <summary>Busca salva / found list persistida.</summary>
+public class SavedSearch
+{
+    public long Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    /// <summary>Critérios da busca em JSON.</summary>
+    public string CriteriaJson { get; set; } = string.Empty;
+    public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
+}

@@ -1,0 +1,201 @@
+using MediaWorks.Core.Catalog;
+using MediaWorks.Core.Entities;
+using MediaWorks.Core.Storage;
+using MediaWorks.Core.Tasks;
+using MediaWorks.Data;
+using MediaWorks.Services.Thumbnails;
+using Microsoft.EntityFrameworkCore;
+
+namespace MediaWorks.Services.Scanning;
+
+/// <summary>
+/// Digitaliza uma raiz de um volume: cria/atualiza pastas e arquivos no catálogo
+/// e enfileira a geração de thumbnails.
+/// </summary>
+public class ScanService
+{
+    private readonly CatalogOptions _options;
+    private readonly ThumbnailService _thumbs = new();
+
+    public ScanService(CatalogOptions options) => _options = options;
+
+    /// <summary>
+    /// Enfileira na task queue a digitalização recursiva de <paramref name="rootPath"/>
+    /// como volume local.
+    /// </summary>
+    public TaskItem EnqueueScan(ITaskQueue queue, IStorageProvider storage,
+        string rootPath, string? volumeLabel = null)
+    {
+        return queue.Enqueue($"Digitalizar pasta — {rootPath}", TaskKind.Scan, 0,
+            async (task, ct) => await ScanAsync(storage, rootPath, volumeLabel, task, ct));
+    }
+
+    public async Task<CatalogVolume> ScanAsync(
+        IStorageProvider storage, string rootPath, string? volumeLabel,
+        TaskItem task, CancellationToken ct)
+    {
+        await using var ctx = CatalogContextFactory.Create(_options);
+
+        var volume = await ctx.Volumes
+            .Include(v => v.Folders)
+            .FirstOrDefaultAsync(v => v.RootPath == rootPath && v.Kind == VolumeKind.Local, ct);
+        if (volume is null)
+        {
+            volume = new CatalogVolume
+            {
+                Kind = VolumeKind.Local,
+                Label = volumeLabel
+                    ?? (Path.GetFileName(rootPath.TrimEnd('\\', '/')) is { Length: > 0 } n
+                        ? n : rootPath),
+                SerialOrEndpoint = rootPath,
+                RootPath = rootPath
+            };
+            ctx.Volumes.Add(volume);
+        }
+        volume.IsOnline = true;
+        volume.LastScanUtc = DateTime.UtcNow;
+        await ctx.SaveChangesAsync(ct);
+
+        // Índice de pastas existentes por RelativePath
+        var folders = await ctx.Folders
+            .Where(f => f.VolumeId == volume.Id)
+            .ToDictionaryAsync(f => f.RelativePath, ct);
+
+        var queue = new Queue<(string abs, string rel, long? parentId)>();
+        queue.Enqueue((rootPath, "", null));
+        var scanned = 0;
+
+        while (queue.Count > 0)
+        {
+            ct.ThrowIfCancellationRequested();
+            var (abs, rel, parentId) = queue.Dequeue();
+
+            CatalogFolder? folder = null;
+            if (rel.Length > 0)
+            {
+                if (!folders.TryGetValue(rel, out folder))
+                {
+                    folder = new CatalogFolder
+                    {
+                        VolumeId = volume.Id,
+                        ParentFolderId = parentId,
+                        Name = Path.GetFileName(abs),
+                        RelativePath = rel
+                    };
+                    ctx.Folders.Add(folder);
+                    await ctx.SaveChangesAsync(ct);
+                    folders[rel] = folder;
+                }
+            }
+
+            var dirEntries = new List<StorageEntry>();
+            var fileEntries = new List<StorageEntry>();
+            await foreach (var e in storage.EnumerateAsync(abs, ct))
+                (e.Kind == StorageEntryKind.Directory ? dirEntries : fileEntries).Add(e);
+
+            // Upsert de arquivos da pasta
+            var fileIds = new List<long>();
+            if (folder is not null)
+            {
+                var existing = await ctx.Files
+                    .Where(f => f.FolderId == folder.Id)
+                    .ToDictionaryAsync(f => f.Name, ct);
+                foreach (var fe in fileEntries)
+                {
+                    if (existing.TryGetValue(fe.Name, out var fi))
+                    {
+                        fi.Size = fe.Size;
+                        fi.ModifiedUtc = fe.ModifiedUtc;
+                        fi.Kind = FileKindClassifier.Classify(fe.Name);
+                        fi.Extension = Path.GetExtension(fe.Name).TrimStart('.').ToLowerInvariant();
+                    }
+                    else
+                    {
+                        fi = new FileItem
+                        {
+                            FolderId = folder.Id,
+                            Name = fe.Name,
+                            Extension = Path.GetExtension(fe.Name).TrimStart('.').ToLowerInvariant(),
+                            Kind = FileKindClassifier.Classify(fe.Name),
+                            Size = fe.Size,
+                            CreatedUtc = fe.CreatedUtc,
+                            ModifiedUtc = fe.ModifiedUtc
+                        };
+                        ctx.Files.Add(fi);
+                    }
+                    fileIds.Add(fi.Id);
+                }
+                await ctx.SaveChangesAsync(ct);
+
+                // Remove do catálogo arquivos que sumiram do disco
+                var gone = existing.Values.Where(f => !fileEntries.Any(e => e.Name == f.Name)).ToList();
+                if (gone.Count > 0)
+                {
+                    ctx.Files.RemoveRange(gone);
+                    await ctx.SaveChangesAsync(ct);
+                }
+            }
+
+            scanned += fileEntries.Count;
+            task.TotalItems = scanned; // cresce conforme descobrimos pastas
+            task.DoneItems = scanned;
+            task.Detail = $"{scanned} arquivos · {abs}";
+
+            foreach (var d in dirEntries)
+            {
+                var childRel = string.IsNullOrEmpty(rel) ? d.Name : rel + "/" + d.Name;
+                queue.Enqueue((d.Path, childRel, folder?.Id));
+            }
+        }
+
+        task.Detail = $"{scanned} arquivos catalogados";
+        return volume;
+    }
+
+    /// <summary>Enfileira geração de thumbnails para arquivos de imagem sem thumb.</summary>
+    public TaskItem EnqueueThumbnails(ITaskQueue queue, IStorageProvider storage)
+    {
+        return queue.Enqueue("Gerar thumbnails", TaskKind.Thumbnails, 0,
+            async (task, ct) => await GenerateMissingAsync(storage, task, ct));
+    }
+
+    public async Task GenerateMissingAsync(
+        IStorageProvider storage, TaskItem task, CancellationToken ct)
+    {
+        await using var ctx = CatalogContextFactory.Create(_options);
+
+        var pending = await ctx.Files
+            .Include(f => f.Folder).ThenInclude(f => f.Volume)
+            .Include(f => f.Thumbnail)
+            .Where(f => f.Thumbnail == null &&
+                   (f.Kind == FileKind.Image || f.Kind == FileKind.Raw))
+            .OrderBy(f => f.Id)
+            .ToListAsync(ct);
+
+        task.TotalItems = pending.Count;
+        task.DoneItems = 0;
+
+        foreach (var file in pending)
+        {
+            ct.ThrowIfCancellationRequested();
+            var abs = Path.Combine(
+                file.Folder.Volume.RootPath,
+                file.Folder.RelativePath.Replace('/', Path.DirectorySeparatorChar),
+                file.Name);
+            try
+            {
+                await using var s = await storage.OpenReadAsync(abs, ct);
+                await _thumbs.GenerateAsync(ctx, file, s, ct);
+            }
+            catch (Exception) when (!ct.IsCancellationRequested)
+            {
+                // arquivo inacessível/corrompido — segue para o próximo
+            }
+            task.DoneItems++;
+            task.Detail = file.Name;
+            if (task.DoneItems % 20 == 0)
+                await ctx.SaveChangesAsync(ct);
+        }
+        await ctx.SaveChangesAsync(ct);
+    }
+}

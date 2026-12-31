@@ -1,0 +1,284 @@
+using System.Collections.ObjectModel;
+using System.Windows;
+using MediaWorks.App.Infrastructure;
+using MediaWorks.Core.Entities;
+using MediaWorks.Core.Tasks;
+using MediaWorks.Data;
+using MediaWorks.Services;
+using MediaWorks.Services.Scanning;
+using MediaWorks.Services.Updates;
+using TaskStatus = MediaWorks.Core.Entities.TaskStatus;
+
+namespace MediaWorks.App.ViewModels;
+
+public class MainViewModel : ObservableObject
+{
+    private readonly CatalogService _catalog;
+    private readonly ITaskQueue _queue;
+    private readonly UpdateService _updates = new();
+    private ReleaseInfo? _update;
+    private FileCard? _selectedFile;
+    private TabViewModel? _activeTab;
+    private string _statusLeft = "";
+    private string _catalogStatus = "Sem catálogo";
+    private int _selectedCount;
+
+    public MainViewModel(CatalogService catalog, ITaskQueue queue)
+    {
+        _catalog = catalog;
+        _queue = queue;
+
+        ScanFolderCommand = new RelayCommand(_ => ScanFolder(), _ => _catalog.IsOpen);
+        NewCatalogCommand = new RelayCommand(p => NewCatalogRequested?.Invoke(this, EventArgs.Empty));
+        OpenCatalogCommand = new RelayCommand(p => NewCatalogRequested?.Invoke(this, EventArgs.Empty));
+        ShowTasksCommand = new RelayCommand(_ => ShowTasksRequested?.Invoke(this, EventArgs.Empty));
+        AboutCommand = new RelayCommand(_ => AboutRequested?.Invoke(this, EventArgs.Empty));
+        CheckUpdatesCommand = new RelayCommand(async _ => await CheckUpdatesAsync(true));
+        OpenUpdateCommand = new RelayCommand(_ =>
+        {
+            if (_update is not null)
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                    _update.PageUrl) { UseShellExecute = true });
+        });
+        CloseTabCommand = new RelayCommand(p => CloseTab(p as TabViewModel));
+
+        _queue.Changed += (_, _) => Application.Current.Dispatcher.Invoke(RefreshTasks);
+        RefreshTasks();
+        _ = InitAsync();
+    }
+
+    public event EventHandler? NewCatalogRequested;
+    public event EventHandler? ShowTasksRequested;
+    public event EventHandler? AboutRequested;
+
+    public ObservableCollection<NavNode> NavRoot { get; } = new();
+    public ObservableCollection<TabViewModel> Tabs { get; } = new();
+    public ObservableCollection<TaskItem> RunningTasks { get; } = new();
+
+    public RelayCommand ScanFolderCommand { get; }
+    public RelayCommand NewCatalogCommand { get; }
+    public RelayCommand OpenCatalogCommand { get; }
+    public RelayCommand ShowTasksCommand { get; }
+    public RelayCommand AboutCommand { get; }
+    public RelayCommand CheckUpdatesCommand { get; }
+    public RelayCommand OpenUpdateCommand { get; }
+    public RelayCommand CloseTabCommand { get; }
+
+    public FileCard? SelectedFile
+    {
+        get => _selectedFile;
+        set => Set(ref _selectedFile, value);
+    }
+
+    public TabViewModel? ActiveTab
+    {
+        get => _activeTab;
+        set
+        {
+            if (Set(ref _activeTab, value))
+                UpdateStatus();
+        }
+    }
+
+    public string StatusLeft { get => _statusLeft; private set => Set(ref _statusLeft, value); }
+    public string CatalogStatus { get => _catalogStatus; private set => Set(ref _catalogStatus, value); }
+    public int SelectedCount
+    {
+        get => _selectedCount;
+        set { if (Set(ref _selectedCount, value)) UpdateStatus(); }
+    }
+
+    public ReleaseInfo? Update
+    {
+        get => _update;
+        private set { if (Set(ref _update, value)) Raise(nameof(HasUpdate)); }
+    }
+    public bool HasUpdate => Update is not null;
+
+    public string TasksSummary => RunningTasks.Count == 0
+        ? "Nenhuma tarefa em execução"
+        : $"{RunningTasks.Count} tarefa(s) em execução ▸";
+
+    public bool CatalogIsOpen => _catalog.IsOpen;
+
+    private async Task InitAsync()
+    {
+        if (_catalog.Options is not null && await _catalog.OpenAsync(_catalog.Options))
+        {
+            await LoadNavAsync();
+            CatalogStatus = $"{_catalog.Options.Provider} · conectado";
+        }
+        else
+        {
+            BuildEmptyNav();
+            CatalogStatus = "Sem catálogo — crie ou abra um catálogo em Arquivo";
+        }
+        ScanFolderCommand.RaiseCanExecuteChanged();
+        _ = CheckUpdatesAsync(false);
+    }
+
+    private void BuildEmptyNav()
+    {
+        NavRoot.Clear();
+        NavRoot.Add(new NavNode { Name = "Este PC", Icon = "🖥", Children = { new NavNode { Name = "(sem catálogo)" } } });
+    }
+
+    /// <summary>Recarrega a árvore de navegação a partir do catálogo.</summary>
+    public async Task LoadNavAsync()
+    {
+        NavRoot.Clear();
+        if (!_catalog.IsOpen) { BuildEmptyNav(); return; }
+
+        var volumes = await _catalog.GetVolumesAsync();
+        var estePc = new NavNode { Name = "Este PC", Icon = "🖥" };
+        foreach (var v in volumes)
+        {
+            var node = new NavNode
+            {
+                Name = v.Label,
+                Icon = v.Kind == VolumeKind.Local ? "💽" : "☁",
+                VolumeId = v.Id,
+                IsLazy = true,
+            };
+            foreach (var f in v.Folders)
+                node.Children.Add(FolderNode(f));
+            if (node.Children.Count == 0 && v.Folders.Count == 0)
+                node.Children.Add(new NavNode { Name = "(vazio)" });
+            estePc.Children.Add(node);
+        }
+        if (estePc.Children.Count == 0)
+            estePc.Children.Add(new NavNode { Name = "(nenhum volume — digitalize uma pasta)" });
+        NavRoot.Add(estePc);
+
+        var nuvem = new NavNode { Name = "Nuvem", Icon = "☁", Children = { new NavNode { Name = "(providers na Fase 8)" } } };
+        NavRoot.Add(nuvem);
+
+        var org = new NavNode { Name = "Organização", Icon = "🗂", Children =
+        {
+            new NavNode { Name = "Keywords", Icon = "🏷" },
+            new NavNode { Name = "Favoritas", Icon = "★" },
+            new NavNode { Name = "Galerias", Icon = "🖼" },
+            new NavNode { Name = "Timeline", Icon = "🗓" },
+            new NavNode { Name = "Mapa", Icon = "🗺" },
+        } };
+        NavRoot.Add(org);
+    }
+
+    private NavNode FolderNode(CatalogFolder f) => new()
+    {
+        Name = f.Name,
+        Icon = "📁",
+        FolderId = f.Id,
+        IsLazy = true,
+        Children = { new NavNode { Name = "…" } }
+    };
+
+    /// <summary>Expansão lazy: carrega subpastas do catálogo.</summary>
+    public async Task ExpandNodeAsync(NavNode node)
+    {
+        if (!node.IsLazy || !_catalog.IsOpen) return;
+        node.IsLazy = false;
+        node.Children.Clear();
+        if (node.FolderId is long fid)
+        {
+            var children = await _catalog.GetChildFoldersAsync(fid);
+            foreach (var c in children) node.Children.Add(FolderNode(c));
+            if (node.Children.Count == 0)
+                node.Children.Add(new NavNode { Name = "(vazio)" });
+        }
+        else if (node.VolumeId is not null)
+        {
+            // raízes do volume já carregadas
+        }
+    }
+
+    /// <summary>Seleção na árvore: abre/ativa aba com os arquivos da pasta.</summary>
+    public async Task SelectNodeAsync(NavNode node)
+    {
+        if (node.FolderId is not long fid || !_catalog.IsOpen) return;
+        var tab = Tabs.FirstOrDefault(t => t.FolderId == fid);
+        if (tab is null)
+        {
+            tab = new TabViewModel { Title = node.Name, FolderId = fid };
+            Tabs.Add(tab);
+            var files = await _catalog.GetFilesAsync(fid);
+            foreach (var f in files)
+                tab.Files.Add(new FileCard { Item = f });
+        }
+        ActiveTab = tab;
+    }
+
+    private void CloseTab(TabViewModel? tab)
+    {
+        if (tab is null) return;
+        var wasActive = tab == ActiveTab;
+        Tabs.Remove(tab);
+        if (wasActive) ActiveTab = Tabs.LastOrDefault();
+    }
+
+    private void ScanFolder()
+    {
+        var dlg = new Microsoft.Win32.OpenFolderDialog
+        {
+            Title = "Digitalizar pasta para o catálogo"
+        };
+        if (dlg.ShowDialog() != true) return;
+
+        var scan = new ScanService(_catalog.Options!);
+        var storage = _catalog.LocalStorage;
+        var scanTask = scan.EnqueueScan(_queue, storage, dlg.FolderName);
+        // thumbnails só começam quando o scan termina
+        _queue.Enqueue("Gerar thumbnails", TaskKind.Thumbnails, 0, async (t, ct) =>
+        {
+            while (scanTask.Status is TaskStatus.Queued or TaskStatus.Running)
+                await Task.Delay(500, ct);
+            if (scanTask.Status == TaskStatus.Completed)
+                await scan.GenerateMissingAsync(storage, t, ct);
+        });
+    }
+
+    public async Task CreateCatalogAsync(CatalogProvider provider, string connectionString)
+    {
+        var opts = new CatalogOptions(provider, connectionString);
+        await _catalog.CreateAsync(opts);
+        await LoadNavAsync();
+        CatalogStatus = $"{provider} · conectado";
+        ScanFolderCommand.RaiseCanExecuteChanged();
+        Raise(nameof(CatalogIsOpen));
+    }
+
+    public void RefreshTasks()
+    {
+        RunningTasks.Clear();
+        foreach (var t in _queue.Tasks.Where(t =>
+            t.Status is TaskStatus.Running or TaskStatus.Queued or TaskStatus.Paused))
+            RunningTasks.Add(t);
+        Raise(nameof(TasksSummary));
+        UpdateStatus();
+    }
+
+    private void UpdateStatus()
+    {
+        var items = ActiveTab?.Files.Count ?? 0;
+        StatusLeft = $"{items:N0} itens · {SelectedCount:N0} selecionados";
+    }
+
+    private async Task CheckUpdatesAsync(bool manual)
+    {
+        try
+        {
+            var current = typeof(MainViewModel).Assembly.GetName().Version ?? new Version(0, 0, 0);
+            // canal beta durante o desenvolvimento
+            Update = await _updates.CheckAsync(ReleaseChannel.Beta, current);
+            if (manual && Update is null)
+                MessageBox.Show("Você está na versão mais recente.", "MediaWorks",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex) when (manual)
+        {
+            MessageBox.Show($"Falha ao verificar atualizações: {ex.Message}",
+                "MediaWorks", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        catch { /* offline — ignora */ }
+    }
+}
