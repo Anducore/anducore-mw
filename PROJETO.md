@@ -286,7 +286,8 @@ aceite ao iniciar cada fase.
 - [x] Annotations por arquivo (diálogo) — campos definidos pelo usuário pendentes.
 - [x] Ratings 0–5 (menu Organizar + contexto do card, persistidos no catálogo)
       — color labels, flags e XMP/IPTC pendentes.
-- [ ] Galleries (coleções) com reordenação.
+- [x] Galleries (coleções): criar, adicionar seleção, abrir como aba via diálogo
+      ou nó na árvore — reordenação manual pendente.
 - [ ] Busca: nome, keywords, anotações (caixa global na toolbar abre aba de
       resultados) — campos, datas e queries booleanas/found lists pendentes.
 

@@ -17,6 +17,8 @@ public class NavNode : ObservableObject
     public long? FolderId { get; set; }
     /// <summary>VolumeId no catálogo (quando o nó é um volume).</summary>
     public long? VolumeId { get; set; }
+    /// <summary>GalleryId no catálogo (quando o nó é uma galeria).</summary>
+    public long? GalleryId { get; set; }
     /// <summary>Filhos ainda não carregados do banco.</summary>
     public bool IsLazy { get; set; }
 

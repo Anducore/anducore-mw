@@ -67,7 +67,7 @@
                     <MenuItem Header="★★★★★ (5)" Command="{Binding SetRatingCommand}" CommandParameter="5"/>
                 </MenuItem>
                 <Separator/>
-                <MenuItem Header="Galerias…" IsEnabled="False"/>
+                <MenuItem Header="Galerias…" Command="{Binding GalleriesCommand}"/>
             </MenuItem>
             <MenuItem Header="_Ferramentas">
                 <MenuItem Header="Verificar atualizações" Command="{Binding CheckUpdatesCommand}"/>

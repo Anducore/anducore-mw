@@ -94,6 +94,28 @@ public class CatalogServiceOrgTests
     }
 
     [Fact]
+    public async Task GaleriasCriamAdicionamSemDuplicarELeEmOrdem()
+    {
+        var (svc, options) = NewService();
+        var id1 = await SeedFileAsync(options, "a.jpg");
+        var id2 = await SeedFileAsync(options, "b.jpg");
+
+        var gal = await svc.CreateGalleryAsync("Favoritas");
+        Assert.NotNull(gal);
+
+        await svc.AddToGalleryAsync(gal!.Id, [id1, id2]);
+        await svc.AddToGalleryAsync(gal.Id, [id1]); // duplicata ignorada
+
+        var files = await svc.GetGalleryFilesAsync(gal.Id);
+        Assert.Equal(2, files.Count);
+        Assert.Equal("a.jpg", files[0].Name); // SortOrder crescente
+
+        var list = await svc.GetGalleriesAsync();
+        Assert.Single(list);
+        Assert.Equal("Favoritas", list[0].Name);
+    }
+
+    [Fact]
     public async Task OperacoesSemCatalogoNaoFalham()
     {
         var svc = new CatalogService(new DbContextOptionsBuilder<CatalogContext>()

@@ -52,6 +52,18 @@ public partial class App : Application
             if (dlg.ShowDialog() == true)
                 await vm.SetAnnotationAsync(dlg.Text);
         };
+        vm.GalleriesRequested += async (_, _) =>
+        {
+            var galleries = await vm.GetGalleriesAsync();
+            var dlg = new GalleriesDialog(galleries, vm.SelectedCount > 0) { Owner = window };
+            if (dlg.ShowDialog() != true) return;
+            if (dlg.NewGalleryName is { } name)
+                await vm.CreateGalleryAsync(name);
+            else if (dlg.AddRequested && dlg.SelectedGallery is { } g)
+                await vm.AddSelectionToGalleryAsync(g.Id);
+            else if (dlg.OpenRequested && dlg.SelectedGallery is { } g2)
+                await vm.SelectNodeAsync(new NavNode { Name = g2.Name, GalleryId = g2.Id });
+        };
         window.Show();
     }
 

@@ -200,6 +200,60 @@ public class CatalogService
         await ctx.SaveChangesAsync(ct);
     }
 
+    // ---------- Galerias ----------
+
+    public async Task<List<Gallery>> GetGalleriesAsync(CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        await using var ctx = CreateContext();
+        return await ctx.Galleries
+            .Select(g => new Gallery { Id = g.Id, Name = g.Name })
+            .OrderBy(g => g.Name).ToListAsync(ct);
+    }
+
+    public async Task<Gallery?> CreateGalleryAsync(string name, CancellationToken ct = default)
+    {
+        if (Options is null || string.IsNullOrWhiteSpace(name)) return null;
+        await using var ctx = CreateContext();
+        var g = new Gallery { Name = name.Trim() };
+        ctx.Galleries.Add(g);
+        await ctx.SaveChangesAsync(ct);
+        return g;
+    }
+
+    /// <summary>Adiciona arquivos à galeria (ignora duplicatas).</summary>
+    public async Task AddToGalleryAsync(long galleryId, IEnumerable<long> fileIds,
+        CancellationToken ct = default)
+    {
+        if (Options is null) return;
+        var ids = fileIds.ToList();
+        if (ids.Count == 0) return;
+        await using var ctx = CreateContext();
+        var existing = await ctx.GalleryItems
+            .Where(gi => gi.GalleryId == galleryId && ids.Contains(gi.FileItemId))
+            .Select(gi => gi.FileItemId).ToListAsync(ct);
+        var next = await ctx.GalleryItems
+            .Where(gi => gi.GalleryId == galleryId)
+            .Select(gi => (int?)gi.SortOrder).MaxAsync(ct) ?? -1;
+        foreach (var id in ids.Where(i => !existing.Contains(i)))
+            ctx.GalleryItems.Add(new GalleryItem
+            { GalleryId = galleryId, FileItemId = id, SortOrder = ++next });
+        await ctx.SaveChangesAsync(ct);
+    }
+
+    public async Task<List<FileItem>> GetGalleryFilesAsync(long galleryId,
+        CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        await using var ctx = CreateContext();
+        var items = await ctx.GalleryItems
+            .Where(gi => gi.GalleryId == galleryId)
+            .Include(gi => gi.FileItem).ThenInclude(f => f.Folder).ThenInclude(f => f.Volume)
+            .OrderBy(gi => gi.SortOrder)
+            .ToListAsync(ct);
+        return items.Select(gi => gi.FileItem).ToList();
+    }
+
     /// <summary>Busca global: nome/extensão do arquivo, keywords e anotações.</summary>
     public async Task<List<FileItem>> SearchFilesAsync(string term, CancellationToken ct = default)
     {

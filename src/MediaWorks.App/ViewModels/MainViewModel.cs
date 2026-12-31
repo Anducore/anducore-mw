@@ -61,6 +61,8 @@ public class MainViewModel : ObservableObject
             _ => SelectedCount > 0 && _catalog.IsOpen);
         AnnotationCommand = new RelayCommand(_ => AnnotationRequested?.Invoke(this, EventArgs.Empty),
             _ => SelectedFile is not null && _catalog.IsOpen);
+        GalleriesCommand = new RelayCommand(_ => GalleriesRequested?.Invoke(this, EventArgs.Empty),
+            _ => _catalog.IsOpen);
 
         _queue.Changed += (_, _) => Application.Current.Dispatcher.Invoke(RefreshTasks);
         RefreshTasks();
@@ -74,6 +76,7 @@ public class MainViewModel : ObservableObject
     public event EventHandler<FileCard>? OpenViewerRequested;
     public event EventHandler? KeywordsRequested;
     public event EventHandler? AnnotationRequested;
+    public event EventHandler? GalleriesRequested;
 
     public ObservableCollection<NavNode> NavRoot { get; } = new();
     public ObservableCollection<TabViewModel> Tabs { get; } = new();
@@ -96,6 +99,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand SearchCommand { get; }
     public RelayCommand KeywordsCommand { get; }
     public RelayCommand AnnotationCommand { get; }
+    public RelayCommand GalleriesCommand { get; }
 
     /// <summary>Ordenação do grid.</summary>
     public string SortMode
@@ -201,11 +205,18 @@ public class MainViewModel : ObservableObject
         var nuvem = new NavNode { Name = "Nuvem", Icon = "☁", Children = { new NavNode { Name = "(providers na Fase 8)" } } };
         NavRoot.Add(nuvem);
 
+        var galleries = await _catalog.GetGalleriesAsync();
+        var galNode = new NavNode { Name = "Galerias", Icon = "🖼" };
+        foreach (var g in galleries)
+            galNode.Children.Add(new NavNode { Name = g.Name, Icon = "🖼", GalleryId = g.Id });
+        if (galNode.Children.Count == 0)
+            galNode.Children.Add(new NavNode { Name = "(nenhuma — Organizar ▸ Galerias…)" });
+
         var org = new NavNode { Name = "Organização", Icon = "🗂", Children =
         {
             new NavNode { Name = "Keywords", Icon = "🏷" },
             new NavNode { Name = "Favoritas", Icon = "★" },
-            new NavNode { Name = "Galerias", Icon = "🖼" },
+            galNode,
             new NavNode { Name = "Timeline", Icon = "🗓" },
             new NavNode { Name = "Mapa", Icon = "🗺" },
         } };
@@ -243,17 +254,27 @@ public class MainViewModel : ObservableObject
     /// <summary>Seleção na árvore: abre/ativa aba com os arquivos da pasta.</summary>
     public async Task SelectNodeAsync(NavNode node)
     {
-        if (node.FolderId is not long fid || !_catalog.IsOpen) return;
-        var tab = Tabs.FirstOrDefault(t => t.FolderId == fid);
-        if (tab is null)
+        if (!_catalog.IsOpen) return;
+        if (node.GalleryId is long gid)
         {
-            tab = new TabViewModel { Title = node.Name, FolderId = fid };
+            var tab = new TabViewModel { Title = $"🖼 {node.Name}" };
             Tabs.Add(tab);
+            var gfiles = await _catalog.GetGalleryFilesAsync(gid);
+            foreach (var f in gfiles) tab.Files.Add(new FileCard { Item = f });
+            ActiveTab = tab;
+            return;
+        }
+        if (node.FolderId is not long fid) return;
+        var tab2 = Tabs.FirstOrDefault(t => t.FolderId == fid);
+        if (tab2 is null)
+        {
+            tab2 = new TabViewModel { Title = node.Name, FolderId = fid };
+            Tabs.Add(tab2);
             var files = await _catalog.GetFilesAsync(fid);
             foreach (var f in files)
-                tab.Files.Add(new FileCard { Item = f });
+                tab2.Files.Add(new FileCard { Item = f });
         }
-        ActiveTab = tab;
+        ActiveTab = tab2;
     }
 
     private void CloseTab(TabViewModel? tab)
@@ -409,6 +430,21 @@ public class MainViewModel : ObservableObject
 
     public async Task<string> GetAnnotationAsync()
         => SelectedFile is null ? "" : (await _catalog.GetAnnotationAsync(SelectedFile.Item.Id)) ?? "";
+
+    /// <summary>Cria galeria e atualiza a árvore.</summary>
+    public async Task CreateGalleryAsync(string name)
+    {
+        if (await _catalog.CreateGalleryAsync(name) is not null)
+            await LoadNavAsync();
+    }
+
+    /// <summary>Adiciona a seleção a uma galeria existente.</summary>
+    public async Task AddSelectionToGalleryAsync(long galleryId)
+        => await _catalog.AddToGalleryAsync(galleryId,
+            SelectedFiles.Select(c => c.Item.Id));
+
+    public Task<List<MediaWorks.Core.Entities.Gallery>> GetGalleriesAsync()
+        => _catalog.GetGalleriesAsync();
 
     /// <summary>Reordena os arquivos da aba ativa conforme SortMode.</summary>
     private void ApplySort()
