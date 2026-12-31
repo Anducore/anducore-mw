@@ -112,6 +112,30 @@ public class ImageEditService
         return true;
     }
 
+    /// <summary>Recorta a imagem no próprio arquivo (retângulo em pixels) e atualiza o catálogo.</summary>
+    public async Task<bool> CropAsync(CatalogContext ctx, IStorageProvider storage,
+        FileItem file, int x, int y, int w, int h, CancellationToken ct = default)
+    {
+        file = await TrackAsync(ctx, file, ct) ?? file;
+        var bmp = await DecodeAsync(storage, file, ct);
+        if (bmp is null) return false;
+        using (bmp)
+        {
+            x = Math.Clamp(x, 0, bmp.Width - 1);
+            y = Math.Clamp(y, 0, bmp.Height - 1);
+            w = Math.Clamp(w, 1, bmp.Width - x);
+            h = Math.Clamp(h, 1, bmp.Height - y);
+            if (w == bmp.Width && h == bmp.Height) return true; // nada a cortar
+            using var cropped = new SKBitmap(w, h);
+            if (!bmp.ExtractSubset(cropped, new SKRectI(x, y, x + w, y + h)))
+                return false;
+            await EncodeAndWriteAsync(storage, file, cropped,
+                FormatFor(file.Extension), ct);
+        }
+        await RefreshCatalogAsync(ctx, storage, file, ct);
+        return true;
+    }
+
     // ---------- internos ----------
 
     /// <summary>

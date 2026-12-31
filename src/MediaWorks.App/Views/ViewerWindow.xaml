@@ -14,11 +14,18 @@
 
         <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto"
                       VerticalScrollBarVisibility="Auto">
-            <Image x:Name="Img" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
-                <Image.LayoutTransform>
+            <Grid x:Name="ImgHost" HorizontalAlignment="Left" VerticalAlignment="Top">
+                <Grid.LayoutTransform>
                     <ScaleTransform x:Name="Zoom" ScaleX="1" ScaleY="1"/>
-                </Image.LayoutTransform>
-            </Image>
+                </Grid.LayoutTransform>
+                <Image x:Name="Img" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <Canvas x:Name="CropLayer" Background="Transparent" IsHitTestVisible="False"
+                        MouseLeftButtonDown="OnCropDown" MouseMove="OnCropMove"
+                        MouseLeftButtonUp="OnCropUp">
+                    <Rectangle x:Name="CropRect" Stroke="#FF7C5CFC" StrokeThickness="2"
+                               StrokeDashArray="5 3" Fill="#337C5CFC" Visibility="Collapsed"/>
+                </Canvas>
+            </Grid>
         </ScrollViewer>
 
         <Border Grid.Row="1" Background="#E6202020" Padding="14,8">
@@ -30,6 +37,12 @@
                     <Button Content="+" Width="34" Height="28" Margin="6,0,0,0" Click="OnZoomIn" ToolTip="Zoom +"/>
                     <Button Content="1:1" Width="40" Height="28" Margin="6,0,0,0" Click="OnZoomReset" ToolTip="Tamanho real"/>
                     <Button Content="⛶" Width="40" Height="28" Margin="6,0,0,0" Click="OnFitClick" ToolTip="Ajustar à janela"/>
+                    <Button x:Name="CropBtn" Content="✂" Width="40" Height="28" Margin="14,0,0,0"
+                            Click="OnCropToggle" ToolTip="Recortar — arraste na imagem"/>
+                    <Button x:Name="CropApplyBtn" Content="Aplicar corte" Height="28" Margin="6,0,0,0"
+                            Padding="10,0" Click="OnCropApply" Visibility="Collapsed"/>
+                    <Button x:Name="CropCancelBtn" Content="✕" Width="34" Height="28" Margin="6,0,0,0"
+                            Click="OnCropToggle" Visibility="Collapsed" ToolTip="Cancelar corte"/>
                 </StackPanel>
                 <TextBlock x:Name="InfoText" DockPanel.Dock="Right" FontSize="12"
                            Foreground="#FF9A9A9A" VerticalAlignment="Center"/>

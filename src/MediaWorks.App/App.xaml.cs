@@ -62,7 +62,7 @@ public partial class App : Application
         {
             var items = vm.ActiveTab?.Files.ToList() ?? [card];
             var viewer = new ViewerWindow(items, items.IndexOf(card),
-                vm.OpenFileStreamAsync) { Owner = window };
+                vm.OpenFileStreamAsync, vm.CropFileAsync) { Owner = window };
             viewer.Show();
         };
         vm.KeywordsRequested += async (_, _) =>

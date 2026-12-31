@@ -108,4 +108,33 @@ public class ImageEditServiceTests : IDisposable
         var bytes = await File.ReadAllBytesAsync(Path.Combine(_dir, "foto.png"));
         Assert.NotNull(SKBitmap.Decode(bytes));
     }
+
+    [Fact]
+    public async Task CropReduzDimensoesEAtualizaCatalogo()
+    {
+        var file = await SeedAsync(); // 40x20
+        await using var ctx = Ctx();
+
+        Assert.True(await _svc.CropAsync(ctx, _storage, file, 10, 5, 20, 10));
+        Assert.Equal(20, file.Width);
+        Assert.Equal(10, file.Height);
+        Assert.NotNull(file.Thumbnail);
+
+        var reloaded = SKBitmap.Decode(Path.Combine(_dir, "foto.png"));
+        Assert.Equal(20, reloaded.Width);
+        Assert.Equal(10, reloaded.Height);
+    }
+
+    [Fact]
+    public async Task CropForaDosLimitesEhClampado()
+    {
+        var file = await SeedAsync(); // 40x20
+        await using var ctx = Ctx();
+
+        // retângulo estoura a imagem — deve clampar, não falhar
+        Assert.True(await _svc.CropAsync(ctx, _storage, file, 30, 10, 100, 100));
+        var reloaded = SKBitmap.Decode(Path.Combine(_dir, "foto.png"));
+        Assert.Equal(10, reloaded.Width);
+        Assert.Equal(10, reloaded.Height);
+    }
 }

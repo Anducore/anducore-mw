@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using MediaWorks.App.ViewModels;
@@ -13,16 +14,22 @@ public partial class ViewerWindow
 {
     private readonly List<FileCard> _items;
     private readonly Func<FileItem, Task<Stream?>>? _remoteLoader;
+    private readonly Func<FileItem, int, int, int, int, Task<bool>>? _cropper;
     private int _index;
     private double _zoom = 1.0;
+    private bool _cropMode;
+    private Point _cropStart;
 
     public ViewerWindow(List<FileCard> items, int startIndex,
-        Func<FileItem, Task<Stream?>>? remoteLoader = null)
+        Func<FileItem, Task<Stream?>>? remoteLoader = null,
+        Func<FileItem, int, int, int, int, Task<bool>>? cropper = null)
     {
         _items = items;
         _index = startIndex;
         _remoteLoader = remoteLoader;
+        _cropper = cropper;
         InitializeComponent();
+        if (cropper is null) CropBtn.Visibility = Visibility.Collapsed;
         Load();
     }
 
@@ -40,6 +47,7 @@ public partial class ViewerWindow
                 var bmp = new BitmapImage();
                 bmp.BeginInit();
                 bmp.CacheOption = BitmapCacheOption.OnLoad;
+                bmp.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
                 bmp.UriSource = new Uri(path);
                 bmp.EndInit();
                 Img.Source = bmp;
@@ -139,5 +147,58 @@ public partial class ViewerWindow
         _fit = false;
         SetZoom(_zoom * (e.Delta > 0 ? 1.15 : 1 / 1.15));
         base.OnMouseWheel(e);
+    }
+
+    // ---------- recorte ----------
+    private void OnCropToggle(object s, RoutedEventArgs e)
+    {
+        _cropMode = !_cropMode;
+        CropLayer.IsHitTestVisible = _cropMode;
+        CropRect.Visibility = Visibility.Collapsed;
+        CropApplyBtn.Visibility = _cropMode ? Visibility.Visible : Visibility.Collapsed;
+        CropCancelBtn.Visibility = _cropMode ? Visibility.Visible : Visibility.Collapsed;
+        Cursor = _cropMode ? Cursors.Cross : Cursors.Arrow;
+    }
+
+    private void OnCropDown(object s, MouseButtonEventArgs e)
+    {
+        _cropStart = e.GetPosition(CropLayer);
+        Canvas.SetLeft(CropRect, _cropStart.X);
+        Canvas.SetTop(CropRect, _cropStart.Y);
+        CropRect.Width = CropRect.Height = 0;
+        CropRect.Visibility = Visibility.Visible;
+        CropLayer.CaptureMouse();
+    }
+
+    private void OnCropMove(object s, MouseEventArgs e)
+    {
+        if (CropRect.Visibility != Visibility.Visible ||
+            !CropLayer.IsMouseCaptured) return;
+        var p = e.GetPosition(CropLayer);
+        Canvas.SetLeft(CropRect, Math.Min(p.X, _cropStart.X));
+        Canvas.SetTop(CropRect, Math.Min(p.Y, _cropStart.Y));
+        CropRect.Width = Math.Abs(p.X - _cropStart.X);
+        CropRect.Height = Math.Abs(p.Y - _cropStart.Y);
+    }
+
+    private void OnCropUp(object s, MouseButtonEventArgs e)
+        => CropLayer.ReleaseMouseCapture();
+
+    private async void OnCropApply(object s, RoutedEventArgs e)
+    {
+        if (_cropper is null || CropRect.Visibility != Visibility.Visible ||
+            Img.Source is not BitmapSource src) return;
+        // coords do Canvas (pixels exibidos sem zoom) → pixels da imagem
+        var scaleX = src.PixelWidth / Img.ActualWidth;
+        var scaleY = src.PixelHeight / Img.ActualHeight;
+        var x = (int)(Canvas.GetLeft(CropRect) * scaleX);
+        var y = (int)(Canvas.GetTop(CropRect) * scaleY);
+        var w = Math.Max(1, (int)(CropRect.Width * scaleX));
+        var h = Math.Max(1, (int)(CropRect.Height * scaleY));
+        CropApplyBtn.IsEnabled = false;
+        var ok = await _cropper(_items[_index].Item, x, y, w, h);
+        CropApplyBtn.IsEnabled = true;
+        if (ok) { OnCropToggle(s, e); Load(); }
+        else InfoText.Text += "  (crop falhou — arquivo somente leitura?)";
     }
 }

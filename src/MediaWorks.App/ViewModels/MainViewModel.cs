@@ -1466,6 +1466,25 @@ public class MainViewModel : ObservableObject
         new Views.MapWindow(markers) { Owner = Application.Current.MainWindow }.Show();
     }
 
+    /// <summary>Recorta o arquivo exibido no viewer (coords em pixels da imagem).</summary>
+    public async Task<bool> CropFileAsync(FileItem item, int x, int y, int w, int h)
+    {
+        if (_catalog.Options is null) return false;
+        await using var ctx = CatalogContextFactory.Create(_catalog.Options);
+        var vol = item.Folder?.Volume;
+        var storage = vol is null ? _catalog.LocalStorage
+            : await _catalog.StorageForAsync(vol) ?? _catalog.LocalStorage;
+        if (!storage.CanWrite) return false;
+        var ok = await new Services.Editing.ImageEditService()
+            .CropAsync(ctx, storage, item, x, y, w, h);
+        if (ok)
+        {
+            await RefreshActiveTab();
+            StatusLeft = $"Recorte aplicado: {item.Name}";
+        }
+        return ok;
+    }
+
     /// <summary>Enfileira regeneração de thumbnails da seleção.</summary>
     private void RegenThumbs()
     {
