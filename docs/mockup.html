@@ -9,7 +9,7 @@
          display:flex; flex-direction:column; }
 
   /* ===== Title bar ===== */
-  .titlebar { height:44px; display:flex; align-items:center; gap:10px; padding:0 14px;
+  .titlebar { height:42px; display:flex; align-items:center; gap:10px; padding:0 14px;
               background:#202020; border-bottom:1px solid #2c2c2c; flex:0 0 auto; }
   .logo { width:22px; height:22px; border-radius:6px;
           background:linear-gradient(135deg,#4cc2ff,#0067c0); display:flex;
@@ -18,34 +18,65 @@
   .appname span { color:#7d7d7d; font-weight:400; }
   .winbtns { margin-left:auto; display:flex; gap:22px; color:#9a9a9a; font-size:13px; }
 
-  /* ===== Command bar ===== */
-  .commandbar { height:46px; display:flex; align-items:center; gap:8px; padding:0 14px;
-                background:#252525; border-bottom:1px solid #2e2e2e; flex:0 0 auto; }
-  .cbtn { display:flex; align-items:center; gap:6px; padding:6px 11px; border-radius:6px;
-          font-size:12.5px; color:#d4d4d4; background:transparent; }
-  .cbtn:hover { background:#333; }
-  .cbtn.primary { background:#0067c0; color:#fff; }
-  .csep { width:1px; height:22px; background:#3a3a3a; margin:0 4px; }
-  .crumb { margin-left:10px; font-size:12.5px; color:#a8a8a8; }
+  /* ===== Menu bar ===== */
+  .menubar { height:32px; display:flex; align-items:center; padding:0 6px;
+             background:#202020; border-bottom:1px solid #2c2c2c; flex:0 0 auto;
+             position:relative; }
+  .mitem { padding:6px 12px; font-size:12.8px; color:#d4d4d4; border-radius:5px; }
+  .mitem.open { background:#333; color:#fff; }
+  .mdrop { position:absolute; top:32px; left:6px; width:290px; background:#2b2b2b;
+           border:1px solid #454545; border-radius:8px; padding:6px; z-index:50;
+           box-shadow:0 8px 28px rgba(0,0,0,.55); }
+  .mdrop .mi { display:flex; justify-content:space-between; align-items:center;
+               padding:7px 12px; font-size:12.5px; color:#d9d9d9; border-radius:5px; }
+  .mdrop .mi:hover { background:#3a3a3a; }
+  .mdrop .mi .sc { color:#7d7d7d; font-size:11px; }
+  .mdrop .msep { height:1px; background:#3d3d3d; margin:5px 10px; }
+  .mdrop .mi.dis { color:#6a6a6a; }
+
+  /* ===== Toolbar ===== */
+  .toolbar { height:50px; display:flex; align-items:center; gap:3px; padding:0 12px;
+             background:#252525; border-bottom:1px solid #2e2e2e; flex:0 0 auto;
+             position:relative; }
+  .tbtn { width:36px; height:36px; border-radius:7px; display:flex; align-items:center;
+          justify-content:center; color:#c9c9c9; }
+  .tbtn:hover { background:#353535; }
+  .tbtn.accent { color:#4cc2ff; }
+  .tsep { width:1px; height:26px; background:#3a3a3a; margin:0 7px; }
+  .crumb { margin-left:14px; font-size:12.5px; color:#a8a8a8; white-space:nowrap; }
   .crumb b { color:#e8e8e8; font-weight:600; }
-  .search { margin-left:auto; width:330px; height:30px; border-radius:6px; background:#2d2d2d;
+  .search { margin-left:auto; width:300px; height:30px; border-radius:6px; background:#2d2d2d;
             border:1px solid #3d3d3d; display:flex; align-items:center; gap:8px;
-            padding:0 10px; font-size:12.5px; color:#8f8f8f; }
+            padding:0 10px; font-size:12.5px; color:#8f8f8f; flex:0 0 auto; }
+  /* tooltip demo */
+  .tooltip { position:absolute; top:47px; left:188px; background:#333; color:#eee;
+             font-size:11.5px; padding:7px 11px; border-radius:6px; border:1px solid #4a4a4a;
+             box-shadow:0 6px 18px rgba(0,0,0,.5); z-index:60; }
+  .tooltip b { color:#4cc2ff; font-weight:600; }
+  .tooltip::before { content:""; position:absolute; top:-5px; left:16px; width:8px; height:8px;
+             background:#333; border-left:1px solid #4a4a4a; border-top:1px solid #4a4a4a;
+             transform:rotate(45deg); }
 
   .main { display:flex; flex:1; min-height:0; }
 
-  /* ===== Navigation pane ===== */
-  .nav { width:230px; background:#202020; border-right:1px solid #2c2c2c; padding:10px 8px;
-         display:flex; flex-direction:column; gap:2px; flex:0 0 auto; overflow:hidden; }
-  .nav h4 { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:#767676;
-            padding:12px 10px 5px; }
-  .navitem { display:flex; align-items:center; gap:9px; padding:7px 10px; border-radius:6px;
-             font-size:12.8px; color:#cfcfcf; }
-  .navitem.active { background:#2f2f2f; color:#fff; }
-  .navitem.active::before { content:""; width:3px; height:15px; border-radius:2px;
-             background:#4cc2ff; margin-left:-10px; margin-right:7px; }
-  .navitem .count { margin-left:auto; font-size:11px; color:#6f6f6f; }
-  .navitem svg, .gridcard svg { flex:0 0 auto; }
+  /* ===== Navigation tree ===== */
+  .nav { width:235px; background:#202020; border-right:1px solid #2c2c2c; padding:10px 6px;
+         display:flex; flex-direction:column; flex:0 0 auto; overflow:hidden; }
+  .tnode { display:flex; align-items:center; height:27px; font-size:12.6px; color:#cfcfcf;
+           border-radius:6px; padding-right:8px; white-space:nowrap; }
+  .tnode.active { background:#2f2f2f; color:#fff; }
+  .tnode .lbl { display:flex; align-items:center; gap:7px; }
+  .tnode .count { margin-left:auto; font-size:11px; color:#6f6f6f; padding-left:8px; }
+  .vl { width:18px; align-self:stretch; border-left:1px solid #3f3f3f; margin-left:8px; }
+  .hn { width:14px; align-self:stretch; border-left:1px solid #3f3f3f;
+        border-bottom:1px solid #3f3f3f; margin-left:8px; }
+  .tg { width:14px; height:14px; flex:0 0 auto; border:1px solid #5f5f5f; border-radius:3px;
+        font-size:10px; line-height:12px; text-align:center; color:#a8a8a8;
+        background:#262626; margin-right:7px; margin-left:2px; }
+  .tg.leaf { border-color:transparent; background:transparent; color:#5a5a5a; }
+  .navsep { height:1px; background:#2e2e2e; margin:8px 10px; }
+  .navh { font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:#767676;
+          padding:10px 10px 4px; }
 
   /* ===== Center ===== */
   .center { flex:1; display:flex; flex-direction:column; background:#232323; min-width:0; }
@@ -57,7 +88,7 @@
   .tab.active::after { content:""; position:absolute; left:10%; right:10%; bottom:-1px;
                 height:2px; background:#4cc2ff; border-radius:2px; }
 
-  .gridtools { height:40px; display:flex; align-items:center; gap:12px; padding:0 14px;
+  .gridtools { height:38px; display:flex; align-items:center; gap:12px; padding:0 14px;
                border-bottom:1px solid #2a2a2a; font-size:12px; color:#8f8f8f; flex:0 0 auto; }
   .pill { padding:4px 11px; border-radius:12px; background:#2e2e2e; font-size:11.5px; }
   .pill.on { background:#0a3a5c; color:#7fd0ff; }
@@ -68,9 +99,10 @@
   .zdot { position:absolute; left:56%; top:50%; width:11px; height:11px; border-radius:50%;
           background:#fff; transform:translate(-50%,-50%); }
 
-  .grid { flex:1; padding:14px; display:grid; gap:12px;
+  .gridwrap { flex:1; position:relative; overflow:hidden; }
+  .grid { height:100%; padding:14px; display:grid; gap:12px;
           grid-template-columns:repeat(auto-fill,minmax(148px,1fr));
-          grid-auto-rows:172px; align-content:start; overflow:hidden; }
+          grid-auto-rows:172px; align-content:start; }
   .card { background:#2a2a2a; border:1px solid #333; border-radius:9px; overflow:hidden;
           display:flex; flex-direction:column; }
   .card.sel { border-color:#4cc2ff; box-shadow:0 0 0 1px #4cc2ff; }
@@ -88,25 +120,49 @@
              display:flex; flex-direction:column; flex:0 0 auto; overflow:hidden; }
   .dhead { padding:12px 14px 8px; font-size:11px; text-transform:uppercase;
            letter-spacing:.08em; color:#767676; }
-  .preview { margin:0 14px; height:170px; border-radius:9px; overflow:hidden;
-             position:relative; display:flex; align-items:center; justify-content:center; }
-  .dsection { padding:12px 14px; border-top:1px solid #2a2a2a; }
-  .dsection h5 { font-size:11px; color:#8f8f8f; margin-bottom:8px; font-weight:600; }
+  .preview { margin:0 14px; height:165px; border-radius:9px; overflow:hidden;
+             position:relative; display:flex; align-items:center; justify-content:center;
+             background:linear-gradient(140deg,#2b3a55,#0e1626); }
+  .dsection { padding:11px 14px; border-top:1px solid #2a2a2a; }
+  .dsection h5 { font-size:11px; color:#8f8f8f; margin-bottom:7px; font-weight:600; }
   .krow { display:flex; justify-content:space-between; font-size:12px; padding:3px 0; }
   .krow span:first-child { color:#7d7d7d; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; }
   .chip { font-size:11px; padding:4px 10px; border-radius:11px; background:#2d3d4a;
           color:#8fd2ff; }
   .chip.add { background:#2b2b2b; color:#8f8f8f; border:1px dashed #4a4a4a; }
-  .histo { height:52px; display:flex; align-items:flex-end; gap:3px; }
+  .histo { height:50px; display:flex; align-items:flex-end; gap:3px; }
   .histo i { flex:1; border-radius:2px 2px 0 0;
              background:linear-gradient(180deg,#4cc2ff,#1a5f9e); }
+
+  /* ===== Tasks window (popup sobre a status bar) ===== */
+  .taskwin { position:absolute; left:16px; bottom:36px; width:440px; background:#282828;
+             border:1px solid #484848; border-radius:10px; z-index:80;
+             box-shadow:0 14px 40px rgba(0,0,0,.6); overflow:hidden; }
+  .twhead { display:flex; align-items:center; gap:8px; padding:9px 13px;
+            background:#2f2f2f; border-bottom:1px solid #3d3d3d; font-size:12.5px;
+            font-weight:600; }
+  .twhead .x { margin-left:auto; color:#8f8f8f; font-size:12px; }
+  .twitem { padding:9px 13px 11px; border-bottom:1px solid #303030; }
+  .twitem:last-of-type { border-bottom:none; }
+  .twt { display:flex; justify-content:space-between; font-size:12px; color:#dcdcdc;
+         margin-bottom:6px; }
+  .twt .pct { color:#8f8f8f; }
+  .twbar { height:5px; border-radius:3px; background:#3a3a3a; overflow:hidden; }
+  .twbar i { display:block; height:100%; border-radius:3px;
+             background:linear-gradient(90deg,#0067c0,#4cc2ff); }
+  .tweta { font-size:10.5px; color:#7d7d7d; margin-top:5px; }
+  .twfoot { display:flex; justify-content:flex-end; gap:8px; padding:9px 13px;
+            border-top:1px solid #3d3d3d; }
+  .twfoot span { font-size:11.5px; padding:5px 13px; border-radius:6px; background:#3a3a3a;
+                 color:#d4d4d4; }
 
   /* ===== Status bar ===== */
   .statusbar { height:28px; display:flex; align-items:center; gap:18px; padding:0 14px;
                background:#1e1e1e; border-top:1px solid #2c2c2c; font-size:11.5px;
-               color:#8f8f8f; flex:0 0 auto; }
-  .statusbar .task { display:flex; align-items:center; gap:7px; color:#7fd0ff; }
+               color:#8f8f8f; flex:0 0 auto; position:relative; }
+  .statusbar .task { display:flex; align-items:center; gap:7px; color:#7fd0ff;
+                     padding:3px 8px; border-radius:5px; background:#262b30; }
   .spin { width:11px; height:11px; border-radius:50%; border:2px solid #1a5f9e;
           border-top-color:#7fd0ff; }
 </style>
@@ -119,38 +175,82 @@
   <div class="winbtns">— ▢ ✕</div>
 </div>
 
-<div class="commandbar">
-  <div class="cbtn">◀</div><div class="cbtn">▶</div>
-  <div class="csep"></div>
-  <div class="cbtn primary">＋ Digitalizar pasta</div>
-  <div class="cbtn">⟳ Re-thumbnail</div>
-  <div class="cbtn">⚙ Batch</div>
-  <div class="cbtn">⧉ Exportar galeria</div>
+<!-- MENU BAR -->
+<div class="menubar">
+  <div class="mitem open">Arquivo</div>
+  <div class="mitem">Editar</div>
+  <div class="mitem">Exibir</div>
+  <div class="mitem">Imagem</div>
+  <div class="mitem">Organizar</div>
+  <div class="mitem">Ferramentas</div>
+  <div class="mitem">Ajuda</div>
+
+  <div class="mdrop">
+    <div class="mi">Novo catálogo…<span class="sc">Ctrl+N</span></div>
+    <div class="mi">Abrir catálogo…<span class="sc">Ctrl+O</span></div>
+    <div class="mi">Fechar catálogo</div>
+    <div class="msep"></div>
+    <div class="mi">Digitalizar pasta…<span class="sc">Ctrl+D</span></div>
+    <div class="mi">Importar catálogo ThumbsPlus…</div>
+    <div class="msep"></div>
+    <div class="mi">Imprimir…<span class="sc">Ctrl+P</span></div>
+    <div class="mi">Folha de contato…</div>
+    <div class="msep"></div>
+    <div class="mi dis">Sair<span class="sc">Alt+F4</span></div>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="tbtn">◀</div><div class="tbtn">▶</div><div class="tbtn">⤒</div>
+  <div class="tsep"></div>
+  <div class="tbtn accent">📂</div><div class="tbtn accent">⟳</div>
+  <div class="tsep"></div>
+  <div class="tbtn">📋</div><div class="tbtn">📦</div><div class="tbtn">✏️</div><div class="tbtn">🗑</div>
+  <div class="tsep"></div>
+  <div class="tbtn">👁</div><div class="tbtn">▶️</div>
+  <div class="tsep"></div>
+  <div class="tbtn">⚙️</div><div class="tbtn">🔀</div>
+  <div class="tsep"></div>
+  <div class="tbtn">🏷</div><div class="tbtn">⭐</div>
+  <div class="tsep"></div>
+  <div class="tbtn">🖨</div><div class="tbtn">▦</div><div class="tbtn">🌐</div>
+  <div class="tsep"></div>
+  <div class="tbtn">📷</div><div class="tbtn">⚙</div>
   <div class="crumb">Este PC ▸ Imagens ▸ <b>Viagem Japão 2024</b></div>
   <div class="search">🔎&nbsp; Buscar nome, keyword, conteúdo…</div>
+
+  <div class="tooltip"><b>Regenerar thumbnails</b> · F5<br>
+    Recria as miniaturas da seleção ou da pasta.</div>
 </div>
 
 <div class="main">
 
-  <!-- NAV -->
+  <!-- NAV TREE -->
   <div class="nav">
-    <h4>Navegação</h4>
-    <div class="navitem">📁 Este PC <span class="count">12.482</span></div>
-    <div class="navitem active">📂 Imagens <span class="count">8.301</span></div>
-    <div class="navitem">💽 HD Externo (offline) <span class="count">3.977</span></div>
-    <h4>Nuvem</h4>
-    <div class="navitem">☁ OneDrive <span class="count">1.240</span></div>
-    <div class="navitem">☁ Google Drive</div>
-    <div class="navitem">🌐 NAS · SFTP <span class="count">204</span></div>
-    <h4>Organização</h4>
-    <div class="navitem">🏷 Keywords <span class="count">86</span></div>
-    <div class="navitem">★ Favoritas <span class="count">312</span></div>
-    <div class="navitem">🖼 Galerias <span class="count">14</span></div>
-    <div class="navitem">🗓 Timeline</div>
-    <div class="navitem">🗺 Mapa</div>
-    <h4>Sistema</h4>
-    <div class="navitem">⏳ Tarefas <span class="count">3</span></div>
-    <div class="navitem">🔍 Buscas salvas</div>
+    <div class="tnode"><span class="tg">−</span><span class="lbl">🖥 Este PC</span><span class="count">12.482</span></div>
+    <div class="tnode"><span class="vl"></span><span class="tg">−</span><span class="lbl">📁 Imagens</span><span class="count">8.301</span></div>
+    <div class="tnode active"><span class="vl"></span><span class="vl"></span><span class="tg">−</span><span class="lbl">🗾 Viagem Japão 2024</span><span class="count">1.240</span></div>
+    <div class="tnode"><span class="vl"></span><span class="vl"></span><span class="tg">•</span><span class="lbl">📷 Tóquio</span><span class="count">642</span></div>
+    <div class="tnode"><span class="vl"></span><span class="vl"></span><span class="tg">•</span><span class="lbl">⛩ Kyoto</span><span class="count">598</span></div>
+    <div class="tnode"><span class="vl"></span><span class="hn" style="width:10px"></span><span class="tg">+</span><span class="lbl">📁 Fotos 2023</span><span class="count">4.110</span></div>
+    <div class="tnode"><span class="vl"></span><span class="hn" style="width:10px"></span><span class="tg">+</span><span class="lbl">🎬 Vídeos</span><span class="count">231</span></div>
+    <div class="tnode"><span class="hn" style="width:10px"></span><span class="tg">+</span><span class="lbl">💽 HD Externo <i style="font-style:normal;color:#7d7d7d">(offline)</i></span><span class="count">3.977</span></div>
+    <div class="tnode"><span class="tg">−</span><span class="lbl">☁ Nuvem</span></div>
+    <div class="tnode"><span class="vl"></span><span class="hn" style="width:10px"></span><span class="tg">+</span><span class="lbl">☁ OneDrive</span><span class="count">1.240</span></div>
+    <div class="tnode"><span class="vl"></span><span class="hn" style="width:10px"></span><span class="tg">+</span><span class="lbl">☁ Google Drive</span></div>
+    <div class="tnode"><span class="hn" style="width:10px"></span><span class="tg">+</span><span class="lbl">🌐 NAS · SFTP</span><span class="count">204</span></div>
+    <div class="navsep"></div>
+    <div class="tnode"><span class="tg">−</span><span class="lbl">🗂 Organização</span></div>
+    <div class="tnode"><span class="vl"></span><span class="hn" style="width:10px"></span><span class="tg">+</span><span class="lbl">🏷 Keywords</span><span class="count">86</span></div>
+    <div class="tnode"><span class="vl"></span><span class="hn" style="width:10px"></span><span class="tg">•</span><span class="lbl">★ Favoritas</span><span class="count">312</span></div>
+    <div class="tnode"><span class="vl"></span><span class="hn" style="width:10px"></span><span class="tg">+</span><span class="lbl">🖼 Galerias</span><span class="count">14</span></div>
+    <div class="tnode"><span class="vl"></span><span class="hn" style="width:10px"></span><span class="tg">•</span><span class="lbl">🗓 Timeline</span></div>
+    <div class="tnode"><span class="hn" style="width:10px"></span><span class="tg">•</span><span class="lbl">🗺 Mapa</span></div>
+    <div class="navsep"></div>
+    <div class="navh">Sistema</div>
+    <div class="tnode"><span class="tg leaf">•</span><span class="lbl">⏳ Tarefas</span><span class="count">4</span></div>
+    <div class="tnode"><span class="tg leaf">•</span><span class="lbl">🔍 Buscas salvas</span></div>
   </div>
 
   <!-- CENTER -->
@@ -167,13 +267,41 @@
       <span style="margin-left:8px">Ordenar: Data ▾</span>
       <div class="zoom">🔍<div class="ztrack"><div class="zdot"></div></div>192px</div>
     </div>
-    <div class="grid" id="grid"></div>
+    <div class="gridwrap">
+      <div class="grid" id="grid"></div>
+
+      <!-- TASKS WINDOW -->
+      <div class="taskwin">
+        <div class="twhead">⏳ Tarefas em segundo plano <span class="x">— ✕</span></div>
+        <div class="twitem">
+          <div class="twt"><span>⟳ Gerando thumbnails — Viagem Japão 2024</span><span class="pct">74%</span></div>
+          <div class="twbar"><i style="width:74%"></i></div>
+          <div class="tweta">912 de 1.240 arquivos · ~2 min restantes</div>
+        </div>
+        <div class="twitem">
+          <div class="twt"><span>⚙ Batch “Web 1080p” — 1.204 arquivos</span><span class="pct">62%</span></div>
+          <div class="twbar"><i style="width:62%"></i></div>
+          <div class="tweta">~8 min restantes · saída: E:\Export\web</div>
+        </div>
+        <div class="twitem">
+          <div class="twt"><span>☁ Sincronizando OneDrive — Fotos</span><span class="pct">—</span></div>
+          <div class="twbar"><i style="width:100%;background:linear-gradient(90deg,#2d4a5c,#3a6a80)"></i></div>
+          <div class="tweta">Em andamento · tempo indeterminado</div>
+        </div>
+        <div class="twitem">
+          <div class="twt"><span>⬇ Importando catálogo ThumbsPlus</span><span class="pct">12%</span></div>
+          <div class="twbar"><i style="width:12%"></i></div>
+          <div class="tweta">4.980 de 41.230 itens · ~41 min restantes</div>
+        </div>
+        <div class="twfoot"><span>Pausar tudo</span><span>Cancelar selecionada</span></div>
+      </div>
+    </div>
   </div>
 
   <!-- DETAILS -->
   <div class="details">
     <div class="dhead">Detalhes</div>
-    <div class="preview" id="preview">
+    <div class="preview">
       <span style="font-size:34px;opacity:.9">🗼</span>
       <span class="badge" style="position:absolute;top:8px;right:8px;font-size:9.5px;
         padding:2px 7px;border-radius:9px;background:rgba(0,0,0,.55)">RAW</span>
@@ -210,8 +338,7 @@
 
 <div class="statusbar">
   <span>1.240 itens · 184 selecionados</span>
-  <span class="task"><span class="spin"></span>Gerando thumbnails — 327 restantes</span>
-  <span class="task"><span class="spin"></span>Batch “Web 1080p” — 62%</span>
+  <span class="task"><span class="spin"></span>4 tarefas em execução ▸</span>
   <span style="margin-left:auto">Catálogo: LocalDB · 2 instâncias conectadas</span>
   <span style="color:#5fbf77">● Atualização v0.3.0-beta disponível</span>
 </div>
@@ -254,8 +381,6 @@ thumbs.forEach(([icon,c,nome,tag,st],i)=>{
       <div class="caption">${nome}<small>8192×5464 · ${i%3?'Este PC':'OneDrive'}</small></div>
     </div>`;
 });
-document.getElementById('preview').style.background =
-  'linear-gradient(140deg,#2b3a55,#0e1626)';
 </script>
 </body>
 </html>

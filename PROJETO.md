@@ -129,29 +129,39 @@ Visual Fluent/Windows 11, distinto do MDI antigo do ThumbsPlus:
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│ CommandBar: voltar · breadcrumb da pasta · busca global · ⚙        │
+│ Menu bar: Arquivo Editar Exibir Imagem Organizar Ferramentas Ajuda │
+│ Toolbar: [btns de ícone c/ tooltip] · breadcrumb · busca global    │
 ├────────────┬───────────────────────────────────────┬─────────────┤
 │ NAVIGATION │              THUMBNAIL GRID           │  DETAILS    │
-│            │  (virtualizado, scroll infinito,      │  PANE       │
-│ ▸ Pastas   │   slider de zoom 64→512px,            │             │
-│ ▸ Volumes  │   badges: tipo, rating, keywords)     │ ▸ Preview   │
-│   offline  │                                       │ ▸ Metadados │
-│ ▸ Keywords │  Tabs: [Pasta] [Busca] [Galeria X]    │ ▸ Keywords  │
-│ ▸ Galerias │                                       │ ▸ Histogram │
-│ ▸ Filtros  │  Barra inferior: n itens · tamanho ·  │             │
-│ ▸ Tarefas  │  status da fila de thumbnails         │             │
+│  (árvore)  │  (virtualizado, scroll infinito,      │  PANE       │
+│ ⊟ Este PC  │   slider de zoom 64→512px,            │             │
+│  ├─Imagens │   badges: tipo, rating, keywords)     │ ▸ Preview   │
+│ ⊞ Offline  │                                       │ ▸ Metadados │
+│ ⊟ Nuvem    │  Tabs: [Pasta] [Busca] [Galeria X]    │ ▸ Keywords  │
+│ ▸ Keywords │                                       │ ▸ Histogram │
+│ ▸ Galerias │  Barra inferior: itens · fila ·       │             │
+│            │  [tarefas] → janela de progresso      │             │
 └────────────┴───────────────────────────────────────┴─────────────┘
 ```
 
 Princípios:
 
+- **Menu bar tradicional** (Arquivo · Editar · Exibir · Imagem · Organizar ·
+  Ferramentas · Ajuda>Sobre…): **todas** as funções do software acessíveis por menu —
+  padrão nostálgico com visual moderno.
+- **Toolbar de botões com ícones** abaixo do menu: posicionamento clássico de
+  barras de ferramentas, botões modernos; **tooltip com descrição** ao passar o mouse.
 - **3 painéis colapsáveis** (nav / grid / detalhes), grid como protagonista.
+- **Árvore real no painel esquerdo**: linhas conectoras ligando filhos aos pais e
+  toggles **[+]/[−]** para expandir/recolher.
 - **Tabs** no grid: cada pasta, busca ou galeria abre em aba — substitui as janelas MDI.
 - **Modo Viewer** separado: fullscreen/imersivo para visualizar e slideshow;
   retorna ao grid com `Esc`.
 - Painel de detalhes contextual: mostra metadados/keywords do item sob o cursor/seleção.
 - Temas **claro/escuro** seguindo o Windows; backdrop Mica.
-- Fila de tarefas visível (barra inferior): thumbnails pendentes, batch rodando, etc.
+- **Barra de status** com fila de tarefas: clicar no item de tarefas abre uma
+  **janela de tarefas em background** — lista das tarefas em execução, barras de
+  progresso e **tempo estimado de conclusão** quando aplicável (pausar/cancelar).
 
 ---
 
