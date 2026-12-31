@@ -9,6 +9,7 @@ out/
 TestResults/
 
 # Build/artifacts
+artifacts/
 publish/
 *.zip
 *.nupkg

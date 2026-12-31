@@ -77,7 +77,7 @@ public partial class ViewerWindow
             ? $"{card.Name} · {_index + 1}/{_items.Count} · sem prévia"
             : $"{card.Name} · {_index + 1}/{_items.Count}";
         Title = $"MediaWorks — {card.Name}";
-        Dispatcher.InvokeAsync(ApplyFit, System.Windows.Threading.DispatcherPriority.Loaded);
+        _ = Dispatcher.InvokeAsync(ApplyFit, System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     private static BitmapSource? ThumbAsImage(FileCard card)

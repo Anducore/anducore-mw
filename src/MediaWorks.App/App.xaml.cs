@@ -12,8 +12,20 @@ public partial class App : Application
 
     public App()
     {
-        // Velopack: processa args de instalação/atalhos antes de qualquer UI.
+        InitializeComponent();
+    }
+
+    /// <summary>
+    /// Entry point explícito (App.xaml é Page, não ApplicationDefinition):
+    /// o Velopack precisa rodar antes de qualquer UI para processar
+    /// os args de instalação/atualização/atalhos.
+    /// </summary>
+    [System.STAThread]
+    public static void Main()
+    {
         Velopack.VelopackApp.Build().Run();
+        var app = new App();
+        app.Run();
     }
 
     protected override async void OnStartup(StartupEventArgs e)

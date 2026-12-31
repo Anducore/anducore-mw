@@ -283,8 +283,21 @@ public class MainViewModel : ObservableObject
     public List<FileCard> SelectedFiles { get; set; } = new();
 
     /// <summary>Largura dos cards do grid (slider de zoom).</summary>
-    public double ThumbSize { get => _thumbSize; set => Set(ref _thumbSize, value); }
-    private double _thumbSize = 160;
+    public double ThumbSize
+    {
+        get => _thumbSize;
+        set
+        {
+            if (Set(ref _thumbSize, value))
+                Infrastructure.AppSettings.Set("thumbSize",
+                    value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+    }
+    private double _thumbSize =
+        double.TryParse(Infrastructure.AppSettings.Get("thumbSize"),
+            System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out var _ts)
+            ? Math.Clamp(_ts, 60, 320) : 160;
 
     public FileCard? SelectedFile
     {
