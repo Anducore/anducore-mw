@@ -56,9 +56,18 @@
                 <MenuItem Header="Batch…" IsEnabled="False" InputGestureText="F12"/>
             </MenuItem>
             <MenuItem Header="_Organizar">
-                <MenuItem Header="Keywords…" IsEnabled="False"/>
+                <MenuItem Header="Keywords…" Command="{Binding KeywordsCommand}"/>
+                <MenuItem Header="Anotação…" Command="{Binding AnnotationCommand}"/>
+                <MenuItem Header="Avaliação">
+                    <MenuItem Header="☆☆☆☆☆ (0)" Command="{Binding SetRatingCommand}" CommandParameter="0"/>
+                    <MenuItem Header="★☆☆☆☆ (1)" Command="{Binding SetRatingCommand}" CommandParameter="1"/>
+                    <MenuItem Header="★★☆☆☆ (2)" Command="{Binding SetRatingCommand}" CommandParameter="2"/>
+                    <MenuItem Header="★★★☆☆ (3)" Command="{Binding SetRatingCommand}" CommandParameter="3"/>
+                    <MenuItem Header="★★★★☆ (4)" Command="{Binding SetRatingCommand}" CommandParameter="4"/>
+                    <MenuItem Header="★★★★★ (5)" Command="{Binding SetRatingCommand}" CommandParameter="5"/>
+                </MenuItem>
+                <Separator/>
                 <MenuItem Header="Galerias…" IsEnabled="False"/>
-                <MenuItem Header="Anotação…" IsEnabled="False"/>
             </MenuItem>
             <MenuItem Header="_Ferramentas">
                 <MenuItem Header="Verificar atualizações" Command="{Binding CheckUpdatesCommand}"/>
@@ -253,6 +262,30 @@
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                  SelectionChanged="OnFilesSelectionChanged"
                                  MouseDoubleClick="OnFileDoubleClick">
+                            <ListBox.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Abrir no visualizador" FontWeight="SemiBold"
+                                              Command="{Binding PlacementTarget.DataContext.OpenViewerCommand,
+                                                  RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <Separator/>
+                                    <MenuItem Header="Avaliação">
+                                        <MenuItem Header="☆☆☆☆☆" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="0"/>
+                                        <MenuItem Header="★☆☆☆☆" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="1"/>
+                                        <MenuItem Header="★★☆☆☆" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="2"/>
+                                        <MenuItem Header="★★★☆☆" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="3"/>
+                                        <MenuItem Header="★★★★☆" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="4"/>
+                                        <MenuItem Header="★★★★★" Command="{Binding PlacementTarget.DataContext.SetRatingCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="5"/>
+                                    </MenuItem>
+                                    <MenuItem Header="Keywords…" Command="{Binding PlacementTarget.DataContext.KeywordsCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <MenuItem Header="Anotação…" Command="{Binding PlacementTarget.DataContext.AnnotationCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <Separator/>
+                                    <MenuItem Header="Copiar para pasta…" Command="{Binding PlacementTarget.DataContext.CopyFilesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <MenuItem Header="Mover para pasta…" Command="{Binding PlacementTarget.DataContext.MoveFilesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <Separator/>
+                                    <MenuItem Header="Renomear" Command="{Binding PlacementTarget.DataContext.RenameFileCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" InputGestureText="F2"/>
+                                    <MenuItem Header="Excluir" Command="{Binding PlacementTarget.DataContext.DeleteFilesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" InputGestureText="Del"/>
+                                </ContextMenu>
+                            </ListBox.ContextMenu>
                             <ListBox.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel/>

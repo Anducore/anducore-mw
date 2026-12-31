@@ -54,6 +54,11 @@ public class MainViewModel : ObservableObject
             _ => SelectedCount > 0 && _catalog.IsOpen);
         MoveFilesCommand = new RelayCommand(async _ => await TransferSelectedAsync(move: true),
             _ => SelectedCount > 0 && _catalog.IsOpen);
+        SetRatingCommand = new RelayCommand(async p => await SetRatingAsync(p));
+        KeywordsCommand = new RelayCommand(_ => KeywordsRequested?.Invoke(this, EventArgs.Empty),
+            _ => SelectedCount > 0 && _catalog.IsOpen);
+        AnnotationCommand = new RelayCommand(_ => AnnotationRequested?.Invoke(this, EventArgs.Empty),
+            _ => SelectedFile is not null && _catalog.IsOpen);
 
         _queue.Changed += (_, _) => Application.Current.Dispatcher.Invoke(RefreshTasks);
         RefreshTasks();
@@ -65,6 +70,8 @@ public class MainViewModel : ObservableObject
     public event EventHandler? AboutRequested;
     public event EventHandler? RenameRequested;
     public event EventHandler<FileCard>? OpenViewerRequested;
+    public event EventHandler? KeywordsRequested;
+    public event EventHandler? AnnotationRequested;
 
     public ObservableCollection<NavNode> NavRoot { get; } = new();
     public ObservableCollection<TabViewModel> Tabs { get; } = new();
@@ -83,6 +90,9 @@ public class MainViewModel : ObservableObject
     public RelayCommand OpenViewerCommand { get; }
     public RelayCommand CopyFilesCommand { get; }
     public RelayCommand MoveFilesCommand { get; }
+    public RelayCommand SetRatingCommand { get; }
+    public RelayCommand KeywordsCommand { get; }
+    public RelayCommand AnnotationCommand { get; }
 
     /// <summary>Ordenação do grid.</summary>
     public string SortMode
@@ -341,6 +351,38 @@ public class MainViewModel : ObservableObject
                 ActiveTab.Files.Remove(c);
         UpdateStatus();
     }
+
+    /// <summary>Define rating (0–5) nos arquivos selecionados.</summary>
+    public async Task SetRatingAsync(object? param)
+    {
+        if (!byte.TryParse(param?.ToString(), out var rating) || SelectedFiles.Count == 0)
+            return;
+        await _catalog.SetRatingAsync(SelectedFiles.Select(c => c.Item.Id), rating);
+        foreach (var c in SelectedFiles) c.Item.Rating = rating;
+        if (ActiveTab is not null)
+            foreach (var c in SelectedFiles)
+            {
+                var i = ActiveTab.Files.IndexOf(c);
+                if (i >= 0) ActiveTab.Files[i] = new FileCard { Item = c.Item };
+            }
+    }
+
+    /// <summary>Atribui keywords (separadas por vírgula) à seleção.</summary>
+    public async Task AddKeywordsAsync(string csv)
+    {
+        var names = csv.Split(',', ';').Select(s => s.Trim()).Where(s => s.Length > 0);
+        await _catalog.AddKeywordsAsync(SelectedFiles.Select(c => c.Item.Id), names);
+    }
+
+    /// <summary>Salva anotação do arquivo selecionado.</summary>
+    public async Task SetAnnotationAsync(string text)
+    {
+        if (SelectedFile is null) return;
+        await _catalog.SetAnnotationAsync(SelectedFile.Item.Id, text);
+    }
+
+    public async Task<string> GetAnnotationAsync()
+        => SelectedFile is null ? "" : (await _catalog.GetAnnotationAsync(SelectedFile.Item.Id)) ?? "";
 
     /// <summary>Reordena os arquivos da aba ativa conforme SortMode.</summary>
     private void ApplySort()

@@ -37,6 +37,21 @@ public partial class App : Application
             var viewer = new ViewerWindow(items, items.IndexOf(card)) { Owner = window };
             viewer.Show();
         };
+        vm.KeywordsRequested += async (_, _) =>
+        {
+            var existing = (await catalog.GetKeywordsAsync()).Select(k => k.Name);
+            var dlg = new KeywordsDialog(existing) { Owner = window };
+            if (dlg.ShowDialog() == true)
+                await vm.AddKeywordsAsync(dlg.Keywords);
+        };
+        vm.AnnotationRequested += async (_, _) =>
+        {
+            if (vm.SelectedFile is null) return;
+            var current = await vm.GetAnnotationAsync();
+            var dlg = new AnnotationDialog(vm.SelectedFile.Name, current) { Owner = window };
+            if (dlg.ShowDialog() == true)
+                await vm.SetAnnotationAsync(dlg.Text);
+        };
         window.Show();
     }
 

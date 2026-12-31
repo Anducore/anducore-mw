@@ -281,9 +281,11 @@ aceite ao iniciar cada fase.
 - [x] Painel de detalhes (preview + metadados básicos).
 
 ### Fase 2 — Organização
-- [ ] Keywords (hierárquicas) + atribuição em lote.
-- [ ] Annotations + campos definidos pelo usuário.
-- [ ] Ratings, color labels, flags; leitura/escrita XMP/IPTC.
+- [x] Keywords: atribuição em lote via diálogo (criação automática, sem duplicatas)
+      — hierarquia e painel de gerenciamento pendentes.
+- [x] Annotations por arquivo (diálogo) — campos definidos pelo usuário pendentes.
+- [x] Ratings 0–5 (menu Organizar + contexto do card, persistidos no catálogo)
+      — color labels, flags e XMP/IPTC pendentes.
 - [ ] Galleries (coleções) com reordenação.
 - [ ] Busca: nome, keywords, anotações, campos, datas — queries booleanas; found lists.
 

@@ -38,10 +38,23 @@ public class CatalogService
             @"Host=localhost;Database=mediaworks;Username=usuario;Password=senha"),
     ];
 
+    private readonly DbContextOptions<CatalogContext>? _dbOptions;
+
     public CatalogService()
     {
         Options = LoadLastCatalog();
     }
+
+    /// <summary>Seam de teste: usa opções de contexto prontas (ex.: EF InMemory).</summary>
+    public CatalogService(DbContextOptions<CatalogContext> dbOptions)
+    {
+        _dbOptions = dbOptions;
+        Options = new CatalogOptions(CatalogProvider.InMemory, "in-memory");
+    }
+
+    private CatalogContext CreateContext()
+        => _dbOptions is not null ? new CatalogContext(_dbOptions)
+           : CatalogContextFactory.Create(Options!);
 
     private static CatalogOptions? LoadLastCatalog()
     {
@@ -99,7 +112,7 @@ public class CatalogService
     public async Task<List<CatalogVolume>> GetVolumesAsync(CancellationToken ct = default)
     {
         if (Options is null) return [];
-        await using var ctx = CatalogContextFactory.Create(Options);
+        await using var ctx = CreateContext();
         return await ctx.Volumes
             .Include(v => v.Folders.Where(f => f.ParentFolderId == null))
             .ToListAsync(ct);
@@ -108,17 +121,89 @@ public class CatalogService
     public async Task<List<CatalogFolder>> GetChildFoldersAsync(long folderId, CancellationToken ct = default)
     {
         if (Options is null) return [];
-        await using var ctx = CatalogContextFactory.Create(Options);
+        await using var ctx = CreateContext();
         return await ctx.Folders
             .Where(f => f.ParentFolderId == folderId)
             .OrderBy(f => f.Name)
             .ToListAsync(ct);
     }
 
+    // ---------- Organização (rating, keywords, anotações) ----------
+
+    public async Task SetRatingAsync(IEnumerable<long> fileIds, byte rating, CancellationToken ct = default)
+    {
+        if (Options is null) return;
+        await using var ctx = CreateContext();
+        var files = await ctx.Files.Where(f => fileIds.Contains(f.Id)).ToListAsync(ct);
+        foreach (var f in files) f.Rating = rating;
+        await ctx.SaveChangesAsync(ct);
+    }
+
+    public async Task<string?> GetAnnotationAsync(long fileId, CancellationToken ct = default)
+    {
+        if (Options is null) return null;
+        await using var ctx = CreateContext();
+        return await ctx.Annotations.Where(a => a.FileItemId == fileId)
+            .Select(a => a.Text).FirstOrDefaultAsync(ct);
+    }
+
+    public async Task SetAnnotationAsync(long fileId, string text, CancellationToken ct = default)
+    {
+        if (Options is null) return;
+        await using var ctx = CreateContext();
+        var ann = await ctx.Annotations.FirstOrDefaultAsync(a => a.FileItemId == fileId, ct);
+        if (ann is null)
+        {
+            ann = new Annotation { FileItemId = fileId, Text = text };
+            ctx.Annotations.Add(ann);
+        }
+        else ann.Text = text;
+        ann.ModifiedUtc = DateTime.UtcNow;
+        await ctx.SaveChangesAsync(ct);
+    }
+
+    public async Task<List<Keyword>> GetKeywordsAsync(CancellationToken ct = default)
+    {
+        if (Options is null) return [];
+        await using var ctx = CreateContext();
+        return await ctx.Keywords.OrderBy(k => k.Name).ToListAsync(ct);
+    }
+
+    /// <summary>Atribui keywords (cria as inexistentes) a arquivos.</summary>
+    public async Task AddKeywordsAsync(IEnumerable<long> fileIds, IEnumerable<string> names,
+        CancellationToken ct = default)
+    {
+        if (Options is null) return;
+        var wanted = names.Select(n => n.Trim().ToLowerInvariant())
+            .Where(n => n.Length > 0).Distinct().ToList();
+        if (wanted.Count == 0) return;
+
+        await using var ctx = CreateContext();
+        var existing = await ctx.Keywords.Where(k => wanted.Contains(k.Name)).ToListAsync(ct);
+        foreach (var n in wanted.Where(w => !existing.Any(k => k.Name == w)))
+        {
+            var kw = new Keyword { Name = n };
+            ctx.Keywords.Add(kw);
+            existing.Add(kw);
+        }
+        await ctx.SaveChangesAsync(ct);
+
+        var ids = fileIds.ToList();
+        var existingLinks = await ctx.FileKeywords
+            .Where(fk => ids.Contains(fk.FileItemId))
+            .Select(fk => new { fk.FileItemId, fk.KeywordId })
+            .ToListAsync(ct);
+        foreach (var fileId in ids)
+            foreach (var kw in existing)
+                if (!existingLinks.Any(l => l.FileItemId == fileId && l.KeywordId == kw.Id))
+                    ctx.FileKeywords.Add(new FileKeyword { FileItemId = fileId, KeywordId = kw.Id });
+        await ctx.SaveChangesAsync(ct);
+    }
+
     public async Task<List<FileItem>> GetFilesAsync(long folderId, CancellationToken ct = default)
     {
         if (Options is null) return [];
-        await using var ctx = CatalogContextFactory.Create(Options);
+        await using var ctx = CreateContext();
         return await ctx.Files
             .Include(f => f.Thumbnail)
             .Include(f => f.Folder).ThenInclude(f => f.Volume)

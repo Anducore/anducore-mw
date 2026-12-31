@@ -6,7 +6,9 @@ public enum CatalogProvider
     SqlServer = 0,
     PostgreSql,
     Oracle,
-    MySql
+    MySql,
+    /// <summary>Reservado para testes unitários — nunca oferecido na UI.</summary>
+    InMemory = 99
 }
 
 public sealed record CatalogOptions(CatalogProvider Provider, string ConnectionString)
