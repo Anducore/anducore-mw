@@ -34,7 +34,7 @@ public class ImageEditService
         {
             degrees = ((degrees % 360) + 360) % 360;
             if (degrees == 0) return true;
-            using var rotated = Rotate(bmp, degrees);
+            using var rotated = BitmapOps.Rotate(bmp, degrees);
             await EncodeAndWriteAsync(storage, file, rotated, FormatFor(file.Extension), ct);
         }
         await RefreshCatalogAsync(ctx, storage, file, ct);
@@ -70,10 +70,9 @@ public class ImageEditService
         if (bmp is null) return null;
         using (bmp)
         {
-            var (w, h) = Fit(bmp.Width, bmp.Height, width, height);
-            if (w == bmp.Width && h == bmp.Height) return null;
-            using var scaled = bmp.Resize(new SKImageInfo(w, h),
-                new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
+            using var scaled = BitmapOps.Resize(bmp, width, height);
+            if (scaled is null) return null;
+            var (w, h) = (scaled.Width, scaled.Height);
 
             var newName = $"{Path.GetFileNameWithoutExtension(file.Name)}_{w}x{h}.{file.Extension}";
             var newPath = Path.Combine(Path.GetDirectoryName(AbsPath(file)) ?? "", newName);
@@ -92,20 +91,7 @@ public class ImageEditService
         if (bmp is null) return false;
         using (bmp)
         {
-            var alpha = (byte)(255 * Math.Clamp(opacity, 0f, 1f));
-            var fontSize = Math.Max(14f, bmp.Height * 0.045f);
-            var margin = bmp.Height * 0.025f;
-            using var canvas = new SKCanvas(bmp);
-            using var font = new SKFont(SKTypeface.Default, fontSize);
-            var textW = font.MeasureText(text);
-            var x = bmp.Width - textW - margin;
-            var y = bmp.Height - margin;
-            using var shadow = new SKPaint
-            { Color = new SKColor(0, 0, 0, (byte)(alpha * 0.7f)), IsAntialias = true };
-            using var paint = new SKPaint
-            { Color = new SKColor(255, 255, 255, alpha), IsAntialias = true };
-            canvas.DrawText(text, x + 1.5f, y + 1.5f, SKTextAlign.Left, font, shadow);
-            canvas.DrawText(text, x, y, SKTextAlign.Left, font, paint);
+            BitmapOps.Watermark(bmp, text, opacity);
             await EncodeAndWriteAsync(storage, file, bmp, FormatFor(file.Extension), ct);
         }
         await RefreshCatalogAsync(ctx, storage, file, ct);
@@ -121,14 +107,8 @@ public class ImageEditService
         if (bmp is null) return false;
         using (bmp)
         {
-            x = Math.Clamp(x, 0, bmp.Width - 1);
-            y = Math.Clamp(y, 0, bmp.Height - 1);
-            w = Math.Clamp(w, 1, bmp.Width - x);
-            h = Math.Clamp(h, 1, bmp.Height - y);
-            if (w == bmp.Width && h == bmp.Height) return true; // nada a cortar
-            using var cropped = new SKBitmap(w, h);
-            if (!bmp.ExtractSubset(cropped, new SKRectI(x, y, x + w, y + h)))
-                return false;
+            using var cropped = BitmapOps.Crop(bmp, x, y, w, h);
+            if (cropped is null) return true; // nada a cortar
             await EncodeAndWriteAsync(storage, file, cropped,
                 FormatFor(file.Extension), ct);
         }
@@ -145,110 +125,11 @@ public class ImageEditService
         if (bmp is null) return false;
         using (bmp)
         {
-            var cm = filter switch
-            {
-                "grayscale" => SKColorFilter.CreateColorMatrix(new float[]
-                {
-                    0.2126f,0.7152f,0.0722f,0,0,
-                    0.2126f,0.7152f,0.0722f,0,0,
-                    0.2126f,0.7152f,0.0722f,0,0,
-                    0,0,0,1,0,
-                }),
-                "sepia" => SKColorFilter.CreateColorMatrix(new float[]
-                {
-                    0.393f,0.769f,0.189f,0,0,
-                    0.349f,0.686f,0.168f,0,0,
-                    0.272f,0.534f,0.131f,0,0,
-                    0,0,0,1,0,
-                }),
-                "invert" => SKColorFilter.CreateColorMatrix(new float[]
-                {
-                    -1,0,0,0,255,
-                    0,-1,0,0,255,
-                    0,0,-1,0,255,
-                    0,0,0,1,0,
-                }),
-                // brilho/contraste em passos fixos (±32 / ×1.25)
-                "brighten" => TranslateMatrix(32f),
-                "darken" => TranslateMatrix(-32f),
-                "contrastup" => ContrastMatrix(1.25f),
-                "contrastdown" => ContrastMatrix(0.8f),
-                _ => null,
-            };
-            if (cm is not null)
-            {
-                using (cm)
-                {
-                    using var paint = new SKPaint { ColorFilter = cm };
-                    using var canvas = new SKCanvas(bmp);
-                    canvas.DrawPaint(paint);
-                }
-            }
-            else if (filter is "sharpen" or "blur")
-            {
-                using var imf = filter == "sharpen"
-                    ? SKImageFilter.CreateMatrixConvolution(
-                        new SKSizeI(3, 3), new float[]
-                        { 0, -1, 0, -1, 5, -1, 0, -1, 0 },
-                        gain: 1f, bias: 0f,
-                        new SKPointI(1, 1), SKShaderTileMode.Clamp, false)
-                    : SKImageFilter.CreateBlur(2f, 2f);
-                using var srcBmp = bmp.Copy();
-                using var paint = new SKPaint { ImageFilter = imf };
-                using var canvas = new SKCanvas(bmp);
-                canvas.Clear(SKColors.Transparent);
-                canvas.DrawBitmap(srcBmp, 0, 0, paint);
-            }
-            else if (filter == "autolevels")
-            {
-                AutoLevels(bmp);
-            }
-            else return false;
+            if (!BitmapOps.ApplyFilter(bmp, filter)) return false;
             await EncodeAndWriteAsync(storage, file, bmp, FormatFor(file.Extension), ct);
         }
         await RefreshCatalogAsync(ctx, storage, file, ct);
         return true;
-    }
-
-    /// <summary>Matriz de translação RGB (brilho).</summary>
-    private static SKColorFilter TranslateMatrix(float t)
-        => SKColorFilter.CreateColorMatrix(new float[]
-        {
-            1,0,0,0,t,  0,1,0,0,t,  0,0,1,0,t,  0,0,0,1,0,
-        });
-
-    /// <summary>Matriz de contraste (escala em torno de 128).</summary>
-    private static SKColorFilter ContrastMatrix(float c)
-    {
-        var t = 128f * (1f - c);
-        return SKColorFilter.CreateColorMatrix(new float[]
-        {
-            c,0,0,0,t,  0,c,0,0,t,  0,0,c,0,t,  0,0,0,1,0,
-        });
-    }
-
-    /// <summary>Alongamento de histograma por canal (auto-levels).</summary>
-    private static void AutoLevels(SKBitmap bmp)
-    {
-        var px = bmp.Pixels;
-        byte minR = 255, minG = 255, minB = 255, maxR = 0, maxG = 0, maxB = 0;
-        foreach (var p in px)
-        {
-            if (p.Red < minR) minR = p.Red; if (p.Red > maxR) maxR = p.Red;
-            if (p.Green < minG) minG = p.Green; if (p.Green > maxG) maxG = p.Green;
-            if (p.Blue < minB) minB = p.Blue; if (p.Blue > maxB) maxB = p.Blue;
-        }
-        if (maxR <= minR && maxG <= minG && maxB <= minB) return; // imagem plana
-        for (var i = 0; i < px.Length; i++)
-        {
-            var p = px[i];
-            px[i] = new SKColor(
-                Stretch(p.Red, minR, maxR), Stretch(p.Green, minG, maxG),
-                Stretch(p.Blue, minB, maxB), p.Alpha);
-        }
-        bmp.Pixels = px;
-        static byte Stretch(byte v, byte min, byte max)
-            => max <= min ? v : (byte)Math.Clamp((v - min) * 255 / (max - min), 0, 255);
     }
 
     // ---------- internos ----------
@@ -272,37 +153,15 @@ public class ImageEditService
         f.Folder.RelativePath.Replace('/', Path.DirectorySeparatorChar),
         f.Name);
 
-    private static async Task<SKBitmap?> DecodeAsync(IStorageProvider storage, FileItem file,
+    public static async Task<SKBitmap?> DecodeAsync(IStorageProvider storage, FileItem file,
         CancellationToken ct)
     {
         try
         {
             await using var s = await storage.OpenReadAsync(AbsPath(file), ct);
-            using var ms = new MemoryStream();
-            await s.CopyToAsync(ms, ct);
-            return SKBitmap.Decode(ms.ToArray());
+            return BitmapOps.Decode(s);
         }
         catch { return null; }
-    }
-
-    private static SKBitmap Rotate(SKBitmap src, int degrees)
-    {
-        var (w, h) = degrees is 90 or 270 ? (src.Height, src.Width) : (src.Width, src.Height);
-        var dst = new SKBitmap(w, h);
-        using var canvas = new SKCanvas(dst);
-        canvas.Translate(w / 2f, h / 2f);
-        canvas.RotateDegrees(degrees);
-        canvas.Translate(-src.Width / 2f, -src.Height / 2f);
-        canvas.DrawBitmap(src, 0, 0);
-        return dst;
-    }
-
-    private static (int w, int h) Fit(int sw, int sh, int? w, int? h)
-    {
-        if (w is null && h is null) return (sw, sh);
-        if (w is null) return (Math.Max(1, sw * h!.Value / sh), h!.Value);
-        if (h is null) return (w.Value, Math.Max(1, sh * w.Value / sw));
-        return (w.Value, h.Value);
     }
 
     private static async Task EncodeAndWriteAsync(IStorageProvider storage, FileItem file,

@@ -51,6 +51,7 @@ public partial class App : Application
         vm.BatchRequested += (_, _) =>
         {
             var dlg = new Views.BatchDialog { Owner = window };
+            dlg.PreviewProvider = vm.PreviewBatchAsync;
             if (dlg.ShowDialog() == true && dlg.Result is { } steps)
                 vm.EnqueueBatch(steps);
         };

@@ -18,6 +18,13 @@ public partial class BatchDialog
     /// <summary>Passos escolhidos (preenchido ao clicar em Executar).</summary>
     public List<BatchStep>? Result { get; private set; }
 
+    /// <summary>
+    /// Dry-run: recebe os passos atuais e retorna (imagem prévia, notas dos
+    /// passos simulados). Injetado pelo App — usa o 1º arquivo selecionado.
+    /// </summary>
+    public Func<List<BatchStep>, Task<(System.Windows.Media.Imaging.BitmapSource? Image, string Notes)>>?
+        PreviewProvider { get; set; }
+
     public BatchDialog()
     {
         InitializeComponent();
@@ -92,6 +99,20 @@ public partial class BatchDialog
         _sets.Remove(set);
         SaveSets();
         LoadSets();
+    }
+
+    private async void OnPreview(object s, RoutedEventArgs e)
+    {
+        if (PreviewProvider is null) return;
+        PreviewBtn.IsEnabled = false;
+        try
+        {
+            var (img, notes) = await PreviewProvider([.. _steps]);
+            PreviewImg.Source = img;
+            PreviewNotes.Text = notes;
+        }
+        catch (Exception ex) { PreviewNotes.Text = ex.Message; }
+        finally { PreviewBtn.IsEnabled = true; }
     }
 
     private void OnRun(object s, RoutedEventArgs e)

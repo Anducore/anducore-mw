@@ -439,4 +439,6 @@ Files on disk/server will NOT be deleted.</value></data>
   <data name="M_Offline" xml:space="preserve"><value>(offline)</value></data>
   <data name="M_Salvar_busca" xml:space="preserve"><value>Save search</value></data>
   <data name="M_Nome_busca" xml:space="preserve"><value>Name for the saved search:</value></data>
+  <data name="K_Pre_visualizar" xml:space="preserve"><value>Preview</value></data>
+  <data name="M_Selecione_um_arquivo" xml:space="preserve"><value>Select a file to preview</value></data>
 </root>

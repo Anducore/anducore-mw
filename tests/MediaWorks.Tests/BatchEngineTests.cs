@@ -166,4 +166,51 @@ public class BatchEngineTests : IDisposable
         await using var ctx = Ctx();
         Assert.Equal(3, (await ctx.Files.FirstAsync(f => f.Id == ruim.Id)).Rating);
     }
+
+    [Fact]
+    public async Task Preview_AplicaOpsDePixel_SemTocarArquivo()
+    {
+        var file = await SeedAsync(); // 40x20
+        var steps = new List<BatchStep>
+        {
+            new("rotate", "90"),
+            new("watermark", "demo", "0.6"),
+            new("rename", "prev_##"),
+            new("rating", "5")
+        };
+
+        var (bmp, notes) = await _engine.PreviewAsync(_storage, file, steps, _ => null);
+
+        Assert.NotNull(bmp);
+        Assert.Equal(20, bmp.Width);
+        Assert.Equal(40, bmp.Height);
+        Assert.Contains(notes, n => n.StartsWith("rename"));
+        Assert.Contains(notes, n => n.StartsWith("rating"));
+        bmp.Dispose();
+
+        // arquivo original intacto (dry-run não escreve)
+        var reloaded = SKBitmap.Decode(Path.Combine(_dir, "foto.png"));
+        Assert.Equal(40, reloaded.Width);
+        Assert.Equal(20, reloaded.Height);
+        await using var ctx = Ctx();
+        Assert.Equal(0, (await ctx.Files.FirstAsync(f => f.Id == file.Id)).Rating);
+    }
+
+    [Fact]
+    public async Task Log_RegistraOkEFalhasPorArquivo()
+    {
+        var bom = await SeedAsync("bom.png", writeFile: true);
+        var ruim = await SeedAsync("ruim.png", writeFile: false);
+        // rename em arquivo sem físico lança exceção → FAIL no log
+        var steps = new List<BatchStep> { new("rename", "r_##") };
+        var log = new List<string>();
+
+        var ok = await _engine.RunAsync(Ctx(), _storage, [bom, ruim], steps,
+            _ => null, log: log);
+
+        Assert.Equal(1, ok);
+        Assert.Contains(log, l => l.StartsWith("OK    bom.png"));
+        Assert.Contains(log, l => l.StartsWith("FAIL  ruim.png"));
+        Assert.Equal(2, log.Count);
+    }
 }

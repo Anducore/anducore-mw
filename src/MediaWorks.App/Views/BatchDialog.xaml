@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:MediaWorks.App.Localization"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-        Title="{loc:Loc K_Batch}" Width="560" Height="480"
+        Title="{loc:Loc K_Batch}" Width="560" Height="620"
         WindowStartupLocation="CenterOwner"
         ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica" Background="#FF171717">
     <Grid Margin="16">
@@ -11,6 +11,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
@@ -59,7 +60,20 @@
                        Text="{loc:Loc K_ex_rotate_90_filter_sepia_convert_webp_85_resize}"/>
         </StackPanel>
 
-        <DockPanel Grid.Row="4">
+        <!-- preview (dry-run no primeiro arquivo selecionado) -->
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button x:Name="PreviewBtn" Content="{loc:Loc K_Pre_visualizar}" Click="OnPreview"
+                    Padding="10,4" VerticalAlignment="Top"/>
+            <Border Width="150" Height="110" Margin="10,0,0,0" Background="#FF111111"
+                    BorderBrush="#FF333333" BorderThickness="1" CornerRadius="4">
+                <Image x:Name="PreviewImg" Stretch="Uniform"/>
+            </Border>
+            <TextBlock x:Name="PreviewNotes" Margin="12,0,0,0" Foreground="#FF909090"
+                       FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center"
+                       MaxWidth="230"/>
+        </StackPanel>
+
+        <DockPanel Grid.Row="5">
             <Button Content="{loc:Loc K_Cancelar}" DockPanel.Dock="Right" IsCancel="True" Padding="16,6"/>
             <Button x:Name="RunBtn" Content="{loc:Loc K_Executar}" DockPanel.Dock="Right"
                     Click="OnRun" Padding="16,6" Margin="0,0,8,0" IsDefault="True"/>

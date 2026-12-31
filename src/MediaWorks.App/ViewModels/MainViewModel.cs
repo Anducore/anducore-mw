@@ -1907,6 +1907,7 @@ public class MainViewModel : ObservableObject
             {
                 await using var ctx = CatalogContextFactory.Create(_catalog.Options);
                 var engine = new Services.Editing.BatchEngine(_catalog);
+                var log = new List<string>();
                 // agrupa por volume: storage por grupo + índice de rename sequencial
                 var groups = cards.GroupBy(c => c.Item.Folder?.Volume?.Id ?? 0);
                 foreach (var g in groups)
@@ -1918,10 +1919,50 @@ public class MainViewModel : ObservableObject
                     if (!st.CanWrite) continue;
                     await engine.RunAsync(ctx, st,
                         g.Select(c => c.Item).ToList(), steps,
-                        name => LoadBatchSet(name), t, ct);
+                        name => LoadBatchSet(name), t, ct, log);
+                }
+                if (log.Count > 0)
+                {
+                    var dir = Path.Combine(MediaWorks.Core.AppPaths.DataDir, "logs");
+                    Directory.CreateDirectory(dir);
+                    var path = Path.Combine(dir,
+                        $"batch-{DateTime.Now:yyyyMMdd-HHmmss}.log");
+                    await File.WriteAllLinesAsync(path, log, CancellationToken.None);
+                    t.Detail = $"{t.Detail} — log: {path}";
                 }
                 await Application.Current.Dispatcher.InvokeAsync(RefreshActiveTab);
             });
+    }
+
+    /// <summary>
+    /// Dry-run dos passos de batch sobre o 1º arquivo selecionado:
+    /// devolve a imagem resultante + notas dos passos não-visuais.
+    /// Não escreve em disco nem no catálogo.
+    /// </summary>
+    public async Task<(System.Windows.Media.Imaging.BitmapSource? Image, string Notes)>
+        PreviewBatchAsync(List<Services.Editing.BatchStep> steps)
+    {
+        var card = SelectedFiles.FirstOrDefault();
+        if (card?.Item.Folder?.Volume is null)
+            return (null, Strings.Get("M_Selecione_um_arquivo"));
+        var vol = card.Item.Folder.Volume;
+        var st = await _catalog.StorageForAsync(vol) ?? _catalog.LocalStorage;
+        var engine = new Services.Editing.BatchEngine(_catalog);
+        var (bmp, notes) = await engine.PreviewAsync(st, card.Item, steps, LoadBatchSet);
+        if (bmp is null)
+            return (null, string.Join(" · ", notes));
+        using (bmp)
+        {
+            using var img = SkiaSharp.SKImage.FromBitmap(bmp);
+            using var data = img.Encode(SkiaSharp.SKEncodedImageFormat.Png, 90);
+            var bi = new System.Windows.Media.Imaging.BitmapImage();
+            bi.BeginInit();
+            bi.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            bi.StreamSource = data.AsStream();
+            bi.EndInit();
+            bi.Freeze();
+            return (bi, string.Join(" · ", notes));
+        }
     }
 
     /// <summary>Resolve set salvo em settings (passo "set" — set chamando set).</summary>

@@ -1,8 +1,10 @@
+using System.Globalization;
 using MediaWorks.Core.Entities;
 using MediaWorks.Core.Tasks;
 using MediaWorks.Data;
 using MediaWorks.Core.Storage;
 using Microsoft.EntityFrameworkCore;
+using SkiaSharp;
 
 namespace MediaWorks.Services.Editing;
 
@@ -33,11 +35,16 @@ public sealed class BatchEngine
 
     public BatchEngine(CatalogService catalog) => _catalog = catalog;
 
-    /// <summary>Roda os passos sobre os arquivos; retorna quantos arquivos foram ok.</summary>
+    /// <summary>
+    /// Roda os passos sobre os arquivos; retorna quantos arquivos foram ok.
+    /// Quando <paramref name="log"/> é informado, registra uma linha por arquivo
+    /// (OK/FAIL + motivo) para o chamador persistir.
+    /// </summary>
     public async Task<int> RunAsync(
         CatalogContext ctx, IStorageProvider storage,
         IReadOnlyList<FileItem> files, IReadOnlyList<BatchStep> steps,
-        SetResolver resolveSet, TaskItem? task = null, CancellationToken ct = default)
+        SetResolver resolveSet, TaskItem? task = null, CancellationToken ct = default,
+        List<string>? log = null)
     {
         var ok = 0;
         var index = 0;
@@ -48,15 +55,111 @@ public sealed class BatchEngine
             {
                 await RunFileAsync(ctx, storage, f, steps, resolveSet, index, 0, ct);
                 ok++;
+                log?.Add($"OK    {f.Name}");
             }
             catch (OperationCanceledException) { throw; }
-            catch { /* arquivo falhou — segue com o próximo */ }
+            catch (Exception ex)
+            {
+                log?.Add($"FAIL  {f.Name}: {ex.Message}");
+            }
             index++;
             if (task is not null)
             { task.DoneItems++; task.Detail = $"{ok}/{files.Count} — {f.Name}"; }
         }
         return ok;
     }
+
+    /// <summary>
+    /// Dry-run dos passos sobre um arquivo: retorna a imagem resultante
+    /// (ops de pixel) + notas dos passos simulados (rename/rating/etc.).
+    /// Não toca disco nem catálogo. Caller deve Dispor o SKBitmap retornado.
+    /// </summary>
+    public async Task<(SKBitmap? Image, List<string> Notes)> PreviewAsync(
+        IStorageProvider storage, FileItem file, IReadOnlyList<BatchStep> steps,
+        SetResolver resolveSet, CancellationToken ct = default)
+    {
+        var notes = new List<string>();
+        var bmp = await ImageEditService.DecodeAsync(storage, file, ct);
+        try
+        {
+            bmp = ApplyPreview(bmp, steps, resolveSet, file.Name, 0, 0, notes).Bmp;
+        }
+        catch
+        {
+            bmp?.Dispose();
+            bmp = null;
+        }
+        return (bmp, notes);
+    }
+
+    private static (SKBitmap? Bmp, string Name) ApplyPreview(
+        SKBitmap? bmp, IReadOnlyList<BatchStep> steps, SetResolver resolveSet,
+        string fileName, int index, int depth, List<string> notes)
+    {
+        var name = fileName;
+        foreach (var step in steps)
+        {
+            switch (step.Op)
+            {
+                case "rotate" when bmp is not null:
+                {
+                    var deg = Int(step.A);
+                    var r = BitmapOps.Rotate(bmp, ((deg % 360) + 360) % 360);
+                    bmp.Dispose(); bmp = r;
+                    break;
+                }
+                case "crop" when bmp is not null:
+                {
+                    var c = BitmapOps.Crop(bmp,
+                        Int(step.A?.Split(',').ElementAtOrDefault(0)),
+                        Int(step.A?.Split(',').ElementAtOrDefault(1)),
+                        Int(step.B?.Split(',').ElementAtOrDefault(0)),
+                        Int(step.B?.Split(',').ElementAtOrDefault(1)));
+                    if (c is not null) { bmp.Dispose(); bmp = c; }
+                    break;
+                }
+                case "resize" when bmp is not null:
+                {
+                    var r = BitmapOps.Resize(bmp,
+                        string.IsNullOrEmpty(step.A) ? null : Int(step.A),
+                        string.IsNullOrEmpty(step.B) ? null : Int(step.B));
+                    if (r is not null) { bmp.Dispose(); bmp = r; }
+                    break;
+                }
+                case "filter" when bmp is not null:
+                    BitmapOps.ApplyFilter(bmp, step.A ?? "");
+                    break;
+                case "watermark" when bmp is not null:
+                    BitmapOps.Watermark(bmp, step.A ?? "",
+                        float.TryParse(step.B, NumberStyles.Float,
+                            CultureInfo.InvariantCulture, out var op) ? op : 0.6f);
+                    break;
+                case "convert":
+                    notes.Add($"convert → .{step.A ?? "jpg"} (q{step.B ?? "90"})");
+                    break;
+                case "rename":
+                    name = BatchRenameService.Apply(step.A ?? "*", name, index);
+                    notes.Add($"rename → {name}");
+                    break;
+                case "set" when step.A is { } sn && depth < MaxDepth:
+                {
+                    var inner = resolveSet(sn);
+                    if (inner is not null)
+                        (bmp, name) = ApplyPreview(bmp, inner, resolveSet, name,
+                            index, depth + 1, notes);
+                    break;
+                }
+                case "rating" or "flag" or "label" or "keyword":
+                    notes.Add($"{step.Op} {step.A}");
+                    break;
+            }
+        }
+        return (bmp, name);
+    }
+
+    private static int Int(string? s)
+        => int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out var v)
+            ? v : 0;
 
     private async Task RunFileAsync(
         CatalogContext ctx, IStorageProvider storage, FileItem file,

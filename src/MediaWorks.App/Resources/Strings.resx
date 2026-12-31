@@ -439,4 +439,6 @@ Os arquivos no disco/servidor NÃO serão apagados.</value></data>
   <data name="M_Offline" xml:space="preserve"><value>(offline)</value></data>
   <data name="M_Salvar_busca" xml:space="preserve"><value>Salvar busca</value></data>
   <data name="M_Nome_busca" xml:space="preserve"><value>Nome para a busca salva:</value></data>
+  <data name="K_Pre_visualizar" xml:space="preserve"><value>Pré-visualizar</value></data>
+  <data name="M_Selecione_um_arquivo" xml:space="preserve"><value>Selecione um arquivo para pré-visualizar</value></data>
 </root>
