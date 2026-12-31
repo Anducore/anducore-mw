@@ -168,7 +168,9 @@ public class ScanService
             .Include(f => f.Folder).ThenInclude(f => f.Volume)
             .Include(f => f.Thumbnail)
             .Where(f => f.Thumbnail == null &&
-                   (f.Kind == FileKind.Image || f.Kind == FileKind.Raw))
+                   (f.Kind == FileKind.Image || f.Kind == FileKind.Raw ||
+                    f.Kind == FileKind.Video || f.Kind == FileKind.Document ||
+                    f.Kind == FileKind.Vector))
             .OrderBy(f => f.Id)
             .ToListAsync(ct);
 
@@ -185,7 +187,12 @@ public class ScanService
             try
             {
                 await using var s = await storage.OpenReadAsync(abs, ct);
-                await _thumbs.GenerateAsync(ctx, file, s, ct);
+                var thumb = await _thumbs.GenerateAsync(ctx, file, s, ct);
+                // Fallback: shell do Windows cobre vídeo/PDF/vetores etc.
+                // (o novo Thumbnail vira entidade Added pelo fixup de navegação)
+                if (thumb is null && file.Folder.Volume.Kind == VolumeKind.Local &&
+                    OperatingSystem.IsWindows())
+                    ShellThumbnailService.ApplyShellThumbnail(file, abs);
             }
             catch (Exception) when (!ct.IsCancellationRequested)
             {
