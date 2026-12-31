@@ -69,6 +69,12 @@ public class MainViewModel : ObservableObject
             _ => _catalog.IsOpen);
         SlideshowCommand = new RelayCommand(_ => SlideshowRequested?.Invoke(this, EventArgs.Empty),
             _ => ActiveTab?.Files.Count > 0);
+        RotateCommand = new RelayCommand(p => EnqueueRotate(p),
+            _ => SelectedCount > 0 && _catalog.IsOpen);
+        ConvertFormatCommand = new RelayCommand(_ => ConvertRequested?.Invoke(this, EventArgs.Empty),
+            _ => SelectedCount > 0 && _catalog.IsOpen);
+        ResizeCommand = new RelayCommand(_ => ResizeRequested?.Invoke(this, EventArgs.Empty),
+            _ => SelectedCount > 0 && _catalog.IsOpen);
 
         _queue.Changed += (_, _) => Application.Current.Dispatcher.Invoke(RefreshTasks);
         RefreshTasks();
@@ -84,6 +90,8 @@ public class MainViewModel : ObservableObject
     public event EventHandler? AnnotationRequested;
     public event EventHandler? GalleriesRequested;
     public event EventHandler? SlideshowRequested;
+    public event EventHandler? ConvertRequested;
+    public event EventHandler? ResizeRequested;
 
     public ObservableCollection<NavNode> NavRoot { get; } = new();
     public ObservableCollection<TabViewModel> Tabs { get; } = new();
@@ -111,6 +119,9 @@ public class MainViewModel : ObservableObject
     public RelayCommand SetFlagCommand { get; }
     public RelayCommand DuplicatesCommand { get; }
     public RelayCommand SlideshowCommand { get; }
+    public RelayCommand RotateCommand { get; }
+    public RelayCommand ConvertFormatCommand { get; }
+    public RelayCommand ResizeCommand { get; }
 
     /// <summary>Ordenação do grid.</summary>
     public string SortMode
@@ -463,6 +474,67 @@ public class MainViewModel : ObservableObject
         await _catalog.SetFlagAsync(SelectedFiles.Select(c => c.Item.Id), flag);
         RefreshCards(c => c.Item.Flag = flag);
     }
+
+    /// <summary>Rotaciona a seleção (graus CW) em tarefa de fundo.</summary>
+    public void EnqueueRotate(object? param)
+    {
+        if (!int.TryParse(param?.ToString(), out var deg) || SelectedFiles.Count == 0) return;
+        var cards = SelectedFiles.ToList();
+        _queue.Enqueue($"Rotacionar {deg}° — {cards.Count} arquivo(s)", TaskKind.Batch,
+            cards.Count, async (t, ct) =>
+            {
+                await using var ctx = CatalogContextFactory.Create(_catalog.Options!);
+                var svc = new MediaWorks.Services.Editing.ImageEditService();
+                foreach (var c in cards)
+                {
+                    t.Detail = c.Name;
+                    await svc.RotateAsync(ctx, _catalog.LocalStorage, c.Item, deg, ct);
+                    t.DoneItems++;
+                }
+                RefreshCardsOnUi(c => c.Item.Width = c.Item.Width); // força rebind do thumb
+            });
+    }
+
+    /// <summary>Converte a seleção para outro formato em tarefa de fundo.</summary>
+    public void EnqueueConvert(string targetExt, int quality)
+    {
+        var cards = SelectedFiles.ToList();
+        _queue.Enqueue($"Converter para {targetExt} — {cards.Count} arquivo(s)", TaskKind.Batch,
+            cards.Count, async (t, ct) =>
+            {
+                await using var ctx = CatalogContextFactory.Create(_catalog.Options!);
+                var svc = new MediaWorks.Services.Editing.ImageEditService();
+                foreach (var c in cards)
+                {
+                    t.Detail = c.Name;
+                    await svc.ConvertAsync(ctx, _catalog.LocalStorage, c.Item,
+                        targetExt, quality, ct);
+                    t.DoneItems++;
+                }
+            });
+    }
+
+    /// <summary>Redimensiona a seleção (cópias "_WxH") em tarefa de fundo.</summary>
+    public void EnqueueResize(int? width, int? height)
+    {
+        var cards = SelectedFiles.ToList();
+        _queue.Enqueue($"Redimensionar — {cards.Count} arquivo(s)", TaskKind.Batch,
+            cards.Count, async (t, ct) =>
+            {
+                await using var ctx = CatalogContextFactory.Create(_catalog.Options!);
+                var svc = new MediaWorks.Services.Editing.ImageEditService();
+                foreach (var c in cards)
+                {
+                    t.Detail = c.Name;
+                    await svc.ResizeCopyAsync(ctx, _catalog.LocalStorage, c.Item,
+                        width, height, ct);
+                    t.DoneItems++;
+                }
+            });
+    }
+
+    private void RefreshCardsOnUi(Action<FileCard> mutate)
+        => System.Windows.Application.Current?.Dispatcher.Invoke(() => RefreshCards(mutate));
 
     /// <summary>Abre aba com arquivos duplicados (perceptual hash similar).</summary>
     public async Task FindDuplicatesAsync()

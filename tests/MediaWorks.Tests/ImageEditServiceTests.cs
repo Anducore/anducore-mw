@@ -1,0 +1,99 @@
+using MediaWorks.Core.Entities;
+using MediaWorks.Data;
+using MediaWorks.Services.Editing;
+using MediaWorks.Storage.Local;
+using Microsoft.EntityFrameworkCore;
+using SkiaSharp;
+
+namespace MediaWorks.Tests;
+
+public class ImageEditServiceTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), $"mw_edit_{Guid.NewGuid():N}");
+    private readonly DbContextOptions<CatalogContext> _options;
+    private readonly LocalStorageProvider _storage = new();
+    private readonly ImageEditService _svc = new();
+
+    public ImageEditServiceTests()
+    {
+        Directory.CreateDirectory(_dir);
+        _options = new DbContextOptionsBuilder<CatalogContext>()
+            .UseInMemoryDatabase($"edit_{Guid.NewGuid():N}").Options;
+    }
+
+    public void Dispose() { try { Directory.Delete(_dir, true); } catch { } }
+
+    /// <summary>Cria PNG real no disco e registro equivalente no catálogo.</summary>
+    private async Task<FileItem> SeedAsync(string name = "foto.png", int w = 40, int h = 20)
+    {
+        using var bmp = new SKBitmap(w, h);
+        using (var canvas = new SKCanvas(bmp)) canvas.Clear(SKColors.SteelBlue);
+        using var img = SKImage.FromBitmap(bmp);
+        using var data = img.Encode(SKEncodedImageFormat.Png, 90);
+        await File.WriteAllBytesAsync(Path.Combine(_dir, name), data.ToArray());
+
+        await using var ctx = new CatalogContext(_options);
+        var file = new FileItem
+        {
+            Folder = new CatalogFolder
+            {
+                Volume = new CatalogVolume
+                {
+                    Kind = VolumeKind.Local, Label = "tmp",
+                    RootPath = _dir, SerialOrEndpoint = _dir
+                },
+                Name = "root", RelativePath = ""
+            },
+            Name = name, Extension = "png", Kind = FileKind.Image, Size = data.Size
+        };
+        ctx.Files.Add(file);
+        await ctx.SaveChangesAsync();
+        return file;
+    }
+
+    private CatalogContext Ctx() => new(_options);
+
+    [Fact]
+    public async Task Rotate90TrocaDimensoesERegeneraThumb()
+    {
+        var file = await SeedAsync();
+        await using var ctx = Ctx();
+
+        Assert.True(await _svc.RotateAsync(ctx, _storage, file, 90));
+        Assert.Equal(20, file.Width);
+        Assert.Equal(40, file.Height);
+        Assert.NotNull(file.Thumbnail);
+
+        var reloaded = SKBitmap.Decode(Path.Combine(_dir, "foto.png"));
+        Assert.Equal(20, reloaded.Width);
+        Assert.Equal(40, reloaded.Height);
+    }
+
+    [Fact]
+    public async Task ConvertGeraNovoArquivoCatalogado()
+    {
+        var file = await SeedAsync();
+        await using var ctx = Ctx();
+
+        var novo = await _svc.ConvertAsync(ctx, _storage, file, "jpg");
+        Assert.NotNull(novo);
+        Assert.True(File.Exists(Path.Combine(_dir, "foto.jpg")));
+        Assert.Equal("jpg", novo!.Extension);
+        Assert.NotNull(novo.Thumbnail);
+
+        Assert.Equal(2, await ctx.Files.CountAsync());
+    }
+
+    [Fact]
+    public async Task ResizeMantemProporcaoComUmLado()
+    {
+        var file = await SeedAsync(); // 40×20
+        await using var ctx = Ctx();
+
+        var novo = await _svc.ResizeCopyAsync(ctx, _storage, file, 20, null);
+        Assert.NotNull(novo);
+        Assert.Equal(20, novo!.Width);
+        Assert.Equal(10, novo.Height);
+        Assert.True(File.Exists(Path.Combine(_dir, "foto_20x10.png")));
+    }
+}

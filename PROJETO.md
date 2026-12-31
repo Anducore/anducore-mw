@@ -304,13 +304,16 @@ aceite ao iniciar cada fase.
 - [ ] Arquitetura de plug-ins de decodificação.
 
 ### Fase 4 — Busca avançada e duplicatas
-- [ ] pHash/dHash + busca de duplicatas exatas e quase idênticas.
+- [x] aHash 64-bit nos thumbnails + busca de duplicatas quase idênticas
+      (distância de Hamming) — dHash e exatas pendentes.
 - [ ] Similaridade visual por métricas (cor/layout), ordenar por semelhança.
 - [ ] Buscas salvas / smart galleries (galerias dinâmicas por critério).
 - [ ] Mídia offline: catalogar volumes removíveis, busca offline, prompt de montagem.
 
 ### Fase 5 — Edição e batch
-- [ ] Ferramentas de edição: crop, resize, rotate (JPEG lossless), cor/níveis, filtros.
+- [ ] Ferramentas de edição: crop, cor/níveis, filtros.
+      _(rotate 90/180/270, convert JPEG/PNG/WebP/BMP e resize com proporção_
+      _já funcionam em lote via fila de tarefas; JPEG lossless pendente)_
 - [ ] **Batch engine**: passos composáveis, sets nomeados, set chamando set,
       renomeação com padrões/sequência, carimbo de texto/metadados (watermark),
       preview em imagem de exemplo, log de resultado.

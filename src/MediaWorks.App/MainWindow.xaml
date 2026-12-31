@@ -55,9 +55,11 @@
                 <MenuItem Header="Atualizar pasta" InputGestureText="F5"/>
             </MenuItem>
             <MenuItem Header="_Imagem">
-                <MenuItem Header="Converter formato…" IsEnabled="False"/>
-                <MenuItem Header="Rotacionar" IsEnabled="False"/>
-                <MenuItem Header="Redimensionar…" IsEnabled="False"/>
+                <MenuItem Header="Converter formato…" Command="{Binding ConvertFormatCommand}"/>
+                <MenuItem Header="Rotacionar 90° →" Command="{Binding RotateCommand}" CommandParameter="90"/>
+                <MenuItem Header="Rotacionar 90° ←" Command="{Binding RotateCommand}" CommandParameter="270"/>
+                <MenuItem Header="Rotacionar 180°" Command="{Binding RotateCommand}" CommandParameter="180"/>
+                <MenuItem Header="Redimensionar…" Command="{Binding ResizeCommand}"/>
                 <Separator/>
                 <MenuItem Header="Batch…" IsEnabled="False" InputGestureText="F12"/>
             </MenuItem>

@@ -37,6 +37,10 @@ public interface IStorageProvider
     /// <summary>Abre stream de leitura de um arquivo.</summary>
     Task<Stream> OpenReadAsync(string path, CancellationToken ct = default);
 
+    /// <summary>Abre stream de escrita (cria/trunca o arquivo).</summary>
+    Task<Stream> OpenWriteAsync(string path, CancellationToken ct = default)
+        => throw new NotSupportedException($"{Scheme}: escrita não suportada");
+
     /// <summary>Cria um diretório (e pais, se necessário).</summary>
     Task CreateDirectoryAsync(string path, CancellationToken ct = default)
         => throw new NotSupportedException($"{Scheme}: escrita não suportada");

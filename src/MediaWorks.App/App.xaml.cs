@@ -52,6 +52,18 @@ public partial class App : Application
             if (dlg.ShowDialog() == true)
                 await vm.SetAnnotationAsync(dlg.Text);
         };
+        vm.ConvertRequested += (_, _) =>
+        {
+            var dlg = new ConvertDialog { Owner = window };
+            if (dlg.ShowDialog() == true)
+                vm.EnqueueConvert(dlg.TargetExt, dlg.QualityValue);
+        };
+        vm.ResizeRequested += (_, _) =>
+        {
+            var dlg = new ResizeDialog { Owner = window };
+            if (dlg.ShowDialog() == true)
+                vm.EnqueueResize(dlg.TargetWidth, dlg.TargetHeight);
+        };
         vm.SlideshowRequested += (_, _) =>
         {
             if (vm.ActiveTab is not { } tab || tab.Files.Count == 0) return;

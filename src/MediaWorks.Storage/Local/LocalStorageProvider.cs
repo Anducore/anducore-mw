@@ -60,6 +60,10 @@ public class LocalStorageProvider : IStorageProvider
         => Task.FromResult<Stream>(new FileStream(
             path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, FileOptions.Asynchronous));
 
+    public Task<Stream> OpenWriteAsync(string path, CancellationToken ct = default)
+        => Task.FromResult<Stream>(new FileStream(
+            path, FileMode.Create, FileAccess.Write, FileShare.None, 81920, FileOptions.Asynchronous));
+
     public bool CanWrite => true;
 
     public Task CreateDirectoryAsync(string path, CancellationToken ct = default)
