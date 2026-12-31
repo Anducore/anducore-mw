@@ -24,6 +24,15 @@ public class ThumbnailService
             if (file.Kind == FileKind.Font)
                 return await TryFontSpecimenAsync(ctx, file, bytes);
 
+            if (file.Kind == FileKind.Model3D)
+            {
+                using var model = Model3DThumbnailService.Render(
+                    "." + file.Extension, bytes, MaxSide);
+                if (model is null) return null;
+                using var bitmap3d = model;
+                return await EncodeThumbAsync(ctx, file, bitmap3d);
+            }
+
             using var bitmap = SKBitmap.Decode(bytes);
             if (bitmap is null) return null;
 
@@ -36,28 +45,38 @@ public class ThumbnailService
             var w = Math.Max(1, (int)(bitmap.Width * scale));
             var h = Math.Max(1, (int)(bitmap.Height * scale));
 
-            using var scaled = bitmap.Resize(
-                new SKImageInfo(w, h), new SKSamplingOptions(SKFilterMode.Linear));
-            using var image = SKImage.FromBitmap(scaled);
-            using var data = image.Encode(SKEncodedImageFormat.Jpeg, 80);
-
-            var thumb = file.Thumbnail ?? new Thumbnail { FileItem = file };
-            thumb.Width = w;
-            thumb.Height = h;
-            thumb.Data = data.ToArray();
-            thumb.MimeType = "image/jpeg";
-            thumb.CreatedUtc = DateTime.UtcNow;
-            thumb.PHash = ComputeAHash(bitmap);
-
-            if (file.Thumbnail is null)
-                ctx.Thumbnails.Add(thumb);
-            await Task.CompletedTask;
-            return thumb;
+            return await EncodeThumbAsync(ctx, file, bitmap);
         }
         catch (Exception) when (!ct.IsCancellationRequested)
         {
             return null; // formato não decodável por este gerador — fica sem thumb
         }
+    }
+
+    private async Task<Thumbnail?> EncodeThumbAsync(
+        CatalogContext ctx, FileItem file, SKBitmap bitmap)
+    {
+        var scale = Math.Min(1f, (float)MaxSide / Math.Max(bitmap.Width, bitmap.Height));
+        var w = Math.Max(1, (int)(bitmap.Width * scale));
+        var h = Math.Max(1, (int)(bitmap.Height * scale));
+
+        using var scaled = bitmap.Resize(
+            new SKImageInfo(w, h), new SKSamplingOptions(SKFilterMode.Linear));
+        using var image = SKImage.FromBitmap(scaled);
+        using var data = image.Encode(SKEncodedImageFormat.Jpeg, 80);
+
+        var thumb = file.Thumbnail ?? new Thumbnail { FileItem = file };
+        thumb.Width = w;
+        thumb.Height = h;
+        thumb.Data = data.ToArray();
+        thumb.MimeType = "image/jpeg";
+        thumb.CreatedUtc = DateTime.UtcNow;
+        thumb.PHash = ComputeAHash(bitmap);
+
+        if (file.Thumbnail is null)
+            ctx.Thumbnails.Add(thumb);
+        await Task.CompletedTask;
+        return thumb;
     }
 
     /// <summary>Renderiza um specimen ("AaBb" + nome) para arquivos de fonte.</summary>
