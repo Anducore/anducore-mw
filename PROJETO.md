@@ -403,12 +403,14 @@ aceite ao iniciar cada fase.
 - [~] Performance: alvo de 1M+ itens por catálogo; grid fluido em coleções grandes.
       Validado em catálogo sintético de 300k no PostgreSQL: contagens 0,16s,
       busca 0,28s, similares 0,51s, duplicatas exatas 15,5s/22MB
-      (~3min extrapolado p/ 1M — tarefa de fundo). Grid virtualizado.
+      (~3min extrapolado p/ 1M — tarefa de fundo). Grid virtualizado
+      (VirtualizingWrapPanel recycling, ~90 containers para 2k+ itens).
       Pendente: tuning fino acima de 1M real.
-- [~] Telemetria opt-in de crash; documentação de usuário; site do produto.
-      Feito: handler global (dispatcher/appdomain/task) grava logs/crash-*.log
+- [x] Telemetria opt-in de crash; documentação de usuário; site do produto.
+      Handler global (dispatcher/appdomain/task) grava logs/crash-*.log
       + toggle opt-in "crashReporting" em Opções (envio aguarda endpoint
-      público) + guia do usuário docs/USO.md. Pendente: site do produto.
+      público) + guia docs/USO.md + site https://anducore.github.io/anducore-mw/
+      (GitHub Pages a partir de docs/index.html).
 
 ### Fase 10 — Extras (pós-1.0)
 - [x] **Provedores de IA (opt-in, desligados por padrão)**: `OnnxAiProvider`
