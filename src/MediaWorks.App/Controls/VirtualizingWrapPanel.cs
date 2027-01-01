@@ -20,6 +20,27 @@ public class VirtualizingWrapPanel : VirtualizingPanel, IScrollInfo
     private Size _viewport;
     private Point _offset;
 
+    /// <summary>Largura do conteúdo do card (ThumbSize do VM). Ligar via binding —
+    /// a geometria do card deriva dela: W=ext+12 (margens), H=ext×0.74+~53 (legenda+margens).</summary>
+    public static readonly DependencyProperty ItemExtentProperty =
+        DependencyProperty.Register(nameof(ItemExtent), typeof(double),
+            typeof(VirtualizingWrapPanel),
+            new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsMeasure,
+                (d, _) => ((VirtualizingWrapPanel)d).OnItemExtentChanged()));
+
+    public double ItemExtent
+    {
+        get => (double)GetValue(ItemExtentProperty);
+        set => SetValue(ItemExtentProperty, value);
+    }
+
+    /// <summary>Zoom mudou: descarta tamanho cacheado e força re-realização.</summary>
+    private void OnItemExtentChanged()
+    {
+        _childSize = default;
+        RemoveAll();
+    }
+
     private ItemsControl? Owner => ItemsControl.GetItemsOwner(this);
     private int ItemCount => Owner?.Items.Count ?? 0;
     private int RowCount => _itemsPerRow > 0
@@ -27,28 +48,23 @@ public class VirtualizingWrapPanel : VirtualizingPanel, IScrollInfo
 
     // ---------------- layout ----------------
 
-    private Size MeasureSample(Size available)
+    /// <summary>
+    /// Tamanho uniforme do card derivado de ItemExtent (ThumbSize).
+    /// Medir um item real não funciona: os bindings de AncestorType do template
+    /// (Border.Width, altura da linha) só resolvem após o primeiro ciclo de layout,
+    /// e o Image pede o tamanho natural do bitmap — DesiredSize sai gigante.
+    /// </summary>
+    private Size MeasureSample()
     {
-        if (_childSize.Width > 0 || ItemCount == 0) return _childSize;
-        var gen = ItemContainerGenerator;
-        var pos = gen.GeneratorPositionFromIndex(0);
-        using (gen.StartAt(pos, GeneratorDirection.Forward, true))
-        {
-            if (gen.GenerateNext(out var newly) is UIElement child)
-            {
-                if (newly) AddInternalChild(child);
-                gen.PrepareItemContainer(child);
-                child.Measure(available);
-                _childSize = child.DesiredSize;
-            }
-        }
-        if (_childSize.Width <= 0) _childSize = new Size(150, 190);
+        if (_childSize.Width > 0) return _childSize;
+        var ext = ItemExtent > 0 ? ItemExtent : 160;
+        _childSize = new Size(ext + 12, ext * 0.74 + 53);
         return _childSize;
     }
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        _childSize = MeasureSample(availableSize);
+        _childSize = MeasureSample();
         var width = double.IsInfinity(availableSize.Width) ? _childSize.Width : availableSize.Width;
         _itemsPerRow = Math.Max(1, (int)(width / _childSize.Width));
 
@@ -100,26 +116,39 @@ public class VirtualizingWrapPanel : VirtualizingPanel, IScrollInfo
         RemoveAll();
         var gen = ItemContainerGenerator;
         var pos = gen.GeneratorPositionFromIndex(first);
+        var generated = 0;
         using (gen.StartAt(pos, GeneratorDirection.Forward, true))
         {
-            var index = first;
-            while (index <= last)
+            while (generated <= last - first)
             {
                 if (gen.GenerateNext(out var newly) is not UIElement child) break;
-                if (newly) AddInternalChild(child);
+                // No modo Recycling, containers reutilizados chegam com newly=false
+                // e desanexados — é preciso re-adicioná-los aos filhos visuais.
+                if (newly || !InternalChildren.Contains(child)) AddInternalChild(child);
                 gen.PrepareItemContainer(child);
                 child.Measure(_childSize);
-                index++;
+                generated++;
             }
         }
         _firstIndex = first;
-        _realizedCount = last - first + 1;
+        _realizedCount = generated;
     }
 
     private void RemoveAll()
     {
-        if (InternalChildren.Count > 0)
+        if (InternalChildren.Count > 0 && Owner is not null)
+        {
+            // Desrealiza no generator também — sem isso, containers removidos
+            // voltam de GenerateNext com newly=false e nunca são re-adicionados.
+            var gen = ItemContainerGenerator;
+            if (_firstIndex >= 0 && ItemCount > 0)
+            {
+                var pos = gen.GeneratorPositionFromIndex(_firstIndex);
+                if (pos.Index >= 0)
+                    gen.Remove(pos, Math.Min(_realizedCount, InternalChildren.Count));
+            }
             RemoveInternalChildRange(0, InternalChildren.Count);
+        }
         _firstIndex = -1;
         _realizedCount = 0;
     }

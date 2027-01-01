@@ -471,7 +471,8 @@
                             </ListBox.ContextMenu>
                             <ListBox.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <ctrl:VirtualizingWrapPanel/>
+                                    <ctrl:VirtualizingWrapPanel ItemExtent="{Binding DataContext.ThumbSize,
+                                        RelativeSource={RelativeSource AncestorType=ListBox}}"/>
                                 </ItemsPanelTemplate>
                             </ListBox.ItemsPanel>
                             <ListBox.ItemTemplate>
@@ -519,9 +520,9 @@
                                                 <TextBlock Text="{Binding Name}" FontSize="11"
                                                            Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis"/>
                                                 <TextBlock FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="0,1,0,0">
-                                                    <Run Text="{Binding Dimensions}"/>
+                                                    <Run Text="{Binding Dimensions, Mode=OneWay}"/>
                                                     <Run Text="·"/>
-                                                    <Run Text="{Binding VolumeName}"/>
+                                                    <Run Text="{Binding VolumeName, Mode=OneWay}"/>
                                                 </TextBlock>
                                             </StackPanel>
                                         </Grid>

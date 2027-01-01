@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediaWorks — Catalogador de mídia para Windows</title>
+<meta name="description" content="MediaWorks: catalogador de mídia gratuito para Windows 11 — o sucessor moderno do ThumbsPlus. Banco de dados real, 60+ formatos, IA opcional e código aberto.">
+<style>
+  :root {
+    --bg: #0d1117; --bg2: #131a24; --card: #1a2332; --card2: #1f2a3d;
+    --border: #2a3850; --text: #e8edf4; --muted: #93a1b5; --accent: #4f8ef7;
+    --accent2: #7cb3ff; --green: #6ccb5f;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+  /* nav */
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(13,17,23,.85);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+  nav .wrap { display: flex; align-items: center; gap: 10px; height: 58px; }
+  .logo { width: 30px; height: 30px; border-radius: 8px;
+          background: linear-gradient(135deg, #4f8ef7, #7c5cf0);
+          display: flex; align-items: center; justify-content: center;
+          font-weight: 800; font-size: 14px; color: #fff; }
+  .brand { font-weight: 700; font-size: 17px; letter-spacing: .2px; }
+  .brand small { color: var(--muted); font-weight: 400; margin-left: 6px; font-size: 12px; }
+  nav .links { margin-left: auto; display: flex; gap: 22px; font-size: 14px; }
+  nav .links a { color: var(--muted); }
+  nav .links a:hover { color: var(--text); text-decoration: none; }
+
+  /* hero */
+  header.hero { padding: 84px 0 30px; text-align: center; }
+  .pill { display: inline-block; font-size: 12.5px; color: var(--accent2);
+          border: 1px solid var(--border); border-radius: 99px; padding: 4px 14px;
+          background: var(--bg2); margin-bottom: 22px; }
+  h1 { font-size: clamp(34px, 5.5vw, 56px); font-weight: 800; letter-spacing: -.5px; line-height: 1.12; }
+  h1 .grad { background: linear-gradient(90deg, #4f8ef7, #9d7cf5, #e06cd8);
+             -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { max-width: 640px; margin: 18px auto 0; color: var(--muted); font-size: 17.5px; }
+  .cta { margin-top: 32px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn { padding: 12px 26px; border-radius: 10px; font-weight: 600; font-size: 15px;
+         border: 1px solid var(--border); color: var(--text); background: var(--card); }
+  .btn:hover { text-decoration: none; border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: var(--accent2); }
+
+  .shot { margin: 48px auto 0; max-width: 1000px; border-radius: 14px; overflow: hidden;
+          border: 1px solid var(--border); box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+  .shot img { width: 100%; display: block; }
+  .cap { text-align: center; color: var(--muted); font-size: 13px; margin-top: 10px; }
+
+  section { padding: 64px 0; }
+  h2 { font-size: 30px; font-weight: 750; letter-spacing: -.3px; margin-bottom: 8px; }
+  .lead { color: var(--muted); max-width: 620px; margin-bottom: 36px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; }
+  .card:hover { border-color: #3b4d70; background: var(--card2); }
+  .card .ic { font-size: 20px; margin-bottom: 10px; display: block; }
+  .card h3 { font-size: 16px; margin-bottom: 6px; }
+  .card p { color: var(--muted); font-size: 13.8px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .chip { font-size: 12.5px; font-family: Consolas, monospace; color: var(--accent2);
+          background: var(--bg2); border: 1px solid var(--border); border-radius: 7px; padding: 3px 10px; }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 16px; counter-reset: s; }
+  .step { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 22px; position: relative; }
+  .step::before { counter-increment: s; content: counter(s); position: absolute; top: 18px; right: 20px;
+                  font-size: 34px; font-weight: 800; color: var(--border); }
+  .step h3 { font-size: 16px; margin-bottom: 8px; }
+  .step p { color: var(--muted); font-size: 14px; }
+  .step code { background: var(--card); padding: 1px 7px; border-radius: 5px; font-size: 12.5px; }
+
+  table.req { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  table.req td { padding: 9px 4px; border-bottom: 1px solid var(--border); }
+  table.req td:first-child { color: var(--muted); width: 200px; }
+
+  footer { border-top: 1px solid var(--border); padding: 36px 0 46px; color: var(--muted);
+           font-size: 13.5px; display: block; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  footer .spacer { flex: 1; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="logo">MW</div>
+    <div class="brand">MediaWorks <small>by Anducore</small></div>
+    <div class="links">
+      <a href="#recursos">Recursos</a>
+      <a href="#formatos">Formatos</a>
+      <a href="#comecar">Começar</a>
+      <a href="https://github.com/Anducore/anducore-mw">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="pill">Gratuito · Código aberto · Windows 11</div>
+    <h1>Sua coleção de mídia inteira,<br><span class="grad">catalogada de verdade.</span></h1>
+    <p class="sub">O MediaWorks é um catalogador de imagens, vídeos, RAW e documentos
+      baseado em banco de dados de miniaturas — o sucessor moderno do ThumbsPlus,
+      com busca instantânea em centenas de milhares de arquivos.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/Anducore/anducore-mw/releases/latest">⬇ Baixar para Windows</a>
+      <a class="btn" href="https://github.com/Anducore/anducore-mw">Código-fonte</a>
+      <a class="btn" href="https://github.com/Anducore/anducore-mw/blob/main/docs/USO.md">Guia de uso</a>
+    </div>
+    <div class="shot"><img src="mediaworks-mockup.png" alt="Interface do MediaWorks com grade de miniaturas"></div>
+    <div class="cap">Grade de miniaturas, navegação por volumes, tarefas em segundo plano e painel de detalhes.</div>
+  </div>
+</header>
+
+<section id="recursos">
+  <div class="wrap">
+    <h2>Recursos</h2>
+    <p class="lead">Tudo que um catalogador clássico fazia — e o que ele nunca fez.</p>
+    <div class="grid">
+      <div class="card"><span class="ic">🗄️</span><h3>Banco de dados real</h3>
+        <p>Catálogo em SQL Server LocalDB, PostgreSQL, MySQL/MariaDB ou Oracle — multi-instância,
+           concorrência otimista e migração entre provedores. Busca instantânea em 300 mil+ arquivos.</p></div>
+      <div class="card"><span class="ic">🖼️</span><h3>Miniaturas de tudo</h3>
+        <p>Imagens, RAW de câmera (LibRaw), PDF (PDFium), PSD, AVIF, JXL, SVG, WMF/EMF, ICO,
+           fontes e modelos 3D. Vídeo e áudio via FFmpeg opcional ou thumbs do Explorer.</p></div>
+      <div class="card"><span class="ic">🔍</span><h3>Duplicatas e similares</h3>
+        <p>pHash perceptual encontra duplicatas exatas e imagens parecidas com tolerância ajustável —
+           análise exata e paralela, mesmo em catálogos enormes.</p></div>
+      <div class="card"><span class="ic">🤖</span><h3>IA opcional (opt-in)</h3>
+        <p>Tags automáticas, busca semântica por descrição e detecção de faces — modelo CLIP
+           local (ONNX, privado) ou API externa. Desligado por padrão, você escolhe.</p></div>
+      <div class="card"><span class="ic">🗂️</span><h3>Organização completa</h3>
+        <p>Keywords hierárquicas, galerias, avaliação por estrelas, flags pick/reject, etiquetas
+           de cor, anotações, campos de usuário e buscas salvas.</p></div>
+      <div class="card"><span class="ic">⚡</span><h3>Lote e edição</h3>
+        <p>Motor de batch com passos composáveis, sets nomeados, preview dry-run e log por arquivo:
+           renomear, converter, redimensionar, girar (JPEG sem perda), marca d'água e metadados.</p></div>
+      <div class="card"><span class="ic">📥</span><h3>Importador ThumbsPlus</h3>
+        <p>Migre catálogos <code>.tpdb8</code> direto: miniaturas, keywords, galerias, anotações
+           e campos de usuário preservados.</p></div>
+      <div class="card"><span class="ic">🌐</span><h3>Companheiro web</h3>
+        <p>Servidor embutido opcional abre o catálogo (somente leitura) no navegador do celular
+           ou de outro PC na rede local.</p></div>
+      <div class="card"><span class="ic">🧩</span><h3>Plugins</h3>
+        <p>API pública v1: plugins em .NET adicionam renderizadores de thumbnail e passos de batch.
+           Basta soltar a DLL na pasta <code>plugins</code>.</p></div>
+      <div class="card"><span class="ic">🗺️</span><h3>Mapa GPS e metadados</h3>
+        <p>EXIF/IPTC/XMP completos, coordenadas GPS no mapa (OpenStreetMap), histograma e
+           painel de propriedades detalhado.</p></div>
+      <div class="card"><span class="ic">🖨️</span><h3>Impressão e exportação</h3>
+        <p>Folhas de contato N-up com legendas, moldura, cabeçalho/rodapé — e exportação de
+           galeria web estática pronta para publicar.</p></div>
+      <div class="card"><span class="ic">🛡️</span><h3>Sério por baixo do capô</h3>
+        <p>Auto-update via GitHub Releases, modo portátil, crash reporting opt-in,
+           UI em português e inglês, e suíte de testes automatizados no CI.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="formatos" style="background:var(--bg2); border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+  <div class="wrap">
+    <h2>Formatos suportados</h2>
+    <p class="lead">De JPEG a PSD, de CR3 a STL — um catálogo só.</p>
+    <div class="chips">
+      <span class="chip">jpg · png · gif · bmp · webp · heic · avif · jxl</span>
+      <span class="chip">cr2 · cr3 · nef · arw · dng · orf · rw2 (LibRaw)</span>
+      <span class="chip">pdf · psd · jp2 · ico · wmf · emf</span>
+      <span class="chip">svg · svgz</span>
+      <span class="chip">mp4 · mkv · avi · mov · webm (FFmpeg/shell)</span>
+      <span class="chip">mp3 · flac · wav · ogg (waveform)</span>
+      <span class="chip">ttf · otf (fontes)</span>
+      <span class="chip">obj · stl · fbx · gltf · 3mf · ply</span>
+      <span class="chip">zip (navegação interna)</span>
+    </div>
+  </div>
+</section>
+
+<section id="comecar">
+  <div class="wrap">
+    <h2>Começar em 3 passos</h2>
+    <p class="lead">Menos de dois minutos do download ao primeiro catálogo.</p>
+    <div class="steps">
+      <div class="step"><h3>Baixe e instale</h3>
+        <p>Pegue o <code>Setup.exe</code> na página de releases. O instalador cuida de tudo —
+           e o app se atualiza sozinho a cada release.</p></div>
+      <div class="step"><h3>Crie o catálogo</h3>
+        <p>Escolha o banco: LocalDB já vem pronto; ou aponte para seu PostgreSQL/MySQL/Oracle.
+           Depois, <code>Arquivo → Digitalizar pasta</code> e pronto.</p></div>
+      <div class="step"><h3>Explore</h3>
+        <p>Navegue pela árvore, busque por nome, agrupe duplicatas, monte galerias —
+           ou importe seu catálogo ThumbsPlus de anos direto.</p></div>
+    </div>
+
+    <h2 style="margin-top:56px;">Requisitos</h2>
+    <table class="req">
+      <tr><td>Sistema</td><td>Windows 11 (64-bit) — também funciona no Windows 10 1809+</td></tr>
+      <tr><td>Banco de dados</td><td>SQL Server LocalDB (padrão, guiado na 1ª execução), PostgreSQL, MySQL/MariaDB ou Oracle</td></tr>
+      <tr><td>Opcional</td><td>FFmpeg (thumbs de vídeo/áudio em alta qualidade — o app oferece a instalação), modelos ONNX para IA local</td></tr>
+    </table>
+  </div>
+</section>
+
+<section style="padding-top:0;">
+  <div class="wrap">
+    <div class="card" style="padding:28px;">
+      <h3 style="font-size:18px;">Desenvolvedores</h3>
+      <p style="color:var(--muted); margin-top:8px;">C# / .NET 8 · WPF + WPF-UI · EF Core multi-provider · SkiaSharp ·
+         <a href="https://github.com/Anducore/anducore-mw/blob/main/docs/PLUGINS.md">API de plugins</a> ·
+         <a href="https://github.com/Anducore/anducore-mw/blob/main/PROJETO.md">arquitetura e roadmap</a> ·
+         contribuições bem-vindas via <a href="https://github.com/Anducore/anducore-mw/issues">issues</a>.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Anducore · MediaWorks é gratuito e de código aberto</span>
+    <span class="spacer"></span>
+    <a href="https://github.com/Anducore/anducore-mw/releases">Releases</a>
+    <a href="https://github.com/Anducore/anducore-mw/blob/main/docs/USO.md">Guia de uso</a>
+    <a href="https://github.com/Anducore/anducore-mw">GitHub</a>
+  </div>
+</footer>
+
+</body>
+</html>
