@@ -27,9 +27,12 @@ Ler `PROJETO.md` antes de qualquer tarefa de implementação para entender o esc
   Mica, temas claro/escuro). WinUI 3 descartado — WPF escolhido pela versatilidade.
 - **Banco de dados:** provider **escolhido pelo usuário** por catálogo, apenas engines
   client/server com concorrência real: SQL Server, PostgreSQL, Oracle, MySQL/MariaDB —
-  via **EF Core multi-provider**. **SQLite não é suportado** (decisão do dono).
+  via **EF Core multi-provider**. **SQLite é suportado apenas como opção
+  single-instance** (usuário doméstico sem servidor, modo portátil) — um lockfile
+  `.mwlock` impede segunda instância; não usar SQLite para catálogo compartilhado.
   Padrão local embutido: **SQL Server LocalDB**. Suporta **múltiplas instâncias
-  concorrentes** (mesmo PC ou rede) com versionamento otimista.
+  concorrentes** (mesmo PC ou rede) com versionamento otimista nos providers
+  client/server.
 - **Storage:** camada **VFS plugável** — local + nuvem (OneDrive, Google Drive,
   SharePoint, FTP, SFTP, WebDAV, S3) como volumes do catálogo.
 - **Decodificação de imagem:** **SkiaSharp** (decisão — ImageSharp 4.x exige licença

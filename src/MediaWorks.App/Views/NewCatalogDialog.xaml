@@ -24,8 +24,12 @@
             <TextBlock Text="{loc:Loc K_Provider}" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
             <ComboBox x:Name="ProviderBox" Margin="0,6,0,0" Height="32"
                       DisplayMemberPath="Label" SelectionChanged="OnProviderChanged"/>
-            <TextBlock Text="{loc:Loc K_Connection_string}" FontSize="12" Foreground="{DynamicResource MutedBrush}"
-                       Margin="0,12,0,0"/>
+            <DockPanel Margin="0,12,0,0">
+                <Button x:Name="BrowseBtn" DockPanel.Dock="Right" Width="32" Height="24"
+                        Content="…" ToolTip="{loc:Loc K_Selecionar_arquivo}"
+                        Click="OnBrowse" Visibility="Collapsed"/>
+                <TextBlock Text="{loc:Loc K_Connection_string}" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
+            </DockPanel>
             <TextBox x:Name="ConnBox" Margin="0,6,0,0" Height="60" TextWrapping="Wrap"
                      AcceptsReturn="True" VerticalContentAlignment="Top" Padding="8"/>
         </StackPanel>

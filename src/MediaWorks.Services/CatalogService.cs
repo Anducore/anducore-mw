@@ -64,6 +64,8 @@ public class CatalogService
     /// <summary>Provedores de banco disponíveis na UI de "Novo catálogo".</summary>
     public static IReadOnlyList<CatalogProviderOption> AvailableProviders { get; } =
     [
+        new(CatalogProvider.Sqlite, "SQLite — arquivo local (instância única)",
+            $"Data Source={Path.Combine(MediaWorks.Core.AppPaths.DataDir, "MediaWorks.mwdb")}"),
         new(CatalogProvider.SqlServer, "SQL Server LocalDB (local)",
             @"Server=(localdb)\MSSQLLocalDB;Database=MediaWorks;Integrated Security=true"),
         new(CatalogProvider.SqlServer, "SQL Server",
@@ -77,6 +79,7 @@ public class CatalogService
     ];
 
     private readonly DbContextOptions<CatalogContext>? _dbOptions;
+    private readonly SqliteCatalogLock _sqliteLock = new();
 
     public CatalogService()
     {
@@ -202,9 +205,29 @@ public class CatalogService
     /// <summary>Abre um catálogo existente.</summary>
     public async Task<bool> OpenAsync(CatalogOptions options, CancellationToken ct = default)
     {
-        if (!await CatalogContextFactory.CanConnectAsync(options, ct))
-            return false;
-        await CatalogContextFactory.EnsureCreatedAsync(options, ct);
+        AcquireSqliteLock(options);
+        try
+        {
+            // SQLite: CanConnect criaria um arquivo vazio — exigir arquivo existente
+            var dbFile = SqliteCatalogLock.AppliesTo(options)
+                ? SqliteCatalogLock.DatabaseFile(options.ConnectionString) : null;
+            if (dbFile is not null && !File.Exists(dbFile))
+            {
+                _sqliteLock.Release();
+                return false;
+            }
+            if (!await CatalogContextFactory.CanConnectAsync(options, ct))
+            {
+                _sqliteLock.Release();
+                return false;
+            }
+            await CatalogContextFactory.EnsureCreatedAsync(options, ct);
+        }
+        catch
+        {
+            _sqliteLock.Release();
+            throw;
+        }
         Options = options;
         TouchRecent(options);
         SaveLastCatalog();
@@ -214,14 +237,40 @@ public class CatalogService
     /// <summary>Cria um catálogo novo (schema) e o abre.</summary>
     public async Task CreateAsync(CatalogOptions options, CancellationToken ct = default)
     {
-        await CatalogContextFactory.EnsureCreatedAsync(options, ct);
+        AcquireSqliteLock(options);
+        try
+        {
+            await CatalogContextFactory.EnsureCreatedAsync(options, ct);
+        }
+        catch
+        {
+            _sqliteLock.Release();
+            throw;
+        }
         Options = options;
         TouchRecent(options);
         SaveLastCatalog();
     }
 
+    /// <summary>
+    /// Catálogo SQLite é single-instance: adquire lockfile exclusivo ou lança
+    /// <see cref="InvalidOperationException"/> (outra instância já o detém).
+    /// </summary>
+    private void AcquireSqliteLock(CatalogOptions options)
+    {
+        if (!SqliteCatalogLock.AppliesTo(options)) return;
+        var dbFile = SqliteCatalogLock.DatabaseFile(options.ConnectionString);
+        if (dbFile is null) return;
+        if (!_sqliteLock.TryAcquire(dbFile))
+            throw new InvalidOperationException(
+                $"O catálogo \"{Path.GetFileName(dbFile)}\" já está aberto em outra instância " +
+                "do MediaWorks. Catálogos SQLite aceitam apenas uma instância por vez — " +
+                "feche a outra instância ou use um catálogo client/server.");
+    }
+
     public void Close()
     {
+        _sqliteLock.Release();
         Options = null;
         SaveLastCatalog();
     }

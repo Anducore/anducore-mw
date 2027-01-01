@@ -23,6 +23,9 @@ public static class CatalogContextFactory
             case CatalogProvider.Oracle:
                 b.UseOracle(options.ConnectionString);
                 break;
+            case CatalogProvider.Sqlite:
+                b.UseSqlite(options.ConnectionString);
+                break;
             default:
                 throw new NotSupportedException(
                     $"Provider {options.Provider} não suportado.");
@@ -62,6 +65,11 @@ public static class CatalogContextFactory
             ],
             CatalogProvider.MySql => [], // EnsureCreated cria o schema completo
             CatalogProvider.Oracle => [],
+            CatalogProvider.Sqlite =>
+            [
+                // WAL é propriedade persistente do arquivo — leitores durante writes
+                """PRAGMA journal_mode=WAL""",
+            ],
             _ => Array.Empty<string>(),
         };
         foreach (var sql in patches)

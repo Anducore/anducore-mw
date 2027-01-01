@@ -467,4 +467,6 @@ Sim = instalar · Não = perguntar depois · Cancelar = não perguntar mais</val
   <data name="M_Ffmpeg_baixando" xml:space="preserve"><value>Baixando e instalando FFmpeg…</value></data>
   <data name="M_Ffmpeg_instalado" xml:space="preserve"><value>FFmpeg instalado — thumbs de vídeo/áudio em alta qualidade ativados</value></data>
   <data name="M_Ffmpeg_enfileirado" xml:space="preserve"><value>Download do FFmpeg enfileirado (veja Tarefas)</value></data>
+  <data name="K_Selecionar_arquivo" xml:space="preserve"><value>Selecionar arquivo</value></data>
+  <data name="M_Selecionar_arquivo_catalogo" xml:space="preserve"><value>Selecionar o arquivo do catálogo</value></data>
 </root>

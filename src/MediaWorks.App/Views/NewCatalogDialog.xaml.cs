@@ -28,7 +28,26 @@ public partial class NewCatalogDialog
     private void OnProviderChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         if (ProviderBox.SelectedItem is CatalogService.CatalogProviderOption opt)
+        {
             ConnBox.Text = opt.SampleConnection;
+            BrowseBtn.Visibility = opt.Provider == MediaWorks.Data.CatalogProvider.Sqlite
+                ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
+    /// <summary>SQLite: seletor de arquivo — monta "Data Source=&lt;path&gt;" internamente.</summary>
+    private void OnBrowse(object sender, RoutedEventArgs e)
+    {
+        var dlg = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = Strings.Get("M_Selecionar_arquivo_catalogo"),
+            Filter = "MediaWorks (*.mwdb)|*.mwdb|SQLite (*.db;*.sqlite)|*.db;*.sqlite|Todos (*.*)|*.*",
+            DefaultExt = ".mwdb",
+            InitialDirectory = MediaWorks.Core.AppPaths.DataDir,
+            OverwritePrompt = false,
+        };
+        if (dlg.ShowDialog(this) == true)
+            ConnBox.Text = $"Data Source={dlg.FileName}";
     }
 
     private void OnCancel(object sender, RoutedEventArgs e) => Close();

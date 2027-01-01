@@ -1,12 +1,17 @@
 namespace MediaWorks.Data;
 
-/// <summary>Engines client/server suportadas para catálogos (SQLite intencionalmente ausente).</summary>
+/// <summary>Engines de catálogo suportadas.</summary>
 public enum CatalogProvider
 {
     SqlServer = 0,
     PostgreSql,
     Oracle,
     MySql,
+    /// <summary>
+    /// Arquivo local embutido — opt-in para uso doméstico/portátil.
+    /// Single-instance: não suporta acesso concorrente de várias instâncias.
+    /// </summary>
+    Sqlite,
     /// <summary>Reservado para testes unitários — nunca oferecido na UI.</summary>
     InMemory = 99
 }

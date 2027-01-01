@@ -115,11 +115,15 @@ Cada item vira requisito do MediaWorks.
 maior maturidade e versatilidade para as muitas interfaces do projeto; Mica e temas
 claro/escuro disponíveis na biblioteca. WinUI 3 descartado.
 
-**Decisão (dono do produto):** **SQLite removido** dos providers suportados — somente
-engines client/server com concorrência comprovada. Para não exigir servidor
-instalado no uso doméstico, o padrão de fábrica é **SQL Server LocalDB** (instância
-embutida por usuário, arquivo `.mdf`); em rede, o usuário aponta para um servidor
-(SQL Server completo, PostgreSQL, Oracle ou MySQL).
+**Decisão (dono do produto):** engines client/server são os providers com
+concorrência comprovada. **SQLite voltou como opção single-instance** — para o
+usuário doméstico sem servidor e para o modo portátil (catálogo `.mwdb` ao lado
+do exe). Um lockfile `.mwlock` junto ao banco bloqueia a abertura por uma segunda
+instância; SQLite **não** deve ser usado para catálogo compartilhado/rede. Para
+não exigir servidor instalado no uso doméstico, o padrão de fábrica é
+**SQL Server LocalDB** (instância embutida por usuário, arquivo `.mdf`); em rede,
+o usuário aponta para um servidor (SQL Server completo, PostgreSQL, Oracle ou
+MySQL).
 
 ---
 
@@ -212,7 +216,8 @@ Paridade com o original é o piso; estes são os diferenciais modernos:
 18. **Banco de dados escolhido pelo usuário**: na criação do catálogo o usuário
     seleciona o provider — SQL Server (incl. LocalDB embutido como padrão local),
     PostgreSQL, Oracle, MySQL/MariaDB ou outro provider EF Core instalável.
-    SQLite **não** é suportado (concorrência insuficiente para o objetivo do produto).
+    SQLite é oferecido como opção **single-instance** (sem concorrência — um
+    lockfile `.mwlock` bloqueia segunda instância do app no mesmo arquivo).
 19. **Uso concorrente do catálogo**: várias instâncias do MediaWorks — no mesmo
     computador ou em máquinas diferentes na rede — trabalham sobre o mesmo banco
     simultaneamente, com controle de concorrência otimista (`rowversion`/
@@ -437,10 +442,11 @@ aceite ao iniciar cada fase.
 ## 7. Riscos e observações
 
 - **Não clonar UI/assets do ThumbsPlus** — paridade funcional apenas.
-- **Sem banco embutido**: remover SQLite significa que todo catálogo depende de um
-  engine client/server. Mitigação: SQL Server LocalDB embutido como padrão — mas
-  LocalDB não aceita conexões de rede; para multi-instância em rede o usuário
-  precisa de SQL Server completo/PostgreSQL/Oracle/MySQL. Deixar isso claro na UX
+- **Sem banco embutido**: todo catálogo depende de um engine externo. Mitigação:
+  SQL Server LocalDB embutido como padrão + **SQLite opcional para single-instance**
+  (sem servidor nenhum, ideal p/ modo portátil) — mas LocalDB/SQLite não aceitam
+  concorrência de rede; para multi-instância em rede o usuário precisa de
+  SQL Server completo/PostgreSQL/Oracle/MySQL. Deixar isso claro na UX
   de criação de catálogo e avaliar também PostgreSQL embutido como alternativa.
 - **Concorrência**: multi-instância simultânea exige versionamento otimista em
   todas as tabelas mutáveis, fila de tarefas com locking (`FOR UPDATE`/`UPDLOCK`)
