@@ -22,14 +22,26 @@
     </ui:FluentWindow.InputBindings>
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="32"/>
             <RowDefinition Height="50"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="28"/>
         </Grid.RowDefinitions>
 
+        <!-- ============ TITLE BAR ============ -->
+        <ui:TitleBar Grid.Row="0" Title="MediaWorks"/>
+
         <!-- ============ MENU BAR ============ -->
-        <Menu Grid.Row="0" Padding="6,0">
+        <Menu Grid.Row="1" Padding="6,0">
+            <Menu.ItemContainerStyle>
+                <Style TargetType="MenuItem">
+                    <!-- O template TopLevelHeader do WPF-UI usa margens internas de ~28px:
+                         numa barra de 32px o texto recebe slot de ~4px e é clipado a zero.
+                         A margem negativa expande o slot do item além da barra -->
+                    <Setter Property="Margin" Value="0,-8"/>
+                </Style>
+            </Menu.ItemContainerStyle>
             <MenuItem Header="{loc:Loc K_Arquivo}">
                 <MenuItem Header="{loc:Loc K_Novo_catalogo}" Command="{Binding NewCatalogCommand}"
                           InputGestureText="Ctrl+N"/>
@@ -183,7 +195,7 @@
         </Menu>
 
         <!-- ============ TOOLBAR ============ -->
-        <Border Grid.Row="1" Background="{DynamicResource ToolbarBrush}" BorderBrush="{DynamicResource BorderBrush}"
+        <Border Grid.Row="2" Background="{DynamicResource ToolbarBrush}" BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="0,0,0,1">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0">
                 <Button Style="{StaticResource ToolbarIconButton}" Content="&#xE72B;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Loc K_Voltar}" Command="{Binding GoBackCommand}"/>
@@ -246,7 +258,7 @@
         </Border>
 
         <!-- ============ MAIN ============ -->
-        <Grid Grid.Row="2">
+        <Grid Grid.Row="3">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="235" MinWidth="160"/>
                 <ColumnDefinition Width="*"/>
@@ -635,7 +647,7 @@
         </Grid>
 
         <!-- ============ STATUS BAR ============ -->
-        <Border Grid.Row="3" Background="{DynamicResource StatusBarBrush}" BorderBrush="{DynamicResource BorderBrush}"
+        <Border Grid.Row="4" Background="{DynamicResource StatusBarBrush}" BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="0,1,0,0">
             <DockPanel VerticalAlignment="Center" Margin="14,0" LastChildFill="True">
                 <Button DockPanel.Dock="Right" Margin="18,0,0,0" Background="Transparent"
