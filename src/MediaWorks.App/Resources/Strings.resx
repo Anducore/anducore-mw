@@ -458,4 +458,13 @@ Os arquivos no disco/servidor NÃO serão apagados.</value></data>
   <data name="K_Companheiro_web_LAN" xml:space="preserve"><value>Companheiro web (LAN)…</value></data>
   <data name="M_Web_parado" xml:space="preserve"><value>Companheiro web parado</value></data>
   <data name="M_Web_rodando" xml:space="preserve"><value>Companheiro web em {0} — abra no navegador/celular da mesma rede</value></data>
+  <data name="M_Ffmpeg_oferta_title" xml:space="preserve"><value>FFmpeg não encontrado</value></data>
+  <data name="M_Ffmpeg_oferta_msg" xml:space="preserve"><value>O FFmpeg gera thumbnails de vídeo (frame em timestamp) e áudio (waveform) em alta qualidade — hoje eles usam o ícone do Explorer.
+
+Deseja instalar agora (~90 MB, download do build oficial gyan.dev)?
+
+Sim = instalar · Não = perguntar depois · Cancelar = não perguntar mais</value></data>
+  <data name="M_Ffmpeg_baixando" xml:space="preserve"><value>Baixando e instalando FFmpeg…</value></data>
+  <data name="M_Ffmpeg_instalado" xml:space="preserve"><value>FFmpeg instalado — thumbs de vídeo/áudio em alta qualidade ativados</value></data>
+  <data name="M_Ffmpeg_enfileirado" xml:space="preserve"><value>Download do FFmpeg enfileirado (veja Tarefas)</value></data>
 </root>

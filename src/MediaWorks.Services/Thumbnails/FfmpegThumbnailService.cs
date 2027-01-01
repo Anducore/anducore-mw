@@ -44,6 +44,7 @@ public static class FfmpegThumbnailService
         }
         foreach (var p in new[]
         {
+            FfmpegInstaller.TargetPath, // instalação opt-in do próprio app
             Path.Combine(AppContext.BaseDirectory, "ffmpeg", "ffmpeg.exe"),
             Path.Combine(AppContext.BaseDirectory, "ffmpeg.exe"),
             @"C:\ffmpeg\bin\ffmpeg.exe",

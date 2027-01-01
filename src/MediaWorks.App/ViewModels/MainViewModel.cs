@@ -436,6 +436,42 @@ public class MainViewModel : ObservableObject
         ScanFolderCommand.RaiseCanExecuteChanged();
         if (Infrastructure.AppSettings.Get("checkUpdatesOnStart", true))
             _ = CheckUpdatesAsync(false);
+        OfferFfmpegInstall();
+    }
+
+    /// <summary>
+    /// Oferece a instalação do FFmpeg uma vez por execução quando não detectado:
+    /// Sim = baixa e instala (~90MB, task de fundo) · Não = pergunta depois ·
+    /// Cancelar = não perguntar mais (setting ffmpegDeclined).
+    /// </summary>
+    private void OfferFfmpegInstall()
+    {
+        if (Services.Thumbnails.FfmpegThumbnailService.Resolve() is not null
+            || Infrastructure.AppSettings.Get("ffmpegDeclined", false))
+            return;
+        var r = MessageBox.Show(Strings.Get("M_Ffmpeg_oferta_msg"),
+            Strings.Get("M_Ffmpeg_oferta_title"),
+            MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+        if (r == MessageBoxResult.Cancel)
+        {
+            Infrastructure.AppSettings.Set("ffmpegDeclined", "true");
+            return;
+        }
+        if (r != MessageBoxResult.Yes) return;
+        _queue.Enqueue(Strings.Get("M_Ffmpeg_baixando"), TaskKind.Other, 0, async (t, ct) =>
+        {
+            var path = await Services.Thumbnails.FfmpegInstaller.InstallAsync(
+                new Progress<(long Received, long? Total)>(p => t.Detail =
+                    p.Total is { } tot
+                        ? $"{p.Received / 1048576.0:0} / {tot / 1048576.0:0} MB"
+                        : $"{p.Received / 1048576.0:0} MB"), ct);
+            Services.Thumbnails.FfmpegThumbnailService.FfmpegPath = path;
+            Services.Thumbnails.FfmpegThumbnailService.ResetCache();
+            Infrastructure.AppSettings.Set("ffmpegPath", path);
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+                StatusLeft = Strings.Get("M_Ffmpeg_instalado"));
+        });
+        StatusLeft = Strings.Get("M_Ffmpeg_enfileirado");
     }
 
     private void BuildEmptyNav()

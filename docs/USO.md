@@ -61,7 +61,10 @@ Imagens comuns (Skia), RAW de câmera (LibRaw), PSD/AVIF/JPEG2000 (Magick.NET),
 SVG/SVGZ/WMF/EMF (vetores), PDF (PDFium), fontes TTF/OTF (specimen), modelos 3D
 (STL/OBJ, renderizador próprio), ZIP como pasta navegável, e vídeo/áudio via
 thumbnail do Windows — ou **FFmpeg opcional** (Opções): frame em segundo
-configurável para vídeo e waveform para áudio. Formatos extras via **plugins**
+configurável para vídeo e waveform para áudio. Na primeira execução sem FFmpeg
+detectado, o app oferece instalação automática (~90 MB, build oficial gyan.dev)
+— instala em `DataDir/ffmpeg/ffmpeg.exe`, sem mexer no PATH nem exigir admin.
+Formatos extras via **plugins**
 (`DataDir/plugins`, ver `docs/PLUGINS.md`).
 
 ## IA (opcional, desligada por padrão)

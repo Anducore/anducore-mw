@@ -458,4 +458,13 @@ Files on disk/server will NOT be deleted.</value></data>
   <data name="K_Companheiro_web_LAN" xml:space="preserve"><value>Web companion (LAN)…</value></data>
   <data name="M_Web_parado" xml:space="preserve"><value>Web companion stopped</value></data>
   <data name="M_Web_rodando" xml:space="preserve"><value>Web companion at {0} — open in a browser/phone on the same network</value></data>
+  <data name="M_Ffmpeg_oferta_title" xml:space="preserve"><value>FFmpeg not found</value></data>
+  <data name="M_Ffmpeg_oferta_msg" xml:space="preserve"><value>FFmpeg generates high-quality video (timestamped frame) and audio (waveform) thumbnails — today they use the Explorer icon.
+
+Install now (~90 MB, downloaded from the official gyan.dev build)?
+
+Yes = install · No = ask later · Cancel = don't ask again</value></data>
+  <data name="M_Ffmpeg_baixando" xml:space="preserve"><value>Downloading and installing FFmpeg…</value></data>
+  <data name="M_Ffmpeg_instalado" xml:space="preserve"><value>FFmpeg installed — high-quality video/audio thumbs enabled</value></data>
+  <data name="M_Ffmpeg_enfileirado" xml:space="preserve"><value>FFmpeg download queued (see Tasks)</value></data>
 </root>
