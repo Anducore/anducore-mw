@@ -19,6 +19,9 @@ public class TaskQueueTests
 
         await Task.WhenAny(ran.Task, Task.Delay(5000));
         Assert.True(ran.Task.IsCompleted);
+        // status vira Completed no worker logo após o delegate — esperar transição
+        for (var i = 0; i < 500 && t.Status != TaskStatus.Completed; i++)
+            await Task.Delay(10);
         Assert.Equal(TaskStatus.Completed, t.Status);
         Assert.Equal(1.0, t.Progress, 3);
     }
