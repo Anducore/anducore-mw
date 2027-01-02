@@ -475,4 +475,11 @@ Sim = instalar · Não = perguntar depois · Cancelar = não perguntar mais</val
   <data name="K_Lembrar_pasta_aberta" xml:space="preserve"><value>Lembrar pasta aberta ao iniciar</value></data>
   <data name="K_Indexar_pasta_ao_navegar" xml:space="preserve"><value>Indexar pasta ao navegar (somente arquivos, sem subpastas)</value></data>
   <data name="M_Pasta_indexada" xml:space="preserve"><value>Pasta "{0}" indexada</value></data>
+  <data name="K_Gerenciar_catalogos" xml:space="preserve"><value>Gerenciar catálogos…</value></data>
+  <data name="K_Gerenciar_catalogos_2" xml:space="preserve"><value>Gerenciar catálogos</value></data>
+  <data name="K_Catalogos_gerenciar_desc" xml:space="preserve"><value>Conecte, crie e organize seus catálogos. Abrir um catálogo fecha as abas e a árvore atuais.</value></data>
+  <data name="K_Novo" xml:space="preserve"><value>Novo…</value></data>
+  <data name="K_Abrir_outro" xml:space="preserve"><value>Abrir outro…</value></data>
+  <data name="K_Remover_da_lista" xml:space="preserve"><value>Remover da lista</value></data>
+  <data name="K_Catalogo_atual" xml:space="preserve"><value>(atual)</value></data>
 </root>

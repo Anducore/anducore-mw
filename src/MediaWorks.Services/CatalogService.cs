@@ -134,6 +134,7 @@ public class CatalogService
 
     private void SaveLastCatalog()
     {
+        _ = RecentCatalogs; // garante lista carregada — senão serializa vazia
         Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
         var json = JsonSerializer.Serialize(new
         {
@@ -170,12 +171,48 @@ public class CatalogService
     private void TouchRecent(CatalogOptions options)
     {
         _ = RecentCatalogs; // garante carga da lista persistida
-        var label = DescribeConnection(options);
-        _recent.RemoveAll(r => r.ConnectionString == options.ConnectionString
+        MergeRecent(_recent, options);
+    }
+
+    /// <summary>
+    /// Insere/sobe a conexão ao topo dos conhecidos (máx. 32). Preserva nome
+    /// personalizado quando o usuário renomeou na tela de catálogos.
+    /// </summary>
+    internal static void MergeRecent(List<RecentCatalog> recent, CatalogOptions options)
+    {
+        var label = recent.FirstOrDefault(r =>
+            r.ConnectionString == options.ConnectionString
+            && r.Provider == options.Provider)?.Label
+            ?? DescribeConnection(options);
+        recent.RemoveAll(r => r.ConnectionString == options.ConnectionString
             && r.Provider == options.Provider);
-        _recent.Insert(0, new RecentCatalog(
+        recent.Insert(0, new RecentCatalog(
             options.Provider, options.ConnectionString, label));
-        if (_recent.Count > 8) _recent.RemoveRange(8, _recent.Count - 8);
+        if (recent.Count > 32) recent.RemoveRange(32, recent.Count - 32);
+    }
+
+    /// <summary>Remove um catálogo da lista de conhecidos (não apaga o banco).</summary>
+    public void RemoveRecent(RecentCatalog entry)
+    {
+        _ = RecentCatalogs;
+        RemoveFromList(_recent, entry);
+        SaveLastCatalog();
+    }
+
+    internal static void RemoveFromList(List<RecentCatalog> recent, RecentCatalog entry)
+        => recent.RemoveAll(r => r.ConnectionString == entry.ConnectionString
+            && r.Provider == entry.Provider);
+
+    /// <summary>Renomeia a entrada na lista de conhecidos.</summary>
+    public void RenameRecent(RecentCatalog entry, string label)
+    {
+        _ = RecentCatalogs;
+        var i = _recent.FindIndex(r =>
+            r.ConnectionString == entry.ConnectionString
+            && r.Provider == entry.Provider);
+        if (i < 0) return;
+        _recent[i] = entry with { Label = label };
+        SaveLastCatalog();
     }
 
     /// <summary>Rótulo curto da conexão: "LocalDB — MediaWorks" etc.</summary>

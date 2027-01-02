@@ -104,6 +104,8 @@ public partial class App : Application
             new NewCatalogDialog(vm) { Owner = window }.ShowDialog();
         vm.OpenCatalogRequested += (_, _) =>
             new NewCatalogDialog(vm, openMode: true) { Owner = window }.ShowDialog();
+        vm.ManageCatalogsRequested += (_, _) =>
+            new CatalogsDialog(vm) { Owner = window }.ShowDialog();
         vm.MigrateCatalogRequested += (_, _) =>
             new NewCatalogDialog(vm, forMigration: true) { Owner = window }.ShowDialog();
         vm.BatchRequested += (_, _) =>

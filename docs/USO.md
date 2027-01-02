@@ -26,6 +26,11 @@ busca, edição em lote e IA opcional. Sucessor espiritual do ThumbsPlus.
 string); *Abrir catálogo* abre um existente. Por padrão o último catálogo usado
 reabre ao iniciar — desligável em Opções → "Lembrar catálogo aberto". Opções →
 "Lembrar pasta aberta" reabre também a última pasta visitada.
+
+*Arquivo → Gerenciar catálogos* lista todos os catálogos conhecidos: abrir
+(duplo clique), criar novo, abrir outro por connection string, **renomear**
+(ex.: "Pessoal", "Trabalho") e remover da lista (não apaga o banco). Trocar de
+catálogo fecha todas as abas e a árvore — o app volta ao estado recém-aberto.
 *Ferramentas → Migrar catálogo* copia tudo (inclusive thumbnails) para outro
 banco — serve para backup e para trocar de provider. *Limpar catálogo* remove
 entradas cujos arquivos físicos sumiram.

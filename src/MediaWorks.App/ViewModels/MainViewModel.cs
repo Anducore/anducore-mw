@@ -61,6 +61,7 @@ public class MainViewModel : ObservableObject
             _ => _catalog.IsOpen);
         NewCatalogCommand = new RelayCommand(p => NewCatalogRequested?.Invoke(this, EventArgs.Empty));
         OpenCatalogCommand = new RelayCommand(p => OpenCatalogRequested?.Invoke(this, EventArgs.Empty));
+        ManageCatalogsCommand = new RelayCommand(p => ManageCatalogsRequested?.Invoke(this, EventArgs.Empty));
         ShowTasksCommand = new RelayCommand(_ => ShowTasksRequested?.Invoke(this, EventArgs.Empty));
         AboutCommand = new RelayCommand(_ => AboutRequested?.Invoke(this, EventArgs.Empty));
         OptionsCommand = new RelayCommand(_ => OptionsRequested?.Invoke(this, EventArgs.Empty));
@@ -222,6 +223,7 @@ public class MainViewModel : ObservableObject
 
     public event EventHandler? NewCatalogRequested;
     public event EventHandler? OpenCatalogRequested;
+    public event EventHandler? ManageCatalogsRequested;
     public event EventHandler? MigrateCatalogRequested;
     public event EventHandler? BatchRequested;
     public event EventHandler? ShowTasksRequested;
@@ -256,6 +258,7 @@ public class MainViewModel : ObservableObject
     public RelayCommand BatchCommand { get; }
     public RelayCommand NewCatalogCommand { get; }
     public RelayCommand OpenCatalogCommand { get; }
+    public RelayCommand ManageCatalogsCommand { get; }
     public RelayCommand ShowTasksCommand { get; }
     public RelayCommand AboutCommand { get; }
     public RelayCommand CheckUpdatesCommand { get; }
@@ -1467,17 +1470,27 @@ public class MainViewModel : ObservableObject
 
     private async Task CloseCatalog()
     {
+        await ResetCatalogUiAsync();
+        _catalog.Close();
+        CatalogStatus = Strings.Get("M_Sem_catalogo");
+        StatusLeft = Strings.Get("M_Catalogo_fechado");
+        await Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Volta a UI ao estado "recém-aberto sem pasta": encerra sessão,
+    /// para watchers, fecha todas as abas e a árvore. Usado ao fechar e
+    /// ao trocar de catálogo.
+    /// </summary>
+    private async Task ResetCatalogUiAsync()
+    {
         await EndSessionAsync();
         _watchers?.Sync([]);
-        _catalog.Close();
         Tabs.Clear();
         ActiveTab = null;
         BuildEmptyNav();
-        CatalogStatus = Strings.Get("M_Sem_catalogo");
-        StatusLeft = Strings.Get("M_Catalogo_fechado");
         Raise(nameof(CatalogIsOpen));
         ScanFolderCommand.RaiseCanExecuteChanged();
-        await Task.CompletedTask;
     }
 
     private void RefreshRecentCatalogs()
@@ -1485,6 +1498,26 @@ public class MainViewModel : ObservableObject
         RecentCatalogs.Clear();
         foreach (var r in _catalog.RecentCatalogs) RecentCatalogs.Add(r);
     }
+
+    /// <summary>Remove um catálogo da lista de conhecidos (não apaga o banco).</summary>
+    public void RemoveRecentCatalog(CatalogService.RecentCatalog r)
+    {
+        _catalog.RemoveRecent(r);
+        RefreshRecentCatalogs();
+    }
+
+    /// <summary>Renomeia um catálogo conhecido (ex.: "Pessoal", "Trabalho").</summary>
+    public void RenameRecentCatalog(CatalogService.RecentCatalog r, string label)
+    {
+        if (string.IsNullOrWhiteSpace(label)) return;
+        _catalog.RenameRecent(r, label.Trim());
+        RefreshRecentCatalogs();
+    }
+
+    /// <summary>True se a entrada é o catálogo atualmente aberto.</summary>
+    public bool IsCurrentCatalog(CatalogService.RecentCatalog r)
+        => _catalog.Options is { } o
+            && o.Provider == r.Provider && o.ConnectionString == r.ConnectionString;
 
     private async Task RemoveFromGallery()
     {
@@ -1591,6 +1624,8 @@ public class MainViewModel : ObservableObject
 
     public async Task CreateCatalogAsync(CatalogProvider provider, string connectionString)
     {
+        await ResetCatalogUiAsync();
+        _catalog.Close(); // libera lock/pool do catálogo anterior
         var opts = new CatalogOptions(provider, connectionString);
         await _catalog.CreateAsync(opts);
         await LoadNavAsync();
@@ -1601,9 +1636,14 @@ public class MainViewModel : ObservableObject
         Raise(nameof(CatalogIsOpen));
     }
 
-    /// <summary>Abre um catálogo existente (ex.: item de "recentes").</summary>
+    /// <summary>
+    /// Abre um catálogo existente (ex.: item de "recentes"/gerenciador).
+    /// Troca de catálogo reseta a UI ao estado recém-aberto.
+    /// </summary>
     public async Task<bool> OpenCatalogAsync(CatalogOptions opts)
     {
+        await ResetCatalogUiAsync();
+        _catalog.Close(); // libera lock/pool do catálogo anterior
         if (!await _catalog.OpenAsync(opts))
         {
             CatalogStatus = Strings.Get("M_Sem_catalogo");

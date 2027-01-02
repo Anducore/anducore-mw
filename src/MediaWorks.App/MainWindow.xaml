@@ -58,6 +58,7 @@
                         </Style>
                     </MenuItem.ItemContainerStyle>
                 </MenuItem>
+                <MenuItem Header="{loc:Loc K_Gerenciar_catalogos}" Command="{Binding ManageCatalogsCommand}"/>
                 <MenuItem Header="{loc:Loc K_Fechar_catalogo}" Command="{Binding CloseCatalogCommand}"/>
                 <Separator/>
                 <MenuItem Header="{loc:Loc K_Digitalizar_pasta}" Command="{Binding ScanFolderCommand}"

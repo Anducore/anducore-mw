@@ -475,4 +475,11 @@ Yes = install · No = ask later · Cancel = don't ask again</value></data>
   <data name="K_Lembrar_pasta_aberta" xml:space="preserve"><value>Remember open folder on startup</value></data>
   <data name="K_Indexar_pasta_ao_navegar" xml:space="preserve"><value>Index folder on browse (files only, no subfolders)</value></data>
   <data name="M_Pasta_indexada" xml:space="preserve"><value>Folder "{0}" indexed</value></data>
+  <data name="K_Gerenciar_catalogos" xml:space="preserve"><value>Manage catalogs…</value></data>
+  <data name="K_Gerenciar_catalogos_2" xml:space="preserve"><value>Manage catalogs</value></data>
+  <data name="K_Catalogos_gerenciar_desc" xml:space="preserve"><value>Connect, create and organize your catalogs. Opening a catalog closes the current tabs and tree.</value></data>
+  <data name="K_Novo" xml:space="preserve"><value>New…</value></data>
+  <data name="K_Abrir_outro" xml:space="preserve"><value>Open another…</value></data>
+  <data name="K_Remover_da_lista" xml:space="preserve"><value>Remove from list</value></data>
+  <data name="K_Catalogo_atual" xml:space="preserve"><value>(current)</value></data>
 </root>
