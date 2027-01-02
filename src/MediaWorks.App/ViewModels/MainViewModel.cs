@@ -60,7 +60,7 @@ public class MainViewModel : ObservableObject
         SemanticSearchCommand = new RelayCommand(async _ => await SemanticSearchUiAsync(),
             _ => _catalog.IsOpen);
         NewCatalogCommand = new RelayCommand(p => NewCatalogRequested?.Invoke(this, EventArgs.Empty));
-        OpenCatalogCommand = new RelayCommand(p => NewCatalogRequested?.Invoke(this, EventArgs.Empty));
+        OpenCatalogCommand = new RelayCommand(p => OpenCatalogRequested?.Invoke(this, EventArgs.Empty));
         ShowTasksCommand = new RelayCommand(_ => ShowTasksRequested?.Invoke(this, EventArgs.Empty));
         AboutCommand = new RelayCommand(_ => AboutRequested?.Invoke(this, EventArgs.Empty));
         OptionsCommand = new RelayCommand(_ => OptionsRequested?.Invoke(this, EventArgs.Empty));
@@ -221,6 +221,7 @@ public class MainViewModel : ObservableObject
     }
 
     public event EventHandler? NewCatalogRequested;
+    public event EventHandler? OpenCatalogRequested;
     public event EventHandler? MigrateCatalogRequested;
     public event EventHandler? BatchRequested;
     public event EventHandler? ShowTasksRequested;
@@ -426,13 +427,20 @@ public class MainViewModel : ObservableObject
 
     private async Task InitAsync()
     {
-        if (_catalog.Options is not null && await _catalog.OpenAsync(_catalog.Options))
+        var remember = Infrastructure.AppSettings.Get("rememberCatalog", true);
+        if (remember && _catalog.Options is not null
+            && await _catalog.OpenAsync(_catalog.Options))
         {
             await LoadNavAsync();
-            CatalogStatus = string.Format(Strings.Get("M_Conectado"), _catalog.Options.Provider);
+            CatalogStatus = string.Format(
+                Strings.Get("M_Conectado"), _catalog.Options.Provider);
+            await RestoreLastFolderAsync();
         }
         else
         {
+            // "lembrar catálogo" off: descarta o catálogo salvo no startup
+            if (!remember && _catalog.Options is not null)
+                _catalog.Close();
             BuildEmptyNav();
             CatalogStatus = Strings.Get("M_Sem_catalogo_longo");
         }
@@ -851,6 +859,38 @@ public class MainViewModel : ObservableObject
                 tab2.AddFile(f);
         }
         ActiveTab = tab2;
+        // "lembrar pasta aberta": persiste para restaurar no próximo início
+        Infrastructure.AppSettings.Set("lastFolderId",
+            fid.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Infrastructure.AppSettings.Set("lastFolderFsPath", node.FsPath);
+    }
+
+    /// <summary>
+    /// Reabre a última pasta visitada (startup, "lembrar pasta aberta"):
+    /// prefere o caminho do filesystem (rematerializa em qualquer catálogo),
+    /// caindo para o FolderId quando o nó não tinha path.
+    /// </summary>
+    private async Task RestoreLastFolderAsync()
+    {
+        if (!Infrastructure.AppSettings.Get("rememberFolder", true)) return;
+        try
+        {
+            var fsPath = Infrastructure.AppSettings.Get("lastFolderFsPath");
+            if (!string.IsNullOrEmpty(fsPath))
+            {
+                await OpenNodeAsync(new NavNode
+                {
+                    Name = Path.GetFileName(fsPath.TrimEnd('\\', '/'))
+                        is { Length: > 0 } n ? n : fsPath,
+                    FsPath = fsPath,
+                });
+                return;
+            }
+            if (long.TryParse(Infrastructure.AppSettings.Get("lastFolderId"), out var fid)
+                && await _catalog.GetFolderAsync(fid) is { } folder)
+                await OpenNodeAsync(new NavNode { FolderId = fid, Name = folder.Name });
+        }
+        catch { /* pasta pode não existir mais — ignora */ }
     }
 
     /// <summary>

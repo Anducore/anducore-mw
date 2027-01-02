@@ -11,11 +11,13 @@ public partial class NewCatalogDialog
 {
     private readonly MainViewModel _vm;
     private readonly bool _forMigration;
+    private readonly bool _openMode;
 
-    public NewCatalogDialog(MainViewModel vm, bool forMigration = false)
+    public NewCatalogDialog(MainViewModel vm, bool forMigration = false, bool openMode = false)
     {
         _vm = vm;
         _forMigration = forMigration;
+        _openMode = openMode;
         InitializeComponent();
         ProviderBox.ItemsSource = CatalogService.AvailableProviders;
         ProviderBox.SelectedIndex = 0;
@@ -23,6 +25,12 @@ public partial class NewCatalogDialog
         {
             Title = Strings.Get("M_Migrar_catalogo");
             CreateBtn.Content = Strings.Get("M_Migrar");
+        }
+        else if (openMode)
+        {
+            Title = Strings.Get("K_Abrir_catalogo");
+            HeaderText.Text = Strings.Get("K_Abrir_catalogo");
+            CreateBtn.Content = Strings.Get("K_Abrir");
         }
     }
 
@@ -39,22 +47,39 @@ public partial class NewCatalogDialog
     /// <summary>SQLite: seletor de arquivo — monta "Data Source=&lt;path&gt;" internamente.</summary>
     private void OnBrowse(object sender, RoutedEventArgs e)
     {
-        var dlg = new Microsoft.Win32.SaveFileDialog
+        // Abrir exige arquivo existente; criar aceita nome novo
+        var fileName = _openMode
+            ? OpenExisting() : SaveNew();
+        if (fileName is null) return;
+        // Dentro de DataDir grava relativo — portátil: acompanha o exe/pendrive
+        var dataDir = MediaWorks.Core.AppPaths.DataDir;
+        var rel = Path.GetRelativePath(dataDir, fileName);
+        ConnBox.Text = rel.StartsWith("..")
+            ? $"Data Source={fileName}"
+            : $"Data Source={rel}";
+
+        string? SaveNew()
         {
-            Title = Strings.Get("M_Selecionar_arquivo_catalogo"),
-            Filter = "MediaWorks (*.mwdb)|*.mwdb|SQLite (*.db;*.sqlite)|*.db;*.sqlite|Todos (*.*)|*.*",
-            DefaultExt = ".mwdb",
-            InitialDirectory = MediaWorks.Core.AppPaths.DataDir,
-            OverwritePrompt = false,
-        };
-        if (dlg.ShowDialog(this) == true)
+            var dlg = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = Strings.Get("M_Selecionar_arquivo_catalogo"),
+                Filter = "MediaWorks (*.mwdb)|*.mwdb|SQLite (*.db;*.sqlite)|*.db;*.sqlite|Todos (*.*)|*.*",
+                DefaultExt = ".mwdb",
+                InitialDirectory = MediaWorks.Core.AppPaths.DataDir,
+                OverwritePrompt = false,
+            };
+            return dlg.ShowDialog(this) == true ? dlg.FileName : null;
+        }
+
+        string? OpenExisting()
         {
-            // Dentro de DataDir grava relativo — portátil: acompanha o exe/pendrive
-            var dataDir = MediaWorks.Core.AppPaths.DataDir;
-            var rel = Path.GetRelativePath(dataDir, dlg.FileName);
-            ConnBox.Text = rel.StartsWith("..")
-                ? $"Data Source={dlg.FileName}"
-                : $"Data Source={rel}";
+            var dlg = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = Strings.Get("M_Selecionar_arquivo_catalogo"),
+                Filter = "MediaWorks (*.mwdb)|*.mwdb|SQLite (*.db;*.sqlite)|*.db;*.sqlite|Todos (*.*)|*.*",
+                InitialDirectory = MediaWorks.Core.AppPaths.DataDir,
+            };
+            return dlg.ShowDialog(this) == true ? dlg.FileName : null;
         }
     }
 
@@ -74,6 +99,17 @@ public partial class NewCatalogDialog
             {
                 await _vm.MigrateCatalogAsync(opt.Provider, ConnBox.Text.Trim());
                 StatusText.Text = Strings.Get("M_Migracao_enfileirada");
+            }
+            else if (_openMode)
+            {
+                if (!await _vm.OpenCatalogAsync(
+                        new MediaWorks.Data.CatalogOptions(opt.Provider, ConnBox.Text.Trim())))
+                {
+                    StatusText.Foreground = System.Windows.Media.Brushes.OrangeRed;
+                    StatusText.Text = Strings.Get("M_Falha_conectar_catalogo");
+                    CreateBtn.IsEnabled = true;
+                    return;
+                }
             }
             else
             {

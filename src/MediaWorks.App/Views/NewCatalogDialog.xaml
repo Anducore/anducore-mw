@@ -15,7 +15,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="{loc:Loc K_Criar_novo_catalogo}" FontSize="18" FontWeight="SemiBold"/>
+        <TextBlock x:Name="HeaderText" Text="{loc:Loc K_Criar_novo_catalogo}" FontSize="18" FontWeight="SemiBold"/>
         <TextBlock Grid.Row="1" Margin="0,10,0,4" Foreground="{DynamicResource MutedBrush}"
                    Text="{loc:Loc K_Escolha_o_banco_de_dados_do_catalogo_Engines_cli}"
                    TextWrapping="Wrap"/>

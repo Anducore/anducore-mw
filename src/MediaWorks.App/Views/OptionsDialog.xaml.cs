@@ -20,6 +20,8 @@ public partial class OptionsDialog
         };
         CheckUpdatesBox.IsChecked = AppSettings.Get("checkUpdatesOnStart", true);
         AutoIndexBox.IsChecked = AppSettings.Get("autoIndexOnNavigate", true);
+        RememberCatalogBox.IsChecked = AppSettings.Get("rememberCatalog", true);
+        RememberFolderBox.IsChecked = AppSettings.Get("rememberFolder", true);
         WatchBox.IsChecked = AppSettings.Get("watchFolders", true);
         XmpBox.IsChecked = AppSettings.Get("writeXmpSidecars", false);
         AiBox.SelectedIndex = AppSettings.Get("aiProvider") switch
@@ -36,6 +38,10 @@ public partial class OptionsDialog
         CheckUpdatesBox.Unchecked += (_, _) => AppSettings.Set("checkUpdatesOnStart", false);
         AutoIndexBox.Checked += (_, _) => AppSettings.Set("autoIndexOnNavigate", true);
         AutoIndexBox.Unchecked += (_, _) => AppSettings.Set("autoIndexOnNavigate", false);
+        RememberCatalogBox.Checked += (_, _) => AppSettings.Set("rememberCatalog", true);
+        RememberCatalogBox.Unchecked += (_, _) => AppSettings.Set("rememberCatalog", false);
+        RememberFolderBox.Checked += (_, _) => AppSettings.Set("rememberFolder", true);
+        RememberFolderBox.Unchecked += (_, _) => AppSettings.Set("rememberFolder", false);
         WatchBox.Checked += (_, _) => AppSettings.Set("watchFolders", true);
         WatchBox.Unchecked += (_, _) => AppSettings.Set("watchFolders", false);
         AiBox.SelectionChanged += (_, _) =>

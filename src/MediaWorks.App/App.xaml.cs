@@ -102,6 +102,8 @@ public partial class App : Application
         var window = new MainWindow { DataContext = vm };
         vm.NewCatalogRequested += (_, _) =>
             new NewCatalogDialog(vm) { Owner = window }.ShowDialog();
+        vm.OpenCatalogRequested += (_, _) =>
+            new NewCatalogDialog(vm, openMode: true) { Owner = window }.ShowDialog();
         vm.MigrateCatalogRequested += (_, _) =>
             new NewCatalogDialog(vm, forMigration: true) { Owner = window }.ShowDialog();
         vm.BatchRequested += (_, _) =>

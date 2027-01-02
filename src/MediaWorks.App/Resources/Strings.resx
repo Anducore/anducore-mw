@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -471,6 +471,8 @@ Sim = instalar · Não = perguntar depois · Cancelar = não perguntar mais</val
   <data name="M_Selecionar_arquivo_catalogo" xml:space="preserve"><value>Selecionar o arquivo do catálogo</value></data>
   <data name="K_Indexar_esta_pasta" xml:space="preserve"><value>Indexar esta pasta</value></data>
   <data name="K_Indexar_pasta_e_subpastas" xml:space="preserve"><value>Indexar pasta e subpastas</value></data>
+  <data name="K_Lembrar_catalogo_aberto" xml:space="preserve"><value>Lembrar catálogo aberto ao iniciar</value></data>
+  <data name="K_Lembrar_pasta_aberta" xml:space="preserve"><value>Lembrar pasta aberta ao iniciar</value></data>
   <data name="K_Indexar_pasta_ao_navegar" xml:space="preserve"><value>Indexar pasta ao navegar (somente arquivos, sem subpastas)</value></data>
   <data name="M_Pasta_indexada" xml:space="preserve"><value>Pasta "{0}" indexada</value></data>
 </root>

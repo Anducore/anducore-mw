@@ -22,8 +22,10 @@ busca, edição em lote e IA opcional. Sucessor espiritual do ThumbsPlus.
 
 ## Catálogos
 
-*Arquivo → Novo catálogo / Abrir catálogo*: escolha o banco e a connection string.
-Vários catálogos podem ser criados; o último usado reabre ao iniciar.
+*Arquivo → Novo catálogo* cria um catálogo novo (escolha o banco e a connection
+string); *Abrir catálogo* abre um existente. Por padrão o último catálogo usado
+reabre ao iniciar — desligável em Opções → "Lembrar catálogo aberto". Opções →
+"Lembrar pasta aberta" reabre também a última pasta visitada.
 *Ferramentas → Migrar catálogo* copia tudo (inclusive thumbnails) para outro
 banco — serve para backup e para trocar de provider. *Limpar catálogo* remove
 entradas cujos arquivos físicos sumiram.
