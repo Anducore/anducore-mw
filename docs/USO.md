@@ -84,6 +84,12 @@ detectado, o app oferece instalação automática (~90 MB, build oficial gyan.de
 Formatos extras via **plugins**
 (`DataDir/plugins`, ver `docs/PLUGINS.md`).
 
+**Opções → Formatos** lista todos os formatos suportados, agrupados por tipo
+(imagens, RAW, vídeos, áudio, fontes, vetores, 3D, documentos, arquivos
+compactados), com uma caixa por extensão e caixa de grupo para marcar/desmarcar
+o tipo inteiro. Extensões desmarcadas **não são catalogadas nem exibidas** —
+arquivos já catalogados ficam ocultos (não apagados) e voltam ao reabilitar.
+
 ## IA (opcional, desligada por padrão)
 
 Opções → provedor: **modelo local ONNX (CLIP)** — baixe `image_encoder.onnx`,

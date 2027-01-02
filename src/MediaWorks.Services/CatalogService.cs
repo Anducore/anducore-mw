@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using MediaWorks.Core.Entities;
 using MediaWorks.Core.Storage;
 using MediaWorks.Data;
@@ -383,13 +383,13 @@ public class CatalogService
     {
         if (Options is null) return [];
         await using var ctx = CreateContext();
-        return await ctx.Files
+        return Enabled(await ctx.Files
             .Include(f => f.Folder).ThenInclude(f => f.Volume)
             .Include(f => f.Thumbnail)
             .Where(f => f.CreatedUtc.Year == year)
             .OrderBy(f => f.CreatedUtc)
             .Take(2000)
-            .ToListAsync(ct);
+            .ToListAsync(ct));
     }
 
     /// <summary>Arquivos com rating ≥ mínimo (nó "Favoritas").</summary>
@@ -398,12 +398,12 @@ public class CatalogService
     {
         if (Options is null) return [];
         await using var ctx = CreateContext();
-        return await ctx.Files
+        return Enabled(await ctx.Files
             .Include(f => f.Folder).ThenInclude(f => f.Volume)
             .Include(f => f.Thumbnail)
             .Where(f => f.Rating >= minRating)
             .OrderByDescending(f => f.Rating).ThenBy(f => f.Name)
-            .ToListAsync(ct);
+            .ToListAsync(ct));
     }
 
     /// <summary>
@@ -727,11 +727,11 @@ public class CatalogService
         {
             var rule = System.Text.Json.JsonSerializer.Deserialize<SmartGalleryRule>(json);
             if (rule is not null)
-                return await ApplySmartRule(ctx.Files
+                return Enabled(await ApplySmartRule(ctx.Files
                         .Include(f => f.Folder).ThenInclude(f => f.Volume)
                         .Include(f => f.Thumbnail)
                         .Include(f => f.FileKeywords).ThenInclude(fk => fk.Keyword), rule)
-                    .OrderBy(f => f.Name).ToListAsync(ct);
+                    .OrderBy(f => f.Name).ToListAsync(ct));
         }
         var items = await ctx.GalleryItems
             .Where(gi => gi.GalleryId == galleryId)
@@ -993,12 +993,12 @@ public class CatalogService
         if (Options is null) return [];
         var list = ids.ToList();
         await using var ctx = CreateContext();
-        return await ctx.Files
+        return Enabled(await ctx.Files
             .Include(f => f.Folder).ThenInclude(f => f.Volume)
             .Include(f => f.FileKeywords).ThenInclude(fk => fk.Keyword)
             .Include(f => f.Annotation)
             .Where(f => list.Contains(f.Id))
-            .ToListAsync(ct);
+            .ToListAsync(ct));
     }
 
     /// <summary>Apaga thumbnails de arquivos (para regeneração).</summary>
@@ -1040,12 +1040,12 @@ public class CatalogService
         if (Options is null) return [];
         var kw = keyword.Trim().ToLowerInvariant();
         await using var ctx = CreateContext();
-        return await ctx.Files
+        return Enabled(await ctx.Files
             .Include(f => f.Folder).ThenInclude(f => f.Volume)
             .Include(f => f.Thumbnail)
             .Where(f => f.FileKeywords.Any(fk => fk.Keyword.Name == kw))
             .OrderBy(f => f.Name)
-            .ToListAsync(ct);
+            .ToListAsync(ct));
     }
 
     /// <summary>Busca global: nome/extensão do arquivo, keywords e anotações.</summary>
@@ -1064,7 +1064,7 @@ public class CatalogService
             .OrderBy(f => f.Name)
             .Take(2000)
             .ToListAsync(ct);
-        return files;
+        return Enabled(files);
     }
 
     /// <summary>Busca avançada por critérios estruturados (AND entre os campos).</summary>
@@ -1106,7 +1106,7 @@ public class CatalogService
                 v.UserField.Name == c.FieldName &&
                 (c.FieldValue == null || v.Value!.Contains(c.FieldValue))));
 
-        return await q.OrderBy(f => f.Name).Take(2000).ToListAsync(ct);
+        return Enabled(await q.OrderBy(f => f.Name).Take(2000).ToListAsync(ct));
     }
 
     /// <summary>Arquivos com metadados GPS (para o mapa interativo).</summary>
@@ -1114,10 +1114,10 @@ public class CatalogService
     {
         if (Options is null) return [];
         await using var ctx = CreateContext();
-        return await ctx.Files
+        return Enabled(await ctx.Files
             .Include(f => f.Folder).ThenInclude(f => f.Volume)
             .Where(f => f.MetadataJson != null && f.MetadataJson.Contains("GPS Latitude"))
-            .ToListAsync(ct);
+            .ToListAsync(ct));
     }
 
     /// <summary>Arquivos com rostos detectados por IA (MetadataJson.faces).</summary>
@@ -1125,24 +1125,28 @@ public class CatalogService
     {
         if (Options is null) return [];
         await using var ctx = CreateContext();
-        return await ctx.Files
+        return Enabled(await ctx.Files
             .Include(f => f.Thumbnail)
             .Include(f => f.Folder).ThenInclude(f => f.Volume)
             .Where(f => f.MetadataJson != null && f.MetadataJson.Contains("\"faces\":"))
             .OrderBy(f => f.Name).Take(5000)
-            .ToListAsync(ct);
+            .ToListAsync(ct));
     }
+
+    /// <summary>Aplica o filtro de formatos desabilitados (Opções → Formatos).</summary>
+    private static List<FileItem> Enabled(List<FileItem> items)
+        => FormatFilter.Enabled(items, f => f.Extension);
 
     public async Task<List<FileItem>> GetFilesAsync(long folderId, CancellationToken ct = default)
     {
         if (Options is null) return [];
         await using var ctx = CreateContext();
-        return await ctx.Files
+        return Enabled(await ctx.Files
             .Include(f => f.Thumbnail)
             .Include(f => f.Folder).ThenInclude(f => f.Volume)
             .Include(f => f.FileKeywords).ThenInclude(fk => fk.Keyword)
             .Where(f => f.FolderId == folderId)
             .OrderBy(f => f.Name)
-            .ToListAsync(ct);
+            .ToListAsync(ct));
     }
 }

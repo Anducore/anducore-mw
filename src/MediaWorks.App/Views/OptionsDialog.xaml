@@ -8,7 +8,14 @@
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         Title="{loc:Loc K_Opcoes_MediaWorks}"
         Background="{DynamicResource BgBrush}">
-    <Grid Margin="24">
+    <DockPanel Margin="24">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="{loc:Loc K_Fechar}" Width="90" Click="OnCloseClick" IsDefault="True"/>
+        </StackPanel>
+    <TabControl>
+        <TabItem Header="{loc:Loc K_Geral}">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -102,10 +109,13 @@
             <TextBlock x:Name="CatalogText" Margin="0,14,0,0" FontSize="11"
                        Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
         </StackPanel>
-
-        <StackPanel Grid.Row="4" Orientation="Horizontal"
-                    HorizontalAlignment="Right">
-            <Button Content="{loc:Loc K_Fechar}" Width="90" Click="OnCloseClick" IsDefault="True"/>
-        </StackPanel>
     </Grid>
+        </TabItem>
+        <TabItem Header="{loc:Loc K_Formatos}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="620">
+                <StackPanel x:Name="FormatsPanel" Margin="0,12,0,4"/>
+            </ScrollViewer>
+        </TabItem>
+    </TabControl>
+    </DockPanel>
 </ui:FluentWindow>

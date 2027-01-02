@@ -130,6 +130,10 @@ public class ScanService
             .ToDictionaryAsync(f => f.Name, ct);
         foreach (var fe in fileEntries)
         {
+            // formatos desabilitados (Opções → Formatos): não cataloga e não
+            // atualiza — o registro existente fica preservado mas oculto
+            if (!FormatFilter.IsEnabled(Path.GetExtension(fe.Name)))
+                continue;
             if (existing.TryGetValue(fe.Name, out var fi))
             {
                 fi.Size = fe.Size;

@@ -90,6 +90,7 @@ public partial class App : Application
         }
         Infrastructure.ThemeService.ApplySaved();
         Localization.LocalizationService.ApplySaved();
+        Services.FormatFilter.Parse(Infrastructure.AppSettings.Get("disabledFormats"));
         Services.Thumbnails.FfmpegThumbnailService.FfmpegPath =
             Infrastructure.AppSettings.Get("ffmpegPath");
         if (int.TryParse(Infrastructure.AppSettings.Get("ffmpegSeek"), out var ffseek))

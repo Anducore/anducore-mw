@@ -1,15 +1,20 @@
 using System.Windows;
 using System.Windows.Controls;
 using MediaWorks.App.Infrastructure;
+using MediaWorks.Core.Catalog;
+using MediaWorks.Core.Entities;
 using MediaWorks.Services;
 
 namespace MediaWorks.App.Views;
 
 public partial class OptionsDialog
 {
+    private bool _formatsUpdating;
+
     public OptionsDialog(string catalogInfo)
     {
         InitializeComponent();
+        BuildFormatsTab();
         ThemeBox.SelectedIndex = ThemeService.IsLight ? 0 : 1;
         LangBox.SelectedIndex = Localization.LocalizationService.Current == "en" ? 1 : 0;
         LangBox.SelectionChanged += (_, _) =>
@@ -120,4 +125,103 @@ public partial class OptionsDialog
     }
 
     private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
+
+    /// <summary>
+    /// Guia Formatos: uma checkbox por extensão suportada, agrupada por kind
+    /// com checkbox de grupo tri-state (marcar/desmarcar todos do grupo).
+    /// Desmarcada = não cataloga nem exibe.
+    /// </summary>
+    private void BuildFormatsTab()
+    {
+        var text = (System.Windows.Media.Brush)FindResource("TextBrush");
+        var muted = (System.Windows.Media.Brush)FindResource("MutedBrush");
+
+        FormatsPanel.Children.Add(new TextBlock
+        {
+            Text = Localization.Strings.Get("K_Formatos_desc"),
+            Foreground = muted, TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 0, 0, 12)
+        });
+
+        var groups = new (FileKind Kind, string Name)[]
+        {
+            (FileKind.Image, Localization.Strings.Get("K_Imagens")),
+            (FileKind.Raw, "RAW"),
+            (FileKind.Video, Localization.Strings.Get("K_Videos")),
+            (FileKind.Audio, Localization.Strings.Get("K_Audio")),
+            (FileKind.Font, Localization.Strings.Get("K_Fontes")),
+            (FileKind.Vector, Localization.Strings.Get("K_Vetores")),
+            (FileKind.Model3D, "3D"),
+            (FileKind.Document, Localization.Strings.Get("K_Documentos")),
+            (FileKind.Archive, Localization.Strings.Get("K_Arquivos_compactados")),
+        };
+
+        var allBoxes = new List<CheckBox>();
+        foreach (var (kind, name) in groups)
+        {
+            if (!FileKindClassifier.ExtensionsByKind.TryGetValue(kind, out var exts))
+                continue;
+
+            var boxes = new List<CheckBox>();
+            var header = new CheckBox
+            {
+                Content = name, FontWeight = FontWeights.SemiBold,
+                IsThreeState = true, Foreground = text,
+                Margin = new Thickness(0, 4, 0, 0)
+            };
+            var wrap = new WrapPanel { Margin = new Thickness(20, 2, 0, 10) };
+
+            foreach (var ext in exts)
+            {
+                var cb = new CheckBox
+                {
+                    Content = ext, Width = 88,
+                    Margin = new Thickness(0, 3, 6, 0),
+                    IsChecked = FormatFilter.IsEnabled(ext),
+                    Foreground = text
+                };
+                cb.Checked += (_, _) => OnFormatChanged(boxes, header);
+                cb.Unchecked += (_, _) => OnFormatChanged(boxes, header);
+                wrap.Children.Add(cb);
+                boxes.Add(cb);
+                allBoxes.Add(cb);
+            }
+
+            // Click no grupo: tudo marcado → desmarca; senão → marca todos
+            header.Click += (_, _) =>
+            {
+                var all = boxes.All(b => b.IsChecked == true);
+                _formatsUpdating = true;
+                foreach (var b in boxes) b.IsChecked = !all;
+                _formatsUpdating = false;
+                OnFormatChanged(boxes, header);
+            };
+
+            UpdateGroupState(boxes, header);
+            FormatsPanel.Children.Add(header);
+            FormatsPanel.Children.Add(wrap);
+        }
+
+        _allFormatBoxes = allBoxes;
+    }
+
+    private List<CheckBox> _allFormatBoxes = [];
+
+    private void OnFormatChanged(List<CheckBox> boxes, CheckBox header)
+    {
+        if (_formatsUpdating) return;
+        UpdateGroupState(boxes, header);
+        var disabled = _allFormatBoxes
+            .Where(b => b.IsChecked != true)
+            .Select(b => (string)b.Content);
+        FormatFilter.SetDisabled(disabled);
+        AppSettings.Set("disabledFormats", FormatFilter.Serialize());
+    }
+
+    private static void UpdateGroupState(List<CheckBox> boxes, CheckBox header)
+    {
+        var n = boxes.Count(b => b.IsChecked == true);
+        var state = n == 0 ? false : n == boxes.Count ? true : (bool?)null;
+        if (header.IsChecked != state) header.IsChecked = state;
+    }
 }

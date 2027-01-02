@@ -482,4 +482,10 @@ Yes = install · No = ask later · Cancel = don't ask again</value></data>
   <data name="K_Abrir_outro" xml:space="preserve"><value>Open another…</value></data>
   <data name="K_Remover_da_lista" xml:space="preserve"><value>Remove from list</value></data>
   <data name="K_Catalogo_atual" xml:space="preserve"><value>(current)</value></data>
+  <data name="K_Formatos" xml:space="preserve"><value>Formats</value></data>
+  <data name="K_Formatos_desc" xml:space="preserve"><value>Uncheck the formats MediaWorks should not display or catalog.</value></data>
+  <data name="K_Audio" xml:space="preserve"><value>Audio</value></data>
+  <data name="K_Vetores" xml:space="preserve"><value>Vectors</value></data>
+  <data name="K_Documentos" xml:space="preserve"><value>Documents</value></data>
+  <data name="K_Arquivos_compactados" xml:space="preserve"><value>Archives</value></data>
 </root>
