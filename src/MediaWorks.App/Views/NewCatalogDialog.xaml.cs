@@ -47,7 +47,14 @@ public partial class NewCatalogDialog
             OverwritePrompt = false,
         };
         if (dlg.ShowDialog(this) == true)
-            ConnBox.Text = $"Data Source={dlg.FileName}";
+        {
+            // Dentro de DataDir grava relativo — portátil: acompanha o exe/pendrive
+            var dataDir = MediaWorks.Core.AppPaths.DataDir;
+            var rel = Path.GetRelativePath(dataDir, dlg.FileName);
+            ConnBox.Text = rel.StartsWith("..")
+                ? $"Data Source={dlg.FileName}"
+                : $"Data Source={rel}";
+        }
     }
 
     private void OnCancel(object sender, RoutedEventArgs e) => Close();

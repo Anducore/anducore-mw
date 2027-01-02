@@ -13,6 +13,12 @@ busca, edição em lote e IA opcional. Sucessor espiritual do ThumbsPlus.
 - O catálogo padrão usa **SQL Server LocalDB** (instalado junto ao Windows via
   `scripts/Install-LocalDB.ps1` se ausente). PostgreSQL, MySQL/MariaDB e Oracle
   também são suportados — escolha em *Arquivo → Novo catálogo*.
+- **SQLite (instância única)**: opção para uso sem servidor — o arquivo `.mwdb`
+  fica em `Data Source` e, se o caminho for relativo (padrão sugerido), é
+  resolvido dentro de `DataDir`. No modo portátil o catálogo viaja junto com o
+  app no pendrive. **Apenas uma instância** pode abrir um `.mwdb` por vez
+  (um lockfile `.mwlock` bloqueia a segunda); para catálogo compartilhado em
+  rede use um engine client/server.
 
 ## Catálogos
 

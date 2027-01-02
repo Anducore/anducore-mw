@@ -44,6 +44,12 @@ jobs:
           New-Item -ItemType File -Path artifacts/app/MediaWorks.portable -Force | Out-Null
           Compress-Archive -Path artifacts/app/* `
             -DestinationPath "artifacts/MediaWorks-$tag-win-x64.zip"
+          # o Portable.zip do Velopack também é portátil de verdade —
+          # sem o marcador ele rodava em modo instalado (%LocalAppData%)
+          Get-Item artifacts/releases/*-Portable.zip | ForEach-Object {
+            Compress-Archive -Path artifacts/app/MediaWorks.portable `
+              -DestinationPath $_.FullName -Update
+          }
 
       - name: GitHub Release
         uses: softprops/action-gh-release@v2

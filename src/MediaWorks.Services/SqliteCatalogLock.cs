@@ -14,26 +14,17 @@ public sealed class SqliteCatalogLock : IDisposable
 
     public string? LockPath { get; private set; }
 
-    /// <summary>Extrai o caminho do arquivo de uma connection string SQLite.</summary>
+    /// <summary>Extrai o caminho absoluto do arquivo de uma connection string SQLite.</summary>
     public static string? DatabaseFile(string connectionString)
-    {
-        foreach (var part in connectionString.Split(';', StringSplitOptions.RemoveEmptyEntries))
-        {
-            var kv = part.Split('=', 2);
-            if (kv.Length == 2 && kv[0].Trim().Equals("Data Source", StringComparison.OrdinalIgnoreCase))
-            {
-                var path = kv[1].Trim();
-                return path.Length == 0 || path.StartsWith(':') ? null : path;
-            }
-        }
-        return null;
-    }
+        => SqliteDataSource.ExtractFile(connectionString);
 
     /// <summary>Tenta adquirir o lock; devolve false se outra instância já o detém.</summary>
     public bool TryAcquire(string databaseFile)
     {
         Release();
         LockPath = databaseFile + ".mwlock";
+        var dir = Path.GetDirectoryName(LockPath);
+        if (dir is not null) Directory.CreateDirectory(dir);
         try
         {
             _stream = new FileStream(

@@ -65,7 +65,7 @@ public class CatalogService
     public static IReadOnlyList<CatalogProviderOption> AvailableProviders { get; } =
     [
         new(CatalogProvider.Sqlite, "SQLite — arquivo local (instância única)",
-            $"Data Source={Path.Combine(MediaWorks.Core.AppPaths.DataDir, "MediaWorks.mwdb")}"),
+            "Data Source=MediaWorks.mwdb"), // relativo: resolve em DataDir (portátil: <exe>\Data)
         new(CatalogProvider.SqlServer, "SQL Server LocalDB (local)",
             @"Server=(localdb)\MSSQLLocalDB;Database=MediaWorks;Integrated Security=true"),
         new(CatalogProvider.SqlServer, "SQL Server",
@@ -270,6 +270,9 @@ public class CatalogService
 
     public void Close()
     {
+        // pool do Microsoft.Data.Sqlite segura o handle do .mwdb — limpar ao fechar
+        if (Options?.Provider == CatalogProvider.Sqlite)
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         _sqliteLock.Release();
         Options = null;
         SaveLastCatalog();

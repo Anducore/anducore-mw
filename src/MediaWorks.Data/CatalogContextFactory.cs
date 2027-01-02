@@ -24,7 +24,8 @@ public static class CatalogContextFactory
                 b.UseOracle(options.ConnectionString);
                 break;
             case CatalogProvider.Sqlite:
-                b.UseSqlite(options.ConnectionString);
+                b.UseSqlite(SqliteDataSource.NormalizeConnectionString(
+                    options.ConnectionString));
                 break;
             default:
                 throw new NotSupportedException(

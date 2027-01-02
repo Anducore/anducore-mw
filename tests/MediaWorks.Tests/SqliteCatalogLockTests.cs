@@ -65,3 +65,43 @@ public class SqliteCatalogLockTests
         finally { Directory.Delete(dir, true); }
     }
 }
+
+public class SqliteDataSourceTests
+{
+    [Fact]
+    public void ResolveFile_Absolute_PassesThrough()
+        => Assert.Equal(Path.GetFullPath("C:/cat/x.db"),
+            SqliteDataSource.ResolveFile("C:/cat/x.db"));
+
+    [Fact]
+    public void ResolveFile_Relative_AnchorsInDataDir()
+        => Assert.Equal(Path.Combine(MediaWorks.Core.AppPaths.DataDir, "cat", "x.db"),
+            SqliteDataSource.ResolveFile(Path.Combine("cat", "x.db")));
+
+    [Fact]
+    public void ExtractFile_Relative_ResolvesAbsolute()
+    {
+        var f = SqliteDataSource.ExtractFile("Data Source=fotos.mwdb");
+        Assert.NotNull(f);
+        Assert.True(Path.IsPathRooted(f));
+        Assert.EndsWith("fotos.mwdb", f);
+    }
+
+    [Fact]
+    public void ExtractFile_SkipsMemoryAndUri()
+    {
+        Assert.Null(SqliteDataSource.ExtractFile("Data Source=:memory:"));
+        Assert.Null(SqliteDataSource.ExtractFile("Data Source=file:memdb1?mode=memory&cache=shared"));
+    }
+
+    [Fact]
+    public void Normalize_KeepsNonFile_AndResolvesRelative()
+    {
+        Assert.Equal("Data Source=:memory:",
+            SqliteDataSource.NormalizeConnectionString("Data Source=:memory:"));
+        var n = SqliteDataSource.NormalizeConnectionString("Data Source=rel.mwdb;Mode=ReadWriteCreate");
+        Assert.Contains("Mode=ReadWriteCreate", n);
+        var resolved = SqliteDataSource.ExtractFile(n);
+        Assert.Equal(Path.Combine(MediaWorks.Core.AppPaths.DataDir, "rel.mwdb"), resolved);
+    }
+}
