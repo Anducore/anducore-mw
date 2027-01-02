@@ -54,6 +54,18 @@ public class FileSizeConverter : IValueConverter
     public object ConvertBack(object v, Type t, object p, CultureInfo c) => Binding.DoNothing;
 }
 
+/// <summary>double → double × fator (ConverterParameter, padrão 1).</summary>
+public class MultiplyConverter : IValueConverter
+{
+    public object Convert(object value, Type t, object p, CultureInfo c)
+        => value is double d
+            ? d * (double.TryParse(p as string,
+                System.Globalization.NumberStyles.Float, CultureInfo.InvariantCulture,
+                out var f) ? f : 1.0)
+            : 0.0;
+    public object ConvertBack(object v, Type t, object p, CultureInfo c) => Binding.DoNothing;
+}
+
 /// <summary>double → GridLength proporcional (altura do thumb = largura × fator).</summary>
 public class ThumbHeightConverter : IValueConverter
 {

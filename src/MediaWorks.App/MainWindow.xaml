@@ -262,7 +262,8 @@
         <Grid Grid.Row="3">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="235" MinWidth="160"/>
-                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*" MinWidth="300"/>
+                <ColumnDefinition Width="5"/>
                 <ColumnDefinition x:Name="DetailsCol" Width="300" MinWidth="200"/>
             </Grid.ColumnDefinitions>
 
@@ -592,17 +593,24 @@
             </Grid>
 
             <!-- DETAILS -->
-            <Border Grid.Column="2" Background="{DynamicResource PanelBrush}"
+            <GridSplitter Grid.Column="2" HorizontalAlignment="Stretch"
+                          ResizeBehavior="PreviousAndNext" Background="Transparent"
+                          DragCompleted="OnDetailsSplitterDrag"/>
+
+            <Border Grid.Column="3" Background="{DynamicResource PanelBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1,0,0,0">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <TextBlock Text="{loc:Loc K_DETALHES}" FontSize="11" Foreground="{DynamicResource MutedBrush}"
                                    Margin="14,12,14,8"/>
-                        <Border Margin="14,0" Height="165" CornerRadius="9" Background="{DynamicResource ThumbBgBrush}">
+                        <Border Margin="14,0" CornerRadius="9" Background="{DynamicResource ThumbBgBrush}"
+                                Height="{Binding ActualWidth, RelativeSource={RelativeSource Self},
+                                         Converter={StaticResource Mul}, ConverterParameter=0.74}">
                             <Grid>
                                 <Image Source="{Binding SelectedFile.ThumbnailData,
                                                Converter={StaticResource BytesToImage}}"
-                                       Stretch="Uniform"/>
+                                       Stretch="Uniform"
+                                       RenderOptions.BitmapScalingMode="Fant"/>
                                 <TextBlock Text="{Binding SelectedFile.KindBadge}"
                                            HorizontalAlignment="Right" VerticalAlignment="Top"
                                            Margin="0,8,8,0" Padding="7,2" FontSize="9.5"

@@ -11,12 +11,25 @@ public partial class MainWindow
     public MainWindow()
     {
         InitializeComponent();
+        DetailsCol.Width = new GridLength(SavedDetailsWidth());
         DataContextChanged += (_, _) =>
         {
             if (Vm is not null)
                 Vm.InvertSelectionRequested += OnInvertSelection;
         };
     }
+
+    private static double SavedDetailsWidth()
+        => double.TryParse(Infrastructure.AppSettings.Get("detailsWidth"),
+            System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture,
+            out var w) && w >= 200 ? w : 300;
+
+    private void OnDetailsSplitterDrag(object sender,
+        System.Windows.Controls.Primitives.DragCompletedEventArgs e)
+        => Infrastructure.AppSettings.Set("detailsWidth",
+            DetailsCol.ActualWidth.ToString("F0",
+                System.Globalization.CultureInfo.InvariantCulture));
 
     private void OnInvertSelection(object? sender, EventArgs e)
     {
@@ -122,7 +135,7 @@ public partial class MainWindow
     {
         if (!IsInitialized) return; // dispara durante o load do XAML
         var visible = sender is MenuItem mi && mi.IsChecked;
-        DetailsCol.Width = visible ? new GridLength(300) : new GridLength(0);
+        DetailsCol.Width = visible ? new GridLength(SavedDetailsWidth()) : new GridLength(0);
     }
 
     private void OnRatingMenuClick(object sender, RoutedEventArgs e)
