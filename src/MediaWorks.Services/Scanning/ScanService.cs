@@ -103,45 +103,7 @@ public class ScanService
             await foreach (var e in storage.EnumerateAsync(abs, ct))
                 (e.Kind == StorageEntryKind.Directory ? dirEntries : fileEntries).Add(e);
 
-            // Upsert de arquivos da pasta
-            var fileIds = new List<long>();
-            var existing = await ctx.Files
-                .Where(f => f.FolderId == folder.Id)
-                .ToDictionaryAsync(f => f.Name, ct);
-            foreach (var fe in fileEntries)
-            {
-                if (existing.TryGetValue(fe.Name, out var fi))
-                {
-                    fi.Size = fe.Size;
-                    fi.ModifiedUtc = fe.ModifiedUtc;
-                    fi.Kind = FileKindClassifier.Classify(fe.Name);
-                    fi.Extension = Path.GetExtension(fe.Name).TrimStart('.').ToLowerInvariant();
-                }
-                else
-                {
-                    fi = new FileItem
-                    {
-                        FolderId = folder.Id,
-                        Name = fe.Name,
-                        Extension = Path.GetExtension(fe.Name).TrimStart('.').ToLowerInvariant(),
-                        Kind = FileKindClassifier.Classify(fe.Name),
-                        Size = fe.Size,
-                        CreatedUtc = fe.CreatedUtc,
-                        ModifiedUtc = fe.ModifiedUtc
-                    };
-                    ctx.Files.Add(fi);
-                }
-                fileIds.Add(fi.Id);
-            }
-            await ctx.SaveChangesAsync(ct);
-
-            // Remove do catálogo arquivos que sumiram do disco
-            var gone = existing.Values.Where(f => !fileEntries.Any(e => e.Name == f.Name)).ToList();
-            if (gone.Count > 0)
-            {
-                ctx.Files.RemoveRange(gone);
-                await ctx.SaveChangesAsync(ct);
-            }
+            await UpsertFilesAsync(ctx, folder, fileEntries, ct);
 
             scanned += fileEntries.Count;
             task.TotalItems = scanned; // cresce conforme descobrimos pastas
@@ -157,6 +119,169 @@ public class ScanService
 
         task.Detail = $"{scanned} arquivos catalogados";
         return volume;
+    }
+
+    /// <summary>Upsert dos arquivos de uma pasta + remoção dos que sumiram do disco.</summary>
+    private static async Task UpsertFilesAsync(CatalogContext ctx, CatalogFolder folder,
+        List<StorageEntry> fileEntries, CancellationToken ct)
+    {
+        var existing = await ctx.Files
+            .Where(f => f.FolderId == folder.Id)
+            .ToDictionaryAsync(f => f.Name, ct);
+        foreach (var fe in fileEntries)
+        {
+            if (existing.TryGetValue(fe.Name, out var fi))
+            {
+                fi.Size = fe.Size;
+                fi.ModifiedUtc = fe.ModifiedUtc;
+                fi.Kind = FileKindClassifier.Classify(fe.Name);
+                fi.Extension = Path.GetExtension(fe.Name).TrimStart('.').ToLowerInvariant();
+            }
+            else
+            {
+                fi = new FileItem
+                {
+                    FolderId = folder.Id,
+                    Name = fe.Name,
+                    Extension = Path.GetExtension(fe.Name).TrimStart('.').ToLowerInvariant(),
+                    Kind = FileKindClassifier.Classify(fe.Name),
+                    Size = fe.Size,
+                    CreatedUtc = fe.CreatedUtc,
+                    ModifiedUtc = fe.ModifiedUtc
+                };
+                ctx.Files.Add(fi);
+            }
+        }
+        await ctx.SaveChangesAsync(ct);
+
+        var gone = existing.Values.Where(f => !fileEntries.Any(e => e.Name == f.Name)).ToList();
+        if (gone.Count > 0)
+        {
+            ctx.Files.RemoveRange(gone);
+            await ctx.SaveChangesAsync(ct);
+        }
+    }
+
+    private static bool UnderRoot(string absPath, string rootPath)
+    {
+        var r = rootPath.TrimEnd('\\', '/');
+        return absPath.Equals(r, StringComparison.OrdinalIgnoreCase)
+            || absPath.StartsWith(r + "\\", StringComparison.OrdinalIgnoreCase)
+            || absPath.StartsWith(r + "/", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Materializa no catálogo a pasta de um caminho absoluto local: usa o volume
+    /// catalogado de prefixo mais longo ou cria um na raiz do drive; cria a cadeia
+    /// de pastas até o caminho. Não indexa arquivos (ver <see cref="IndexFolderAsync"/>).
+    /// </summary>
+    public async Task<CatalogFolder> EnsureFolderAsync(string absPath, CancellationToken ct = default)
+    {
+        // "C:" é drive-relativo ao CWD — normalizar antes de GetFullPath;
+        // e nunca remover a barra da raiz ("C:" != "C:\")
+        if (absPath.Length == 2 && absPath[1] == ':')
+            absPath += Path.DirectorySeparatorChar;
+        absPath = Path.GetFullPath(absPath);
+        var pathRoot = Path.GetPathRoot(absPath);
+        if (!string.Equals(absPath, pathRoot, StringComparison.OrdinalIgnoreCase))
+            absPath = absPath.TrimEnd(Path.DirectorySeparatorChar, '/');
+        await using var ctx = CreateContext();
+        var volumes = await ctx.Volumes.ToListAsync(ct);
+        var volume = volumes
+            .Where(v => UnderRoot(absPath, v.RootPath))
+            .OrderByDescending(v => v.RootPath.Length)
+            .FirstOrDefault();
+        if (volume is null)
+        {
+            var root = Path.GetPathRoot(absPath) ?? absPath;
+            var label = root;
+            try
+            {
+                var di = new DriveInfo(root);
+                if (di.IsReady && di.VolumeLabel.Length > 0)
+                    label = $"{di.VolumeLabel} ({root.TrimEnd('\\', '/')})";
+            }
+            catch { /* drive não pronto — label = letra */ }
+            volume = new CatalogVolume
+            {
+                Kind = VolumeKind.Local,
+                Label = label,
+                SerialOrEndpoint = root,
+                RootPath = root
+            };
+            ctx.Volumes.Add(volume);
+            await ctx.SaveChangesAsync(ct);
+        }
+        volume.IsOnline = true;
+
+        var rel = Path.GetRelativePath(volume.RootPath, absPath).Replace('\\', '/');
+        var folders = await ctx.Folders
+            .Where(f => f.VolumeId == volume.Id)
+            .ToDictionaryAsync(f => f.RelativePath, ct);
+
+        if (!folders.TryGetValue("", out var folder))
+        {
+            folder = new CatalogFolder
+            { VolumeId = volume.Id, Name = volume.Label, RelativePath = "" };
+            ctx.Folders.Add(folder);
+            await ctx.SaveChangesAsync(ct);
+            folders[""] = folder;
+        }
+        if (rel is "." or "") return folder;
+
+        var relSoFar = "";
+        foreach (var seg in rel.Split('/', StringSplitOptions.RemoveEmptyEntries))
+        {
+            relSoFar = relSoFar.Length == 0 ? seg : relSoFar + "/" + seg;
+            if (!folders.TryGetValue(relSoFar, out var child))
+            {
+                child = new CatalogFolder
+                {
+                    VolumeId = volume.Id, ParentFolderId = folder.Id,
+                    Name = seg, RelativePath = relSoFar
+                };
+                ctx.Folders.Add(child);
+                await ctx.SaveChangesAsync(ct);
+                folders[relSoFar] = child;
+            }
+            folder = child;
+        }
+        return folder;
+    }
+
+    /// <summary>
+    /// Indexa SOMENTE os arquivos diretos da pasta (não recursivo — modelo
+    /// ThumbsPlus "index on browse"). Retorna os ids de arquivos sem thumbnail.
+    /// </summary>
+    public async Task<List<long>> IndexFolderAsync(IStorageProvider storage,
+        long folderId, TaskItem? task, CancellationToken ct)
+    {
+        await using var ctx = CreateContext();
+        var folder = await ctx.Folders
+            .Include(f => f.Volume)
+            .FirstAsync(f => f.Id == folderId, ct);
+        var rootPath = folder.Volume.RootPath;
+        if (rootPath.Length == 2 && rootPath[1] == ':')
+            rootPath += Path.DirectorySeparatorChar;
+        var abs = folder.RelativePath.Length == 0 ? rootPath
+            : Path.Combine(rootPath,
+                folder.RelativePath.Replace('/', Path.DirectorySeparatorChar));
+
+        var fileEntries = new List<StorageEntry>();
+        await foreach (var e in storage.EnumerateAsync(abs, ct))
+            if (e.Kind == StorageEntryKind.File) fileEntries.Add(e);
+        await UpsertFilesAsync(ctx, folder, fileEntries, ct);
+        if (task is not null) task.Detail = $"{fileEntries.Count} arquivos · {abs}";
+
+        return await ctx.Files
+            .Where(f => f.FolderId == folderId && f.Thumbnail == null &&
+                   (f.Kind == FileKind.Image || f.Kind == FileKind.Raw ||
+                    f.Kind == FileKind.Video || f.Kind == FileKind.Audio ||
+                    f.Kind == FileKind.Document ||
+                    f.Kind == FileKind.Vector || f.Kind == FileKind.Font ||
+                    f.Kind == FileKind.Model3D))
+            .Select(f => f.Id)
+            .ToListAsync(ct);
     }
 
     /// <summary>

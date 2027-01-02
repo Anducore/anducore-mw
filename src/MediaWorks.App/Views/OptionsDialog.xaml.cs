@@ -19,6 +19,7 @@ public partial class OptionsDialog
                 Localization.LocalizationService.Set(tag);
         };
         CheckUpdatesBox.IsChecked = AppSettings.Get("checkUpdatesOnStart", true);
+        AutoIndexBox.IsChecked = AppSettings.Get("autoIndexOnNavigate", true);
         WatchBox.IsChecked = AppSettings.Get("watchFolders", true);
         XmpBox.IsChecked = AppSettings.Get("writeXmpSidecars", false);
         AiBox.SelectedIndex = AppSettings.Get("aiProvider") switch
@@ -33,6 +34,8 @@ public partial class OptionsDialog
         ThemeBox.SelectionChanged += OnThemeChanged;
         CheckUpdatesBox.Checked += (_, _) => AppSettings.Set("checkUpdatesOnStart", true);
         CheckUpdatesBox.Unchecked += (_, _) => AppSettings.Set("checkUpdatesOnStart", false);
+        AutoIndexBox.Checked += (_, _) => AppSettings.Set("autoIndexOnNavigate", true);
+        AutoIndexBox.Unchecked += (_, _) => AppSettings.Set("autoIndexOnNavigate", false);
         WatchBox.Checked += (_, _) => AppSettings.Set("watchFolders", true);
         WatchBox.Unchecked += (_, _) => AppSettings.Set("watchFolders", false);
         AiBox.SelectionChanged += (_, _) =>

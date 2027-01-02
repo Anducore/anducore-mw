@@ -469,4 +469,8 @@ Sim = instalar · Não = perguntar depois · Cancelar = não perguntar mais</val
   <data name="M_Ffmpeg_enfileirado" xml:space="preserve"><value>Download do FFmpeg enfileirado (veja Tarefas)</value></data>
   <data name="K_Selecionar_arquivo" xml:space="preserve"><value>Selecionar arquivo</value></data>
   <data name="M_Selecionar_arquivo_catalogo" xml:space="preserve"><value>Selecionar o arquivo do catálogo</value></data>
+  <data name="K_Indexar_esta_pasta" xml:space="preserve"><value>Indexar esta pasta</value></data>
+  <data name="K_Indexar_pasta_e_subpastas" xml:space="preserve"><value>Indexar pasta e subpastas</value></data>
+  <data name="K_Indexar_pasta_ao_navegar" xml:space="preserve"><value>Indexar pasta ao navegar (somente arquivos, sem subpastas)</value></data>
+  <data name="M_Pasta_indexada" xml:space="preserve"><value>Pasta "{0}" indexada</value></data>
 </root>

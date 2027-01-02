@@ -30,8 +30,12 @@ entradas cujos arquivos físicos sumiram.
 
 ## Digitalizar e organizar
 
+- **Navegar já indexa**: "Este PC" mostra os drives do computador sempre; abrir
+  uma pasta indexa **somente os arquivos dela** (não recursivo) e gera as
+  thumbnails — desligável em Opções. Botão direito na pasta: *Indexar esta
+  pasta* ou *Indexar pasta e subpastas*.
 - **Digitalizar pasta** (toolbar/Ctrl+D): indexa nome, tamanho, datas, dimensões,
-  EXIF/IPTC/XMP e gera thumbnail + hash perceptual.
+  EXIF/IPTC/XMP e gera thumbnail + hash perceptual — recursivo.
 - **Volumes remotos** FTP/SFTP: digitalizar pasta remota; credenciais guardadas
   criptografadas (DPAPI); o visualizador abre via stream.
 - **Organização**: rating (0-5 ★), flag (pick/reject/none), etiqueta de cor,

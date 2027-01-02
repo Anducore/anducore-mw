@@ -19,6 +19,8 @@ public class NavNode : ObservableObject
     public long? VolumeId { get; set; }
     /// <summary>GalleryId no catálogo (quando o nó é uma galeria).</summary>
     public long? GalleryId { get; set; }
+    /// <summary>Caminho do filesystem (drive/pasta navegável, ainda não necessariamente catalogado).</summary>
+    public string? FsPath { get; set; }
     /// <summary>Nó especial do sistema ("favorites").</summary>
     public string? Special { get; set; }
     /// <summary>Filhos ainda não carregados do banco.</summary>
@@ -37,4 +39,7 @@ public class NavNode : ObservableObject
         get => _isSelected;
         set => Set(ref _isSelected, value);
     }
+
+    /// <summary>Nome acessível do item na árvore (UIA/leitores de tela).</summary>
+    public override string ToString() => Name;
 }

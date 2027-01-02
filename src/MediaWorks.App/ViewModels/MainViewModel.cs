@@ -126,6 +126,8 @@ public class MainViewModel : ObservableObject
             _ => _catalog.IsOpen);
         NavRescanCommand = new RelayCommand(async p => await RescanNodeAsync(p as NavNode));
         NavRemoveCommand = new RelayCommand(async p => await RemoveNodeAsync(p as NavNode));
+        NavIndexFolderCommand = new RelayCommand(async p => await IndexNodeAsync(p as NavNode, false));
+        NavIndexTreeCommand = new RelayCommand(async p => await IndexNodeAsync(p as NavNode, true));
         MapCommand = new RelayCommand(async _ => await OpenMapAsync(),
             _ => _catalog.IsOpen);
         OpenInMapCommand = new RelayCommand(_ =>
@@ -285,6 +287,8 @@ public class MainViewModel : ObservableObject
     public RelayCommand CleanupMissingCommand { get; }
     public RelayCommand NavRescanCommand { get; }
     public RelayCommand NavRemoveCommand { get; }
+    public RelayCommand NavIndexFolderCommand { get; }
+    public RelayCommand NavIndexTreeCommand { get; }
     public RelayCommand MapCommand { get; }
     public RelayCommand OpenInMapCommand { get; }
     public RelayCommand SetWallpaperCommand { get; }
@@ -527,10 +531,41 @@ public class MainViewModel : ObservableObject
 
         var volumes = await _catalog.GetVolumesAsync();
         _folderCounts = await _catalog.GetFolderCountsAsync();
-        var estePc = new NavNode { Name = "Este PC", Icon = "🖥" };
+        var estePc = new NavNode { Name = "Este PC", Icon = "🖥", IsExpanded = true };
         var nuvem = new NavNode { Name = "Nuvem / rede", Icon = "☁" };
+
+        // Drives do computador sempre navegáveis (estilo ThumbsPlus — sem scan prévio)
+        var driveRoots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var d in DriveInfo.GetDrives())
+        {
+            var root = d.RootDirectory.FullName;
+            driveRoots.Add(root);
+            var isNet = d.DriveType == DriveType.Network;
+            string label;
+            try
+            {
+                label = d.IsReady && d.VolumeLabel.Length > 0
+                    ? $"{d.VolumeLabel} ({root.TrimEnd('\\')})" : root;
+            }
+            catch { label = root; }
+            var driveNode = new NavNode
+            {
+                Name = d.IsReady ? label : label + " " + Strings.Get("M_Offline"),
+                Icon = isNet ? "🌐" : d.IsReady ? "💽" : "📴",
+                FsPath = root,
+                IsLazy = true,
+                Children = { new NavNode { Name = "…" } }
+            };
+            (isNet ? nuvem : estePc).Children.Add(driveNode);
+        }
+
+        // Volumes catalogados que não são a própria raiz de um drive atual
         foreach (var v in volumes)
         {
+            if (driveRoots.Any(r => string.Equals(
+                    r.TrimEnd('\\'), v.RootPath.TrimEnd('\\', '/'),
+                    StringComparison.OrdinalIgnoreCase)))
+                continue;
             var online = v.Kind != VolumeKind.Local || Directory.Exists(v.RootPath);
             var node = new NavNode
             {
@@ -595,6 +630,32 @@ public class MainViewModel : ObservableObject
         _ = SyncWatchersAsync();
     }
 
+    /// <summary>Subpastas de um caminho do filesystem (ignora ocultas/sistema e sem acesso).</summary>
+    private static IEnumerable<string> EnumerateSubdirs(string path)
+    {
+        IEnumerable<string> dirs;
+        try { dirs = Directory.EnumerateDirectories(path).ToList(); }
+        catch { yield break; }
+        foreach (var d in dirs)
+        {
+            FileAttributes attr;
+            try { attr = File.GetAttributes(d); } catch { continue; }
+            if (attr.HasFlag(FileAttributes.System) || attr.HasFlag(FileAttributes.Hidden))
+                continue;
+            yield return d;
+        }
+    }
+
+    private static NavNode FsNode(string path) => new()
+    {
+        Name = Path.GetFileName(path.TrimEnd('\\', '/')) is { Length: > 0 } n
+            ? n : path,
+        Icon = "📁",
+        FsPath = path,
+        IsLazy = true,
+        Children = { new NavNode { Name = "…" } }
+    };
+
     private NavNode FolderNode(CatalogFolder f) => new()
     {
         Name = f.Name,
@@ -617,6 +678,13 @@ public class MainViewModel : ObservableObject
             foreach (var (y, c) in years.OrderByDescending(t => t.Year))
                 node.Children.Add(new NavNode
                 { Name = $"{y} ({c})", Icon = "🗓", Special = $"year:{y}" });
+            if (node.Children.Count == 0)
+                node.Children.Add(new NavNode { Name = Strings.Get("M_Vazio") });
+        }
+        else if (node.FsPath is { } fsPath)
+        {
+            foreach (var dir in EnumerateSubdirs(fsPath))
+                node.Children.Add(FsNode(dir));
             if (node.Children.Count == 0)
                 node.Children.Add(new NavNode { Name = Strings.Get("M_Vazio") });
         }
@@ -662,18 +730,35 @@ public class MainViewModel : ObservableObject
     private async Task GoUpAsync()
     {
         var folderId = _currentNode?.FolderId ?? ActiveTab?.FolderId;
-        if (folderId is null) return;
-        var folder = await _catalog.GetFolderAsync(folderId.Value);
-        if (folder?.ParentFolderId is not long parentId) return;
-        var node = FindNodeByFolderId(parentId);
-        if (node is not null) await SelectNodeAsync(node);
+        if (folderId is not null)
+        {
+            var folder = await _catalog.GetFolderAsync(folderId.Value);
+            if (folder?.ParentFolderId is long parentId &&
+                FindNode(n => n.FolderId == parentId) is { } up)
+            {
+                await SelectNodeAsync(up);
+                return;
+            }
+        }
+        // Fallback: sobe na árvore do filesystem
+        if (_currentNode?.FsPath is { } p)
+        {
+            var parent = Path.GetDirectoryName(p.TrimEnd('\\', '/'));
+            if (parent is not null &&
+                !parent.TrimEnd('\\', '/').Equals(
+                    p.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase) &&
+                FindNode(n => n.FsPath is { } fp &&
+                    string.Equals(fp.TrimEnd('\\', '/'), parent.TrimEnd('\\', '/'),
+                        StringComparison.OrdinalIgnoreCase)) is { } fsUp)
+                await SelectNodeAsync(fsUp);
+        }
     }
 
-    private NavNode? FindNodeByFolderId(long folderId)
+    private NavNode? FindNode(Func<NavNode, bool> match)
     {
         NavNode? Find(NavNode n)
         {
-            if (n.FolderId == folderId) return n;
+            if (match(n)) return n;
             foreach (var c in n.Children)
                 if (Find(c) is { } f) return f;
             return null;
@@ -744,6 +829,16 @@ public class MainViewModel : ObservableObject
             ActiveTab = tab;
             return;
         }
+        // Nó do filesystem: materializa no catálogo (volume+pasta) e indexa a
+        // pasta (só arquivos) quando "indexar ao navegar" está ligado.
+        if (node.FsPath is { } fsPath && node.FolderId is null)
+        {
+            var scan = new ScanService(_catalog.Options!);
+            var folder = await scan.EnsureFolderAsync(fsPath);
+            node.FolderId = folder.Id;
+            if (Infrastructure.AppSettings.Get("autoIndexOnNavigate", true))
+                await IndexAndEnqueueThumbsAsync(scan, _catalog.LocalStorage, folder.Id);
+        }
         if (node.FolderId is not long fid) return;
         if (!await EnsureVolumeOnlineAsync(fid)) return;
         var tab2 = Tabs.FirstOrDefault(t => t.FolderId == fid);
@@ -813,7 +908,12 @@ public class MainViewModel : ObservableObject
         var scan = new ScanService(_catalog.Options!);
         var storage = _catalog.LocalStorage;
         var scanTask = scan.EnqueueScan(_queue, storage, dlg.FolderName);
-        // thumbnails só começam quando o scan termina
+        EnqueueThumbsAfterScan(scan, storage, scanTask);
+    }
+
+    /// <summary>Thumbnails só começam quando o scan termina; depois atualiza árvore/aba.</summary>
+    private void EnqueueThumbsAfterScan(ScanService scan, IStorageProvider storage, TaskItem scanTask)
+    {
         _queue.Enqueue(Strings.Get("M_Gerar_thumbnails"), TaskKind.Thumbnails, 0, async (t, ct) =>
         {
             while (scanTask.Status is TaskStatus.Queued or TaskStatus.Running)
@@ -828,6 +928,38 @@ public class MainViewModel : ObservableObject
                 });
             }
         });
+    }
+
+    /// <summary>Indexa a pasta (só arquivos) e enfileira thumbs dos que faltam.</summary>
+    private async Task IndexAndEnqueueThumbsAsync(ScanService scan,
+        IStorageProvider storage, long folderId)
+    {
+        var pending = await scan.IndexFolderAsync(storage, folderId, null, default);
+        if (pending.Count == 0) return;
+        _queue.Enqueue(Strings.Get("M_Gerar_thumbnails"), TaskKind.Thumbnails, pending.Count,
+            async (t, ct) =>
+            {
+                await scan.GenerateForAsync(pending, storage, t, ct, _catalog.StorageForAsync);
+                await Application.Current.Dispatcher.InvokeAsync(RefreshActiveTab);
+            });
+    }
+
+    /// <summary>Menu de contexto da árvore: indexar pasta ou pasta+subpastas.</summary>
+    private async Task IndexNodeAsync(NavNode? node, bool recursive)
+    {
+        if (node?.FsPath is not { } path || !_catalog.IsOpen) return;
+        var scan = new ScanService(_catalog.Options!);
+        var storage = _catalog.LocalStorage;
+        if (recursive)
+        {
+            var scanTask = scan.EnqueueScan(_queue, storage, path);
+            EnqueueThumbsAfterScan(scan, storage, scanTask);
+            return;
+        }
+        var folder = await scan.EnsureFolderAsync(path);
+        node.FolderId = folder.Id;
+        await IndexAndEnqueueThumbsAsync(scan, storage, folder.Id);
+        StatusLeft = string.Format(Strings.Get("M_Pasta_indexada"), node.Name);
     }
 
     /// <summary>Importa um catálogo ThumbsPlus (.tpdb8) para o catálogo aberto.</summary>

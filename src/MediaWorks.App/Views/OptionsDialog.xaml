@@ -40,6 +40,9 @@
         <StackPanel Grid.Row="3" Margin="0,8,0,16">
             <CheckBox x:Name="CheckUpdatesBox" Content="{loc:Loc K_Verificar_atualizacoes_ao_iniciar}"
                       IsChecked="True" Foreground="{DynamicResource TextBrush}"/>
+            <CheckBox x:Name="AutoIndexBox" Margin="0,6,0,0"
+                      Content="{loc:Loc K_Indexar_pasta_ao_navegar}"
+                      IsChecked="True" Foreground="{DynamicResource TextBrush}"/>
             <CheckBox x:Name="WatchBox" Margin="0,6,0,0"
                       Content="{loc:Loc K_Observar_pastas_catalogadas_re_digitalizar_ao_mu}"
                       IsChecked="True" Foreground="{DynamicResource TextBrush}"/>

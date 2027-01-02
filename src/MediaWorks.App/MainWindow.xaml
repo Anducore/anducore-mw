@@ -280,6 +280,14 @@
                                            Foreground="{DynamicResource MutedBrush}" FontSize="11"/>
                                 <StackPanel.ContextMenu>
                                     <ContextMenu>
+                                        <MenuItem Header="{loc:Loc K_Indexar_esta_pasta}"
+                                                  Visibility="{Binding FsPath, Converter={StaticResource NullVis}}"
+                                                  Command="{Binding DataContext.NavIndexFolderCommand, RelativeSource={RelativeSource AncestorType=TreeView}}"
+                                                  CommandParameter="{Binding}"/>
+                                        <MenuItem Header="{loc:Loc K_Indexar_pasta_e_subpastas}"
+                                                  Visibility="{Binding FsPath, Converter={StaticResource NullVis}}"
+                                                  Command="{Binding DataContext.NavIndexTreeCommand, RelativeSource={RelativeSource AncestorType=TreeView}}"
+                                                  CommandParameter="{Binding}"/>
                                         <MenuItem Header="{loc:Loc K_Atualizar_volume_re_digitalizar}"
                                                   Visibility="{Binding VolumeId, Converter={StaticResource NullVis}}"
                                                   Command="{Binding DataContext.NavRescanCommand, RelativeSource={RelativeSource AncestorType=TreeView}}"
@@ -303,6 +311,7 @@
                     </TreeView.Resources>
                     <TreeView.ItemContainerStyle>
                         <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+                            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
                             <EventSetter Event="Expanded" Handler="OnNavExpanded"/>
                             <Setter Property="AllowDrop" Value="True"/>
                             <EventSetter Event="DragOver" Handler="OnNavDragOver"/>

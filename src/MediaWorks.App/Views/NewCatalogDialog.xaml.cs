@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using MediaWorks.App.ViewModels;
 using MediaWorks.Services;

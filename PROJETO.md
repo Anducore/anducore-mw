@@ -282,6 +282,10 @@ aceite ao iniciar cada fase.
       virtualização WrapPanel pendente)_
 - [x] Árvore de pastas + drives; operações de arquivo
       (renomear/excluir/copiar/mover — disco + catálogo via VFS).
+- [x] **Navegação estilo ThumbsPlus**: "Este PC" lista os drives do
+      computador sempre; expandir mostra o filesystem real (lazy); abrir uma
+      pasta **indexa só os arquivos dela** (sem filhas) — desligável em Opções;
+      menu de contexto: "indexar pasta" e "indexar pasta e subpastas".
 - [x] Viewer de imagem (zoom por rodinha, navegação ←/→, Esc) + resumo EXIF.
 - [x] Painel de detalhes (preview + metadados básicos).
 
