@@ -118,7 +118,7 @@ public class ThumbnailService
         catch (Exception) when (!ct.IsCancellationRequested) { return null; }
     }
 
-    private static byte[] DecompressGzip(byte[] bytes)
+    internal static byte[] DecompressGzip(byte[] bytes)
     {
         try
         {

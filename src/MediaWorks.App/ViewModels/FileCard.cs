@@ -22,6 +22,17 @@ public class FileCard : ObservableObject
         ? new string('★', Item.Rating) + new string('☆', 5 - Item.Rating)
         : "";
     public byte[]? ThumbnailData => Item.Thumbnail?.Data;
+
+    private byte[]? _previewData;
+    /// <summary>
+    /// Imagem do preview do painel: thumbnail gravada até o preview ampliado
+    /// (render sob demanda do original, largura > 256) chegar.
+    /// </summary>
+    public byte[]? PreviewData
+    {
+        get => _previewData ?? ThumbnailData;
+        set => Set(ref _previewData, value);
+    }
     public string? ColorLabel => Item.ColorLabel;
     public string FlagMark => Item.Flag switch { 1 => "✓", -1 => "✗", _ => "" };
     public System.Windows.Media.Brush? FlagColor => Item.Flag switch

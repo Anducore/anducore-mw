@@ -31,6 +31,9 @@ public partial class MainWindow
             DetailsCol.ActualWidth.ToString("F0",
                 System.Globalization.CultureInfo.InvariantCulture));
 
+    private void OnPreviewSizeChanged(object sender, SizeChangedEventArgs e)
+        => Vm?.PreviewWidthChanged(PreviewBox.ActualWidth);
+
     private void OnInvertSelection(object? sender, EventArgs e)
     {
         var all = FilesGrid.Items.Cast<FileCard>().ToHashSet();

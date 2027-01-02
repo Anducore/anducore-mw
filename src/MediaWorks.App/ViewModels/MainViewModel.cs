@@ -365,8 +365,80 @@ public class MainViewModel : ObservableObject
         set
         {
             if (Set(ref _selectedFile, value))
+            {
                 _ = LoadSelectedFieldValuesAsync();
+                QueuePreviewUpgrade();
+            }
         }
+    }
+
+    // ---- Preview ampliado (original renderizado sob demanda) ----
+
+    private double _previewWidth;
+    private int _previewGen;
+    private readonly Dictionary<long, (int Size, byte[] Data)> _previewCache = new();
+    private readonly List<long> _previewLru = new();
+    private const int PreviewCacheCap = 12;
+    private const int PreviewMaxSide = 1600;
+
+    /// <summary>View informa a largura atual da área de preview (SizeChanged).</summary>
+    public void PreviewWidthChanged(double width)
+    {
+        _previewWidth = width;
+        QueuePreviewUpgrade();
+    }
+
+    private void QueuePreviewUpgrade()
+    {
+        var card = SelectedFile;
+        if (card is null) return;
+        var target = (int)Math.Min(PreviewMaxSide, Math.Max(0, _previewWidth - 28));
+        if (target <= Services.Thumbnails.ThumbnailService.MaxSide) return;
+        _ = LoadLargePreviewAsync(card, target);
+    }
+
+    /// <summary>
+    /// Renderiza o original num tamanho maior que a thumbnail gravada (256px),
+    /// lazy + com debounce de resize e cache por arquivo. Só volumes locais —
+    /// remoto exigiria baixar o arquivo inteiro.
+    /// </summary>
+    private async Task LoadLargePreviewAsync(FileCard card, int target)
+    {
+        var file = card.Item;
+        if (file.Folder?.Volume?.Kind != VolumeKind.Local) return;
+        if (_previewCache.TryGetValue(file.Id, out var hit) && hit.Size >= target)
+        { card.PreviewData = hit.Data; return; }
+
+        var gen = ++_previewGen;
+        await Task.Delay(250); // estabiliza drag de resize/seleção rápida
+        if (gen != _previewGen) return;
+
+        byte[]? data = null;
+        try
+        {
+            var path = Services.FileOpsService.AbsolutePath(file);
+            if (File.Exists(path))
+            {
+                var bytes = await File.ReadAllBytesAsync(path);
+                data = await Task.Run(() =>
+                    Services.Thumbnails.PreviewRenderService.RenderAsync(
+                        file, bytes, target));
+            }
+        }
+        catch { /* preview ampliado indisponível — mantém thumbnail */ }
+
+        if (gen != _previewGen || !ReferenceEquals(SelectedFile, card)) return;
+        if (data is null) return;
+
+        _previewCache[file.Id] = (target, data);
+        _previewLru.Remove(file.Id);
+        _previewLru.Add(file.Id);
+        if (_previewLru.Count > PreviewCacheCap)
+        {
+            _previewCache.Remove(_previewLru[0]);
+            _previewLru.RemoveAt(0);
+        }
+        card.PreviewData = data;
     }
 
     /// <summary>Campos de usuario del archivo seleccionado ("campo: valor" por línea).</summary>
@@ -1488,6 +1560,8 @@ public class MainViewModel : ObservableObject
         _watchers?.Sync([]);
         Tabs.Clear();
         ActiveTab = null;
+        _previewCache.Clear();
+        _previewLru.Clear();
         BuildEmptyNav();
         Raise(nameof(CatalogIsOpen));
         ScanFolderCommand.RaiseCanExecuteChanged();

@@ -603,11 +603,13 @@
                     <StackPanel>
                         <TextBlock Text="{loc:Loc K_DETALHES}" FontSize="11" Foreground="{DynamicResource MutedBrush}"
                                    Margin="14,12,14,8"/>
-                        <Border Margin="14,0" CornerRadius="9" Background="{DynamicResource ThumbBgBrush}"
+                        <Border x:Name="PreviewBox" Margin="14,0" CornerRadius="9"
+                                Background="{DynamicResource ThumbBgBrush}"
+                                SizeChanged="OnPreviewSizeChanged"
                                 Height="{Binding ActualWidth, RelativeSource={RelativeSource Self},
                                          Converter={StaticResource Mul}, ConverterParameter=0.74}">
                             <Grid>
-                                <Image Source="{Binding SelectedFile.ThumbnailData,
+                                <Image Source="{Binding SelectedFile.PreviewData,
                                                Converter={StaticResource BytesToImage}}"
                                        Stretch="Uniform"
                                        RenderOptions.BitmapScalingMode="Fant"/>
